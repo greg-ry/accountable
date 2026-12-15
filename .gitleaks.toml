@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# Local-only files and installed dependencies, none of them committed
+[[allowlists]]
+paths = ['''(^|/)\.env$''', '''(^|/)node_modules/''', '''(^|/)\.venv/''']
