@@ -4,9 +4,20 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+- `docs/spec.md`: what the product is and does today. Read this first.
+- `docs/changes/<branch name>/`: the current change, with its `intent.md` (what we're changing and why) and `plan.md` (how). Read only the folder for the branch you're on, and ignore the other folders in `docs/changes/`.
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
+- `docs/STANDARDS.md`: the standards code must meet
+- `docs/REVIEW.md`: what to check when reviewing code
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
+## Checking your work
+
+Run `npm run check` before you finish. It runs Prettier and ESLint (TypeScript, React Hooks, accessibility, complexity 15), ruff format and ruff check (including C901, complexity 15), tsc, ty, gitleaks, and all tests with at least 80% unit test coverage, and fails if any fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule to make a check pass: ask first.
+
+Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Two Claude Code hooks (`.claude/settings.json`) run `npm run check:quick` when you finish a turn, sending a failure back to you once, and block edits to `.env` files, which only the user edits.
