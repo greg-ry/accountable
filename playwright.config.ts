@@ -5,6 +5,7 @@ const frontendPort = 5180;
 
 export default defineConfig({
   testDir: "e2e",
+  reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: `http://localhost:${frontendPort}`, channel: "chrome" },
   webServer: [
     {
