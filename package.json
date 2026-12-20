@@ -6,16 +6,17 @@
     "frontend"
   ],
   "scripts": {
-    "format": "prettier --write frontend e2e *.json *.ts *.js && uv run ruff format backend tests",
+    "format": "prettier --write frontend e2e .claude/hooks *.json *.ts *.js && uv run ruff format backend tests",
     "check": "npm run check:quick && npm run test:e2e",
     "check:quick": "npm run check:format && npm run check:lint && npm run check:types && npm run check:secrets && npm run test:unit",
-    "check:format": "prettier --check frontend e2e *.json *.ts *.js && uv run ruff format --check backend tests",
+    "check:format": "prettier --check frontend e2e .claude/hooks *.json *.ts *.js && uv run ruff format --check backend tests",
     "check:lint": "eslint . && uv run ruff check backend tests",
     "check:types": "tsc -p frontend && tsc -p e2e && uv run ty check backend tests",
     "check:secrets": "gitleaks dir . --config .gitleaks.toml --redact",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "npm run test -w frontend && uv run pytest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -24,6 +25,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"

@@ -1,0 +1,17 @@
+# Quick on purpose: no tests. `npm run check` runs those.
+pre-commit:
+  jobs:
+    - name: format JS, TS and JSON
+      glob: ["frontend/*", "frontend/**/*", "e2e/*", "e2e/**/*", ".claude/**/*", "*.json", "*.ts", "*.js"]
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format Python
+      glob: ["backend/*.py", "backend/**/*.py", "tests/*.py", "tests/**/*.py"]
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run check:lint
+    - name: types
+      run: npm run check:types
+    - name: secrets
+      run: npm run check:secrets

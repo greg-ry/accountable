@@ -17,3 +17,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Checking your work
 
 Run `npm run check` before you finish. It runs Prettier and ESLint (TypeScript, React Hooks, accessibility, complexity 15), ruff format and ruff check (including C901, complexity 15), tsc, ty, gitleaks, and all tests with at least 80% unit test coverage, and fails if any fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule to make a check pass: ask first.
+
+Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Two Claude Code hooks (`.claude/settings.json`) run `npm run check:quick` when you finish a turn, sending a failure back to you once, and block edits to `.env` files, which only the user edits.
