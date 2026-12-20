@@ -7,3 +7,5 @@ Added hooks: lefthook pre-commit (installed by `npm install`, through the `prepa
 Pushed to the fork at `greg-ry/accountable`; `origin` is the fork and `upstream` is `ed-donner/accountable`.
 
 Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitleaks first, then `npm run check` with the runner's Google Chrome, and uploads the Playwright report if it fails. It uses no secrets.
+
+Added `docs/IMPROVE.md`, the harness improvement step that AGENTS.md says to follow at Deploy, after the review fixes and before the merge.

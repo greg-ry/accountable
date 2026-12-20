@@ -14,6 +14,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checking your work
 
 Run `npm run check` before you finish. It runs Prettier and ESLint (TypeScript, React Hooks, accessibility, complexity 15), ruff format and ruff check (including C901, complexity 15), tsc, ty, gitleaks, and all tests with at least 80% unit test coverage, and fails if any fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule to make a check pass: ask first.
