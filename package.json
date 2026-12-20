@@ -12,7 +12,7 @@
     "check:format": "prettier --check frontend e2e .claude/hooks *.json *.ts *.js && uv run ruff format --check backend tests",
     "check:lint": "eslint . && uv run ruff check backend tests",
     "check:types": "tsc -p frontend && tsc -p e2e && uv run ty check backend tests",
-    "check:secrets": "gitleaks dir . --config .gitleaks.toml --redact",
+    "check:secrets": "gitleaks dir . --config .gitleaks.toml --redact --verbose",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "npm run test -w frontend && uv run pytest",
     "test:e2e": "playwright test",
