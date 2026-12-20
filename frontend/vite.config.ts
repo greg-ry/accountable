@@ -8,6 +8,7 @@ export default defineConfig({
   server: { proxy: { "/api": backendUrl } },
   test: {
     environment: "jsdom",
+    css: { include: [/tokens\.css/] },
     coverage: {
       provider: "v8",
       include: ["src/**"],
