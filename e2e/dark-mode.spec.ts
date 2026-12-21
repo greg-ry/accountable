@@ -29,18 +29,21 @@ test("the toggle switches the mode and it is remembered after a reload", async (
   expect(await pageColor(page)).toBe(lightPage);
 });
 
-test("dark is set before the app code runs", async ({ page }) => {
+test("dark is set before the page body is drawn", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem("accountable-theme", "dark"),
   );
-  await page.addInitScript(() =>
-    document.addEventListener("DOMContentLoaded", () => {
-      (window as unknown as { early: string | undefined }).early =
-        document.documentElement.dataset.theme;
-    }),
-  );
+  await page.addInitScript(() => {
+    const seen = window as unknown as { themeAtBody?: string };
+    new MutationObserver((_changes, observer) => {
+      if (!document.body) return;
+      seen.themeAtBody = document.documentElement.dataset.theme;
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
   await page.goto("/");
-  expect(
-    await page.evaluate(() => (window as unknown as { early: string }).early),
-  ).toBe("dark");
+  const themeAtBody = await page.evaluate(
+    () => (window as unknown as { themeAtBody?: string }).themeAtBody,
+  );
+  expect(themeAtBody).toBe("dark");
 });

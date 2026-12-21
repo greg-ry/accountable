@@ -17,8 +17,6 @@
 }
 
 body {
-  margin: 0;
   background: var(--page);
   color: var(--ink);
-  font-family: "Instrument Sans", system-ui, sans-serif;
 }

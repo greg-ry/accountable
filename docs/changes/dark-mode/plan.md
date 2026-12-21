@@ -41,7 +41,7 @@ Not touched: the backend, the database and the API.
 **Phase 1: baseline and tokens (light mode only).**
 1. Take light-mode screenshots of every screen before any change. They are the reference for "light looks exactly as today".
 2. Create `tokens.css` with the light values copied from the existing styles. Move every hard-coded color to a token.
-3. Compare the light screenshots against the baseline and fix any difference. The app has no dark mode yet at this point, and nothing is visible to the user.
+3. Light mode takes the brand colors from BRAND.md, which is the one accepted change to how it looks. Compare the light screenshots against the baseline and fix any difference. The app has no dark mode yet at this point, and nothing is visible to the user.
 
 **Phase 2: dark values.**
 4. Choose the dark values in `[data-theme="dark"]`: surfaces `#04232E` and black panels, ink Sea Mist `#CDD8DB`, Sea Green and Marigold lightened for text. Pick dark chart and stage colors, and pick dark-mode text for the Cerulean and Raspberry fills (white on them is below 4.5:1).
