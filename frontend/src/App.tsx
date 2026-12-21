@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "./theme/ThemeToggle";
 
 export function App() {
   const [backendStatus, setBackendStatus] = useState("checking");
@@ -12,6 +13,7 @@ export function App() {
 
   return (
     <main>
+      <ThemeToggle />
       <h1>Accountable</h1>
       <p>Backend: {backendStatus}</p>
     </main>

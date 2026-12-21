@@ -1,0 +1,22 @@
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --accent: #06d6a0;
+  --accent-ink: #073b4c;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --page: #04232e;
+  --panel: #000000;
+  --ink: #cdd8db;
+  --accent: #06d6a0;
+  --accent-ink: #073b4c;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}

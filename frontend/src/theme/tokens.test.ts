@@ -1,0 +1,56 @@
+import { expect, it } from "vitest";
+import tokens from "./tokens.css?raw";
+
+const sources = import.meta.glob("../**/*.{ts,tsx,css}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+function block(selector: string): Record<string, string> {
+  const body = tokens.split(selector + " {")[1].split("}")[0];
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]),
+  );
+}
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const light = block(":root");
+const dark = block('[data-theme="dark"]');
+
+it("defines the same tokens in both modes", () => {
+  expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
+});
+
+it.each([
+  ["light", light],
+  ["dark", dark],
+])("%s text meets WCAG AA on its surfaces", (_mode, t) => {
+  expect(contrast(t["--ink"], t["--page"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--ink"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--accent-ink"], t["--accent"])).toBeGreaterThanOrEqual(
+    4.5,
+  );
+});
+
+it("keeps color literals in tokens.css only", () => {
+  const offenders = Object.entries(sources)
+    .filter(
+      ([path]) =>
+        !path.endsWith("tokens.css") && !path.endsWith("tokens.test.ts"),
+    )
+    .filter(([, text]) => /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(text));
+  expect(offenders.map(([path]) => path)).toEqual([]);
+});
