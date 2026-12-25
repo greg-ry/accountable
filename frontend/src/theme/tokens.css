@@ -19,4 +19,9 @@
 body {
   background: var(--page);
   color: var(--ink);
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+}
+
+button {
+  font-family: inherit;
 }
