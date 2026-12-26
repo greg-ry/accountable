@@ -1,0 +1,81 @@
+body {
+  margin: 0;
+}
+
+main {
+  padding: 1.5rem 2rem;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 2rem;
+  background: var(--panel);
+}
+
+.product-name {
+  font-weight: 700;
+}
+
+.sign-in {
+  max-width: 22rem;
+  margin: 12vh 0 0 12vw;
+}
+
+.sign-in form {
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+  background: var(--panel);
+  border-radius: 1rem;
+}
+
+.sign-in h1,
+.sign-in p {
+  margin: 0;
+}
+
+.sign-in label {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.sign-in [role="alert"] {
+  font-weight: 700;
+}
+
+.sign-in input,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.sign-in input {
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

@@ -1,10 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, signIn, test } from "./sign-in.ts";
 
 test("the brand font and the favicon are served by the app itself", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByText("Backend: ok").waitFor();
+  await signIn(page);
   const fontLoaded = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].some(
