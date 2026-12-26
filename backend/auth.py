@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from functools import cache
 from typing import Annotated
@@ -8,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from backend.settings import load_settings
 
+logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -35,7 +37,11 @@ def current_user(
             options={"require": ["exp", "sub", "iss", "aud"]},
         )
     except jwt.InvalidTokenError as error:
+        logger.warning("Token refused: %s", type(error).__name__)
         raise unauthorized() from error
+    # Supabase gives its anonymous users a valid token too, if they are turned on.
+    if claims.get("is_anonymous"):
+        raise unauthorized()
     return User(id=claims["sub"], email=claims.get("email") or "")
 
 

@@ -26,7 +26,7 @@ it.each([
   ["ada king of lovelace", "AL"],
   ["Ada", "A"],
   ["ada@example.com", "A"],
-  ["ada.king_of-lovelace+crm@example.com", "AC"],
+  ["ada.king_of-lovelace+crm@example.com", "AL"],
   ["grace.hopper@example.com", "GH"],
   ["Jean-Luc Picard", "JP"],
   ["🦊 Fox", "🦊F"],

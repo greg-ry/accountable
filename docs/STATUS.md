@@ -10,8 +10,33 @@ Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitle
 
 Added `docs/IMPROVE.md`, the harness improvement step that AGENTS.md says to follow at Deploy, after the review fixes and before the merge.
 
-Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors), `theme.ts` (saves the choice in localStorage), and `ThemeToggle.tsx` (the "Dark mode" button, on the page now). An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, toggle, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, toggle, remembered after reload, set before the body is drawn). Still to do, once the sections exist: use the tokens in every section, dark chart and stage colors, the toggle in the app shell, and the e2e tests for every page, dialogs, charts and console errors.
+Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors), `theme.ts` (saves the choice in localStorage), and `ThemeToggle.tsx` (the "Dark mode" button, since replaced by the user menu). An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, toggle, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, toggle, remembered after reload, set before the body is drawn). Still to do, once the sections exist: use the tokens in every section, dark chart and stage colors, and the e2e tests for every page, dialogs, charts and console errors.
 
 Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `docs/REVIEW.md` and ponytail-review; `.claude/hooks/reviewer-bash.mjs` limits its shell to commands that read) and `ui-check` (checks the running app in the browser). The ponytail-review skill is copied into `.claude/skills/` (MIT), and the project settings turn on the Playwright plugin. `ui-check` also uses `ui-design-kit`, a personal skill that is not in the repo.
 
 Added the Instrument Sans font, bundled through `@fontsource-variable/instrument-sans` so it works offline, and a favicon in `frontend/public/`. `e2e/brand.spec.ts` checks both.
+
+Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who added it" wait for the CRM sections.
+
+- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. There are no tables yet.
+- **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (use it for every API call) and `signOut`. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
+- **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host.
+
+## Running the app
+
+| Command | What it does |
+|---|---|
+| `npm run dev:fake` | Runs at http://localhost:5173 with a fake Supabase and a local SQLite file. No `.env` or internet connection needed. The made-up sign-ins are in `e2e/people.ts` |
+| `npm run dev` | The same, against the real Supabase project in `.env` |
+| `npm start` | Builds the app and runs it as Render does, at http://localhost:8000, against Supabase |
+
+## Setting up Supabase
+
+1. Put `DATABASE_URL` (the Session pooler string, as Render can't reach the direct one), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env`. `uv run course/check_supabase.py` checks them.
+2. In Authentication, turn off "Allow new users to sign up". Otherwise anyone could make an account.
+3. Turn off the Data API. The app doesn't use it, and it lets anyone with the publishable key reach tables that have no row-level security, including Alembic's `alembic_version`.
+4. Add people in Authentication, Users. A person shows by `display_name` in their user metadata, or by their email.
+
+## Deploying to Render
+
+Create a Blueprint from `render.yaml` and enter the three settings when Render asks. Check that `region` is the one nearest your Supabase project first, as it can't be changed later. The two `SUPABASE_` values are built into the frontend, so changing them needs a new deploy. Not deployed yet.

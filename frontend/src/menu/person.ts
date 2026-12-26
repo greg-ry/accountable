@@ -19,7 +19,7 @@ export function initials(name: string): string {
 function nameWords(name: string): string[] {
   const isEmail = /^[^\s@]+@[^\s@]+$/.test(name);
   const words = isEmail
-    ? name.split("@")[0].split(/[._+-]/)
+    ? name.split(/[+@]/)[0].split(/[._-]/)
     : name.split(/\s+/);
   return words.filter(Boolean);
 }

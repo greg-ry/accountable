@@ -60,10 +60,18 @@ def test_bad_header_is_refused(header):
         {"iss": None},
         {"aud": None},
         {"kid": "unknown-key"},
+        {"is_anonymous": True},
     ],
 )
 def test_bad_claims_are_refused(make_token, claims):
     assert_refused(ask(make_token(**claims)))
+
+
+def test_a_refusal_logs_why_but_not_the_token(make_token, caplog):
+    token = make_token(aud="anon")
+    ask(token)
+    assert "InvalidAudienceError" in caplog.text
+    assert token not in caplog.text
 
 
 def test_wrong_key_is_refused(make_token, other_key):
