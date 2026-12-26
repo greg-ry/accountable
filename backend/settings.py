@@ -16,6 +16,8 @@ def load_settings() -> Settings:
     missing = [name for name, value in values.items() if not value]
     if missing:
         raise RuntimeError(f"Missing settings: {', '.join(missing)}")
+    if not values["SUPABASE_URL"].startswith(("https://", "http://")):
+        raise RuntimeError("SUPABASE_URL must start with https://")
     return Settings(
         database_url=with_psycopg_driver(values["DATABASE_URL"]),
         supabase_url=values["SUPABASE_URL"].rstrip("/"),

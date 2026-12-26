@@ -13,7 +13,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/REVIEW.md`: what to check when reviewing code
 - `docs/STATUS.md`: what's done so far
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work, and correct its older lines that the work made untrue. Search `docs/` for the names of files and commands you deleted or renamed.
+
+Describe everything a person can see in its area file in `docs/specs/`, including small screens, messages and error states.
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 

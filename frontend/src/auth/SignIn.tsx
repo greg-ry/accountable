@@ -3,8 +3,10 @@ import {
   isAuthRetryableFetchError,
 } from "@supabase/supabase-js";
 import { useState, type FormEvent } from "react";
+import { setRefused, wasRefused } from "./refusal";
 import { supabase } from "./supabase";
 
+const REFUSED = "Your sign-in was not accepted. Sign in again.";
 const OTHER_ERROR = "Couldn't sign in. Try again.";
 
 function messageFor(error: unknown): string {
@@ -16,13 +18,14 @@ function messageFor(error: unknown): string {
 }
 
 export function SignIn() {
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(wasRefused() ? REFUSED : "");
   const [sending, setSending] = useState(false);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setErrorMessage("");
+    setRefused(false);
     setSending(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({

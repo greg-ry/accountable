@@ -1,3 +1,4 @@
+import { setRefused } from "./refusal";
 import { signOut } from "./signOut";
 import { supabase } from "./supabase";
 
@@ -10,6 +11,9 @@ export async function apiFetch(path: string): Promise<Response> {
   const response = await fetch(path, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (response.status === 401) await signOut();
+  if (response.status === 401) {
+    setRefused(true);
+    await signOut();
+  }
   return response;
 }

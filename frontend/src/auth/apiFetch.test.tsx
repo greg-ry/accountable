@@ -1,6 +1,7 @@
 import { AuthRetryableFetchError } from "@supabase/supabase-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { apiFetch } from "./apiFetch";
+import { setRefused, wasRefused } from "./refusal";
 
 const auth = vi.hoisted(() => ({ getSession: vi.fn(), signOut: vi.fn() }));
 vi.mock("./supabase", () => ({ supabase: { auth } }));
@@ -9,6 +10,7 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   vi.resetAllMocks();
+  setRefused(false);
   vi.stubGlobal("fetch", fetchMock);
   auth.getSession.mockResolvedValue({
     data: { session: { access_token: "abc" } },
@@ -30,11 +32,13 @@ it("signs out this browser on a 401", async () => {
   fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
   expect((await apiFetch("/api/health")).status).toBe(401);
   expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  expect(wasRefused()).toBe(true);
 });
 
 it("stays signed in on a 503", async () => {
   fetchMock.mockResolvedValue(new Response(null, { status: 503 }));
   await apiFetch("/api/health");
+  expect(wasRefused()).toBe(false);
   expect(auth.signOut).not.toHaveBeenCalled();
 });
 

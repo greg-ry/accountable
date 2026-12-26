@@ -1,6 +1,7 @@
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { setRefused } from "./refusal";
 import { SignIn } from "./SignIn";
 
 const signInWithPassword = vi.hoisted(() => vi.fn());
@@ -10,6 +11,7 @@ vi.mock("./supabase", () => ({
 
 beforeEach(() => {
   signInWithPassword.mockReset();
+  setRefused(false);
 });
 afterEach(cleanup);
 
@@ -62,6 +64,23 @@ it("copes with an unexpected failure", async () => {
   submit();
   expect((await screen.findByRole("alert")).textContent).toBe(
     "Couldn't sign in. Try again.",
+  );
+});
+
+it("says so when the last sign-in was refused, until the next try", () => {
+  setRefused(true);
+  signInWithPassword.mockReturnValue(new Promise(() => {}));
+  submit();
+  expect(screen.queryByRole("alert")).toBeNull();
+  cleanup();
+  render(<SignIn />);
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  cleanup();
+  setRefused(true);
+  render(<SignIn />);
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Your sign-in was not accepted. Sign in again.",
   );
 });
 

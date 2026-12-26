@@ -20,3 +20,9 @@ def test_postgres_url_gets_the_psycopg_driver(monkeypatch, scheme):
 def test_trailing_slash_is_dropped_from_the_supabase_url(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "http://localhost:54321/")
     assert load_settings().supabase_url == "http://localhost:54321"
+
+
+def test_a_supabase_url_without_a_scheme_is_refused(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "abc.supabase.co")
+    with pytest.raises(RuntimeError, match="SUPABASE_URL must start with https://"):
+        load_settings()

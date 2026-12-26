@@ -17,6 +17,9 @@ dev = ["httpx2","pytest", "pytest-cov", "ruff", "ty"]
 [tool.uv]
 package = false
 
+[tool.alembic]
+script_location = "backend/migrations"
+
 [tool.ruff.lint]
 extend-select = ["C901"]
 

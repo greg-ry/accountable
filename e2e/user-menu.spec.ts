@@ -132,4 +132,7 @@ test("a 401 from the API returns to the sign-in screen", async ({ page }) => {
   await page.route("**/api/health", (route) => route.fulfill({ status: 401 }));
   await page.reload();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Your sign-in was not accepted. Sign in again.",
+  );
 });

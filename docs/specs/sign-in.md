@@ -5,6 +5,8 @@
 Everyone signs in with an email and password.
 
 - Signed out, every page shows the sign-in screen, with the product's name, and the API refuses every request.
+- After signing in you stay signed in, including after a refresh, until you sign out or the API refuses your sign-in.
+- The sign-in screen says why a sign-in didn't work: a wrong email or password, the sign-in service can't be reached, the API didn't accept it, or something else went wrong.
 - If the app was built without its Supabase settings, it says that sign-in is not set up instead.
 - There is no sign-up page. People are added in Supabase's dashboard.
 - The app knows who you are from your sign-in, never from what a request says.
@@ -17,4 +19,10 @@ A menu under your initials, in the top bar of every page, holds:
 - The theme: light, dark or system. See `docs/specs/look-and-feel.md`.
 - Sign out, which returns to the sign-in screen. It signs out this browser only, and works even when Supabase can't be reached.
 
+The menu closes with Escape, a click outside it, or Tab past its last item.
+
 A person shows by the display name set in Supabase, or by their email if there is none. The initials come from the same.
+
+## Home page
+
+Until the dashboard is built, signing in leads to a Home page. It says only whether the app can reach its server.
