@@ -32,7 +32,7 @@ export async function fillSignIn(page: Page, email: string, password: string) {
 export async function signIn(page: Page, person = ada) {
   await page.goto("/");
   await fillSignIn(page, person.email, person.password);
-  await page.getByText("Backend: ok").waitFor();
+  await page.getByText("Connected").waitFor();
 }
 
 export async function openUserMenu(page: Page, person = ada) {

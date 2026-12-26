@@ -63,7 +63,7 @@ test("system follows the device, live and after a reload", async ({ page }) => {
 test("the menu works by keyboard alone", async ({ page }) => {
   await signIn(page);
   await page.reload();
-  await page.getByText("Backend: ok").waitFor();
+  await page.getByText("Connected").waitFor();
   const button = page.getByRole("button", { name: /^User menu for/ });
   const signOutButton = page.getByRole("button", { name: "Sign out" });
 
@@ -86,6 +86,23 @@ test("the menu works by keyboard alone", async ({ page }) => {
   await expect(signOutButton).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});
+
+test("tabbing out of the menu closes it", async ({ page }) => {
+  await signIn(page);
+  await openUserMenu(page);
+  const signOutButton = page.getByRole("button", { name: "Sign out" });
+  // Something after the menu to land on, as the home page has nothing yet.
+  await page.evaluate(() => {
+    const next = document.createElement("button");
+    next.textContent = "Next";
+    document.querySelector("main")!.append(next);
+  });
+
+  await signOutButton.focus();
+  await page.keyboard.press("Tab");
+  await expect(signOutButton).toBeHidden();
+  await expect(page.getByRole("button", { name: "Next" })).toBeFocused();
 });
 
 test("signing out stays signed out after a reload", async ({ page }) => {

@@ -43,11 +43,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows the top bar and backend status when signed in", async () => {
+it("shows the top bar and the connection when signed in", async () => {
   render(<App />);
-  expect(await screen.findByText("Backend: ok")).toBeTruthy();
+  expect(await screen.findByText("Connected")).toBeTruthy();
   expect(screen.getByRole("banner").textContent).toContain("Accountable");
-  expect(screen.getByRole("heading", { name: "Accountable" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Home" })).toBeTruthy();
   expect(
     screen.getByRole("button", { name: "User menu for ada@example.com" }),
   ).toBeTruthy();
@@ -60,13 +60,14 @@ it.each([
 ])("says so when the backend %s", async (_case, answer) => {
   fetchMock.mockImplementation(answer);
   render(<App />);
-  expect(await screen.findByText("Backend: unreachable")).toBeTruthy();
+  expect(await screen.findByText(/^Can't reach Accountable/)).toBeTruthy();
 });
 
 it("shows only the sign-in screen when signed out", () => {
   state.session = null;
   render(<App />);
   expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+  expect(screen.getByText("Accountable")).toBeTruthy();
   expect(screen.queryByRole("banner")).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
 });

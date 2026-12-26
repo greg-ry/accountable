@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { applyTheme, readTheme, type Theme } from "../theme/theme";
 import { displayName, initials } from "./person";
 import "./menu.css";
@@ -18,6 +18,13 @@ export function UserMenu({
   onSignOut: () => void;
 }) {
   const name = displayName(user);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // A popover stays open when Tab leaves it, and would cover what gets focus.
+  function closeOnTabOut(event: KeyboardEvent) {
+    if (event.key === "Tab" && !event.shiftKey) menu.current?.hidePopover();
+  }
+
   return (
     <>
       <button
@@ -28,11 +35,11 @@ export function UserMenu({
       >
         {initials(name)}
       </button>
-      <div id="user-menu" className="user-menu" popover="auto">
+      <div ref={menu} id="user-menu" className="user-menu" popover="auto">
         <p className="user-name">{name}</p>
         {user.email !== name && <p>{user.email}</p>}
         <ThemeChoice />
-        <button type="button" onClick={onSignOut}>
+        <button type="button" onClick={onSignOut} onKeyDown={closeOnTabOut}>
           Sign out
         </button>
       </div>

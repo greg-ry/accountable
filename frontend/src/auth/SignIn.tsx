@@ -41,6 +41,7 @@ export function SignIn() {
   return (
     <main className="sign-in">
       <form onSubmit={signIn}>
+        <p className="product-name">Accountable</p>
         <h1>Sign in</h1>
         <label>
           Email

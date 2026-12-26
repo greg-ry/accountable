@@ -4,7 +4,7 @@
 
 Everyone signs in with an email and password.
 
-- Signed out, every page shows the sign-in screen, and the API refuses every request.
+- Signed out, every page shows the sign-in screen, with the product's name, and the API refuses every request.
 - If the app was built without its Supabase settings, it says that sign-in is not set up instead.
 - There is no sign-up page. People are added in Supabase's dashboard.
 - The app knows who you are from your sign-in, never from what a request says.

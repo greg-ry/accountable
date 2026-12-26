@@ -30,9 +30,9 @@ function SessionGate() {
   return session ? <SignedIn user={session.user} /> : <SignIn />;
 }
 
-// Stays mounted across token refreshes, so the status is fetched once per sign-in.
+// Stays mounted across token refreshes, so the connection is checked once per sign-in.
 function SignedIn({ user }: { user: User }) {
-  const backendStatus = useBackendStatus();
+  const connection = useConnection();
   return (
     <>
       <header className="top-bar">
@@ -40,24 +40,22 @@ function SignedIn({ user }: { user: User }) {
         <UserMenu user={user} onSignOut={signOut} />
       </header>
       <main>
-        <h1>Accountable</h1>
-        <p>Backend: {backendStatus}</p>
+        <h1>Home</h1>
+        <p>{connection}</p>
       </main>
     </>
   );
 }
 
-function useBackendStatus(): string {
-  const [status, setStatus] = useState("checking");
+const CANT_CONNECT = "Can't reach Accountable. Reload the page to try again.";
+
+function useConnection(): string {
+  const [status, setStatus] = useState("Connecting…");
 
   useEffect(() => {
     apiFetch("/api/health")
-      .then(async (response) => {
-        if (!response.ok) return setStatus("unreachable");
-        const body: { status: string } = await response.json();
-        setStatus(body.status);
-      })
-      .catch(() => setStatus("unreachable"));
+      .then((response) => setStatus(response.ok ? "Connected" : CANT_CONNECT))
+      .catch(() => setStatus(CANT_CONNECT));
   }, []);
 
   return status;

@@ -7,7 +7,7 @@ test("signed out, only the sign-in screen shows and the API refuses", async ({
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByText("Backend: ok")).toBeHidden();
+  await expect(page.getByText("Connected")).toBeHidden();
   expect((await request.get("/api/health")).status()).toBe(401);
 });
 
@@ -24,7 +24,7 @@ for (const person of [ada, sam]) {
   }) => {
     await signIn(page, person);
     await page.reload();
-    await expect(page.getByText("Backend: ok")).toBeVisible();
+    await expect(page.getByText("Connected")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeHidden();
   });
 }
