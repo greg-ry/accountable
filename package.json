@@ -6,6 +6,10 @@
     "frontend"
   ],
   "scripts": {
+    "dev": "node e2e/dev.ts",
+    "dev:fake": "node e2e/dev.ts --fake",
+    "build": "npm run build -w frontend",
+    "start": "npm run build && uv run --env-file .env uvicorn backend.main:app",
     "format": "prettier --write frontend e2e .claude/hooks *.json *.ts *.js && uv run ruff format backend tests",
     "check": "npm run check:quick && npm run test:e2e",
     "check:quick": "npm run check:format && npm run check:lint && npm run check:types && npm run check:secrets && npm run test:unit",

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    region: virginia
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build && uv sync --frozen --no-dev
+    startCommand: uv run --no-dev uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
