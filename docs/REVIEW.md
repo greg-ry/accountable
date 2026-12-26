@@ -1,4 +1,5 @@
 # Review
 
-- Flag any code that behaves in a way `docs/spec.md` doesn't describe.
+- Flag any code that behaves in a way the spec doesn't describe. The spec is `docs/spec.md` and the area files it indexes in `docs/specs/`: read the files for the areas the change touches.
+- Flag a change in behaviour that leaves its area file, or the summary in `docs/spec.md`, out of date.
 - Check the change against `docs/STANDARDS.md`.

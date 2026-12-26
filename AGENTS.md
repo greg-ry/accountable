@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: what the product is and does today. Read this first.
+- `docs/spec.md`: a short summary of what the product is and does today, with an index. Read this first.
+- `docs/specs/`: the detail, one file per area. Read only the files the current change touches. Keep the files a change affects, and `docs/spec.md` if the summary changes, up to date in the same change.
 - `docs/changes/<branch name>/`: the current change, with its `intent.md` (what we're changing and why) and `plan.md` (how). Read only the folder for the branch you're on, and ignore the other folders in `docs/changes/`.
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
