@@ -7,8 +7,14 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       // Set the saved mode before first paint so dark never flashes light.
+      // "system" takes the device's setting.
       try {
-        if (localStorage.getItem("accountable-theme") === "dark")
+        var saved = localStorage.getItem("accountable-theme");
+        if (
+          saved === "dark" ||
+          (saved === "system" &&
+            matchMedia("(prefers-color-scheme: dark)").matches)
+        )
           document.documentElement.dataset.theme = "dark";
       } catch (e) {}
     </script>

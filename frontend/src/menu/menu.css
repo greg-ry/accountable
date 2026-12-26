@@ -1,0 +1,62 @@
+.menu-button {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* No display here: it would override the popover's hiding. */
+.user-menu {
+  position: absolute;
+  /* Just under the top bar, leaving a strip of page between the two. */
+  inset: 4.5rem 2rem auto auto;
+  margin: 0;
+  min-width: 14rem;
+  max-width: min(22rem, calc(100% - 4rem));
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0.5rem 1.5rem var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.user-menu p {
+  margin: 0;
+}
+
+.user-name {
+  font-weight: 700;
+}
+
+.user-menu fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.user-menu legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.user-menu label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+/* Sea green is too faint on white for a control. */
+.user-menu input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.user-menu > button {
+  width: 100%;
+}

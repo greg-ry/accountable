@@ -40,6 +40,7 @@ it.each([
 ])("%s text meets WCAG AA on its surfaces", (_mode, t) => {
   expect(contrast(t["--ink"], t["--page"])).toBeGreaterThanOrEqual(4.5);
   expect(contrast(t["--ink"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--error"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
   expect(contrast(t["--accent-ink"], t["--accent"])).toBeGreaterThanOrEqual(
     4.5,
   );

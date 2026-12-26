@@ -1,11 +1,17 @@
+import type { User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { apiFetch } from "./auth/apiFetch";
 import { SignIn } from "./auth/SignIn";
+import { signOut } from "./auth/signOut";
 import { isConfigured } from "./auth/supabase";
 import { useSession } from "./auth/useSession";
-import { ThemeToggle } from "./theme/ThemeToggle";
+import { UserMenu } from "./menu/UserMenu";
+import { watchSystemTheme } from "./theme/theme";
 
 export function App() {
+  // Here, so that the sign-in screen follows the device too.
+  useEffect(() => watchSystemTheme(), []);
+
   if (!isConfigured)
     return (
       <main>
@@ -21,17 +27,17 @@ export function App() {
 function SessionGate() {
   const session = useSession();
   if (session === undefined) return null;
-  return session ? <SignedIn /> : <SignIn />;
+  return session ? <SignedIn user={session.user} /> : <SignIn />;
 }
 
 // Stays mounted across token refreshes, so the status is fetched once per sign-in.
-function SignedIn() {
+function SignedIn({ user }: { user: User }) {
   const backendStatus = useBackendStatus();
   return (
     <>
       <header className="top-bar">
         <span className="product-name">Accountable</span>
-        <ThemeToggle />
+        <UserMenu user={user} onSignOut={signOut} />
       </header>
       <main>
         <h1>Accountable</h1>

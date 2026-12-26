@@ -46,6 +46,7 @@ h1 {
 }
 
 .sign-in [role="alert"] {
+  color: var(--error);
   font-weight: 700;
 }
 

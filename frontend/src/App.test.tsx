@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { fakeDevice } from "./theme/fakeDevice";
 
 const state = vi.hoisted(() => ({
   configured: true,
@@ -28,10 +29,14 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   state.configured = true;
-  state.session = { access_token: "abc" };
+  state.session = {
+    access_token: "abc",
+    user: { email: "ada@example.com", user_metadata: {} },
+  };
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(Response.json({ status: "ok" }));
   vi.stubGlobal("fetch", fetchMock);
+  fakeDevice();
 });
 afterEach(() => {
   cleanup();
@@ -43,6 +48,9 @@ it("shows the top bar and backend status when signed in", async () => {
   expect(await screen.findByText("Backend: ok")).toBeTruthy();
   expect(screen.getByRole("banner").textContent).toContain("Accountable");
   expect(screen.getByRole("heading", { name: "Accountable" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "User menu for ada@example.com" }),
+  ).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Sign in" })).toBeNull();
 });
 
@@ -74,4 +82,15 @@ it("explains missing settings", () => {
   state.configured = false;
   render(<App />);
   expect(screen.getByRole("alert").textContent).toContain("SUPABASE_URL");
+});
+
+it("follows the device on the sign-in screen", () => {
+  const device = fakeDevice();
+  localStorage.setItem("accountable-theme", "system");
+  state.session = null;
+  render(<App />);
+  device.setDark(true);
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });

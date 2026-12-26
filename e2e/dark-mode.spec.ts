@@ -1,38 +1,25 @@
-import { expect, signIn, test } from "./sign-in.ts";
+import type { Page } from "@playwright/test";
+import {
+  chooseTheme,
+  expect,
+  fillSignIn,
+  openUserMenu,
+  signIn,
+  signOut,
+  test,
+} from "./sign-in.ts";
+import { ada } from "./people.ts";
+import { expectPage } from "./theme.ts";
 
-const lightPage = "rgb(240, 244, 245)";
-const darkPage = "rgb(4, 35, 46)";
+// Saves a choice once, as an earlier visit would have: reloads keep later ones.
+const saveChoice = (page: Page, choice: string) =>
+  page.addInitScript((value) => {
+    if (sessionStorage.getItem("saved-choice")) return;
+    sessionStorage.setItem("saved-choice", "yes");
+    localStorage.setItem("accountable-theme", value);
+  }, choice);
 
-const pageColor = (page: import("@playwright/test").Page) =>
-  page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-
-test("starts in light mode", async ({ page }) => {
-  await signIn(page);
-  expect(await pageColor(page)).toBe(lightPage);
-});
-
-test("the toggle switches the mode and it is remembered after a reload", async ({
-  page,
-}) => {
-  await signIn(page);
-  const toggle = page.getByRole("button", { name: "Dark mode" });
-
-  await toggle.click();
-  expect(await pageColor(page)).toBe(darkPage);
-
-  await page.reload();
-  expect(await pageColor(page)).toBe(darkPage);
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-
-  await toggle.click();
-  await page.reload();
-  expect(await pageColor(page)).toBe(lightPage);
-});
-
-test("dark is set before the page body is drawn", async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("accountable-theme", "dark"),
-  );
+async function themeWhenBodyAppears(page: Page) {
   await page.addInitScript(() => {
     const seen = window as unknown as { themeAtBody?: string };
     new MutationObserver((_changes, observer) => {
@@ -42,8 +29,61 @@ test("dark is set before the page body is drawn", async ({ page }) => {
     }).observe(document, { childList: true, subtree: true });
   });
   await page.goto("/");
-  const themeAtBody = await page.evaluate(
+  return page.evaluate(
     () => (window as unknown as { themeAtBody?: string }).themeAtBody,
   );
-  expect(themeAtBody).toBe("dark");
+}
+
+test("starts in light mode, even on a dark device", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expectPage(page, "light");
+  await signIn(page);
+  await expectPage(page, "light");
+});
+
+test("dark is remembered after a reload and after signing out", async ({
+  page,
+}) => {
+  await signIn(page);
+  await openUserMenu(page);
+  await chooseTheme(page, "Dark");
+  await expectPage(page, "dark");
+
+  await page.reload();
+  await expectPage(page, "dark");
+
+  await openUserMenu(page);
+  await signOut(page);
+  await expectPage(page, "dark");
+  await page.reload();
+  await expectPage(page, "dark");
+
+  await fillSignIn(page, ada.email, ada.password);
+  await openUserMenu(page);
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await chooseTheme(page, "Light");
+  await page.reload();
+  await expectPage(page, "light");
+});
+
+test("a choice saved before the menu existed is kept", async ({ page }) => {
+  await saveChoice(page, "dark");
+  await signIn(page);
+  await expectPage(page, "dark");
+  await openUserMenu(page);
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+});
+
+test("a saved dark is set before the page body is drawn", async ({ page }) => {
+  await saveChoice(page, "dark");
+  expect(await themeWhenBodyAppears(page)).toBe("dark");
+});
+
+test("system on a dark device is dark before the body is drawn", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await saveChoice(page, "system");
+  expect(await themeWhenBodyAppears(page)).toBe("dark");
 });
