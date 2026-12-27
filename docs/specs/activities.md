@@ -8,10 +8,10 @@ Adding, editing or deleting an activity just as a teammate deletes its contact o
 
 ## Timeline
 
-Every contact and deal page has a timeline, newest first by when things happened. "Log activity" adds to it.
+Every contact and deal page has a timeline, newest first by when things happened. At the same time, a change of stage comes above activities, then the last one added is first. "Log activity" adds to it.
 
 - An activity shows its type, description, when it happened, who added it and its follow-up. It can be edited and deleted. Deleting asks first, and says that the contact or deal stays.
-- On a contact's page, an activity from one of their deals links to that deal.
+- A contact's timeline also has the activities and changes of stage of the deals they are the contact of. There, an activity from one of their deals links to that deal.
 - A deal's change of stage adds an entry by itself, such as "Moved from Proposal to Negotiation", with who moved it. It can't be edited or deleted.
 - With nothing in it, the timeline says "Nothing logged yet."
 

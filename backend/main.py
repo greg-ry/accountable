@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError
 
-from backend import activities, contacts, deals, organizations
+from backend import activities, contacts, deals, organizations, timeline
 from backend.auth import current_user
 from backend.database import engine, upgrade_database
 from backend.sample_data import fill_if_new
@@ -31,6 +31,7 @@ api.include_router(organizations.router)
 api.include_router(contacts.router)
 api.include_router(deals.router)
 api.include_router(activities.router)
+api.include_router(timeline.router)
 
 
 def refuse_api_address(request: Request) -> None:

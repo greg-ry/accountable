@@ -2,7 +2,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import sqlalchemy as sa
-from conftest import ADA, DEAL, add_call, lock, needs_row_locks, wait_until_blocked
+from conftest import (
+    ADA,
+    DEAL,
+    add_call,
+    lock,
+    needs_row_locks,
+    statements_run,
+    wait_until_blocked,
+)
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
@@ -133,16 +141,8 @@ def test_the_list_runs_the_same_number_of_queries_for_any_length(
         add(CONTACTS, **KIM, organization_id=organization_id)
 
     def queries_to_list(length: int) -> int:
-        statements = []
-
-        def count(_connection, _cursor, statement, *_args) -> None:
-            statements.append(statement)
-
-        event.listen(database, "before_cursor_execute", count)
-        try:
+        with statements_run(database) as statements:
             assert len(client.get(CONTACTS, headers=ada).json()) == length
-        finally:
-            event.remove(database, "before_cursor_execute", count)
         return len(statements)
 
     add_contact()
