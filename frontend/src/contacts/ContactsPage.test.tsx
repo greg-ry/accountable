@@ -178,23 +178,34 @@ it.each([
   },
 );
 
-it("keeps an organization that the list loaded earlier doesn't have yet", async () => {
-  let loads = 0;
-  const saved = vi.fn(() => ana);
-  await showContacts({
-    [ORGANIZATIONS]: () =>
-      loads++ ? new Promise(() => {}) : [{ id: 9, name: "Zenith" }],
-    "PUT /api/contacts/5": saved,
-  });
-  click("Edit Ben Okoro");
-  await organizationsLoaded();
-  click("Cancel");
-  click("Edit Ana Silva");
-  await act(async () => click("Save"));
-  expect(saved).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ organization_id: 7 }),
-  );
-});
+it.each([
+  ["is loading again", () => new Promise(() => {}), "Loading organizations…"],
+  [
+    "can't be loaded again",
+    () => new Response("", { status: 403 }),
+    "Organizations can't be loaded, so this contact's organization stays as it is.",
+  ],
+])(
+  "keeps an organization missing from the earlier list while the list %s",
+  async (_, secondAnswer, message) => {
+    let loads = 0;
+    const saved = vi.fn(() => ana);
+    await showContacts({
+      [ORGANIZATIONS]: () =>
+        loads++ ? secondAnswer() : [{ id: 9, name: "Zenith" }],
+      "PUT /api/contacts/5": saved,
+    });
+    click("Edit Ben Okoro");
+    await organizationsLoaded();
+    click("Cancel");
+    click("Edit Ana Silva");
+    expect(await screen.findByText(message)).toBeTruthy();
+    await act(async () => click("Save"));
+    expect(saved).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ organization_id: 7 }),
+    );
+  },
+);
 
 it("asks for a name", async () => {
   const saved = vi.fn(() => ana);

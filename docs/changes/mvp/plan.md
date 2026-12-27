@@ -477,7 +477,8 @@ fromLocalInput(value: string): string   // to UTC ISO
 DataTable<T extends { id: number }>(props: {
   label: string; rows: T[]; columns: Column<T>[];
   addLabel: string; onAdd(): void; onEdit(row: T): void; onDelete(row: T): void;
-  nameOf(row: T): string; emptyText: string; filters?: ReactNode })
+  nameOf(row: T): string; emptyText: string;
+  filter?: { control: ReactNode; keeps(row: T): boolean } })
 type Column<T> = { id: string; header: string;
   value(row: T): string | number | null; cell?(row: T): ReactNode }  // value sorts and is searched
 Dialog(props: { title: string; onClose(): void; children: ReactNode })
