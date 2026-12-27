@@ -21,7 +21,8 @@ test("add, find, sort, edit, reload and delete", async ({ page }) => {
   await addOrganization(page, "Zebra Table Test", "Alpha industry");
   await addOrganization(page, "Aardvark Table Test", "Beta industry");
   const zebra = rowOf(page, "Zebra Table Test");
-  await expect(zebra).toContainText("https://table-test.example");
+  await expect(zebra).toContainText("table-test.example");
+  await expect(zebra).not.toContainText("https://");
   await expect(zebra).toContainText("Ada Example");
   await expect(rowOf(page, "Harborline Freight")).toContainText("Sample data");
 
@@ -139,4 +140,37 @@ test.describe("a record deleted by a teammate", () => {
     );
     await expect(dialog).toBeVisible();
   });
+});
+
+const widthOf = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth);
+
+test("a very long name wraps without squeezing the other columns", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signIn(page);
+  const name = `Kite ${"a".repeat(195)}`;
+  await addOrganization(page, name, "Kite industry");
+  const nameBox = await page.getByRole("link", { name }).boundingBox();
+  expect(nameBox!.width).toBeLessThanOrEqual(320);
+  // One line each, so no word of theirs is broken.
+  const row = rowOf(page, "Bluestem Dental Partners");
+  for (const text of ["bluestemdental.example.com", "Healthcare"]) {
+    const box = await row.getByText(text, { exact: true }).boundingBox();
+    expect(box!.height).toBeLessThan(30);
+  }
+  expect(await widthOf(page)).toBeLessThanOrEqual(1280);
+});
+
+test("the content is as wide as the top bar on a large screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await signIn(page);
+  const panel = await page.locator(".panel").boundingBox();
+  const userMenu = await page
+    .getByRole("button", { name: /^User menu/ })
+    .boundingBox();
+  expect(panel!.x + panel!.width).toBe(userMenu!.x + userMenu!.width);
 });

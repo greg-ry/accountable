@@ -11,7 +11,7 @@ People show by the display name set in Supabase, or by their email. If someone's
 Each organization, contact and deal page has a history, newest first:
 
 - Who added the record, and when.
-- Each change: who, when, and each field's old and new value, such as "Stage from Proposal to Negotiation". An empty value shows as "none".
+- Each change: who, when, and each field's old and new value, such as "Stage from Proposal to Negotiation". An empty value shows as "none". If either value is long or has line breaks, they show under the field's name on separate lines, "From:" and "To:".
 - Activities added, changed or deleted on that contact or deal.
 
 Each entry says who did what, such as "Ada Example changed the organization" or "Sam Rowe added an activity", with the date and time.

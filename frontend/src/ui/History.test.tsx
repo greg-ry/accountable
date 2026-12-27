@@ -63,6 +63,29 @@ it("says who did what, in the order given, with the time", async () => {
   );
 });
 
+it("puts long values, and ones with line breaks, on lines of their own", async () => {
+  const long = "Regional carrier with sixty trucks and two depots";
+  const history = await showHistory([
+    entry({
+      changes: [
+        { field: "industry", old: "Retail", new: "Energy" },
+        { field: "notes", old: "Met in May\nLikes blue", new: "Short" },
+        { field: "name", old: "Acme", new: long },
+      ],
+    }),
+  ]);
+  expect(linesOf(within(history).getByRole("listitem"))).toEqual([
+    "Ada Example changed the organization",
+    "Industry from Retail to Energy",
+    "Notes",
+    "From: Met in May\nLikes blue",
+    "To: Short",
+    "Name",
+    "From: Acme",
+    `To: ${long}`,
+  ]);
+});
+
 it("can only be read", async () => {
   const history = await showHistory([entry({ action: "added" })]);
   expect(within(history).queryByRole("button")).toBeNull();

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useOrganizations } from "../api/queries";
 import type { Organization } from "../api/types";
 import { DataTable, type Column } from "../ui/DataTable";
+import { formatWebsite } from "../ui/format";
 import { PageState } from "../ui/PageState";
 import { DeleteOrganization } from "./DeleteOrganization";
 import { OrganizationDialog } from "./OrganizationDialog";
@@ -14,7 +15,11 @@ const COLUMNS: Column<Organization>[] = [
     value: ({ name }) => name,
     cell: ({ id, name }) => <Link to={`/organizations/${id}`}>{name}</Link>,
   },
-  { id: "website", header: "Website", value: ({ website }) => website },
+  {
+    id: "website",
+    header: "Website",
+    value: ({ website }) => website && formatWebsite(website),
+  },
   { id: "industry", header: "Industry", value: ({ industry }) => industry },
   {
     id: "added_by",

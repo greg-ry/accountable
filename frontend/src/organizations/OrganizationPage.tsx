@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { useRecord } from "../api/queries";
 import type { Organization } from "../api/types";
 import { AddedBy } from "../ui/AddedBy";
+import { formatWebsite } from "../ui/format";
 import { History } from "../ui/History";
 import { NotFoundPage } from "../ui/NotFoundPage";
 import { PageState } from "../ui/PageState";
@@ -12,9 +13,14 @@ import { OrganizationDialog } from "./OrganizationDialog";
 
 export function OrganizationPage() {
   const { id = "" } = useParams();
-  if (!/^\d{1,9}$/.test(id)) return <NotFoundPage />;
-  return <OrganizationRecord path={`/api/organizations/${id}`} />;
+  if (!isRecordId(id)) return <NotFoundPage />;
+  // The key gives each record its own state, so no open dialog carries over.
+  return <OrganizationRecord key={id} path={`/api/organizations/${id}`} />;
 }
+
+/** As the API has it: 1 to the largest number its database holds. */
+const isRecordId = (id: string) =>
+  /^[1-9]\d*$/.test(id) && Number(id) <= 2_147_483_647;
 
 function OrganizationRecord({ path }: { path: string }) {
   const { data: organization, error } = useRecord<Organization>(path);
@@ -90,7 +96,7 @@ function Details({ organization }: { organization: Organization }) {
           {website ? (
             // The API only saves http and https addresses.
             <a href={website} rel="noreferrer">
-              {website}
+              {formatWebsite(website)}
             </a>
           ) : (
             none

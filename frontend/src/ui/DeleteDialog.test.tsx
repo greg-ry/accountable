@@ -67,6 +67,11 @@ it("asks for the consequence once, however often its parent renders", async () =
   expect(consequence).toHaveBeenCalledOnce();
 });
 
+it("marks the button that deletes, so it doesn't look like Save", async () => {
+  await showLoaded();
+  expect(button("Delete").className).toBe("danger");
+});
+
 it("deletes nothing on Cancel", async () => {
   await showLoaded();
   fireEvent.click(button("Cancel"));

@@ -40,6 +40,11 @@ export function formatDateTime(at: string): string {
   });
 }
 
+/** A web address without the `https://` nearly all of them start with. */
+export function formatWebsite(address: string): string {
+  return address.replace(/^https:\/\//i, "");
+}
+
 export function formatMoney(dollars: number): string {
   return dollars.toLocaleString("en-US", {
     style: "currency",

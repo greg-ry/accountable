@@ -12,6 +12,9 @@ export function useDelete(path: string, listPage?: string) {
   const change = useChange(async () => {
     await api<void>("DELETE", path);
     if (!listPage) return;
+    // Or the list would show the deleted row until it has loaded again.
+    const listPath = path.slice(0, path.lastIndexOf("/"));
+    queryClient.removeQueries({ queryKey: [listPath], exact: true });
     // Off the page before the reload, so that nothing asks for the deleted record.
     flushSync(() => navigate(listPage, { replace: true }));
     queryClient.removeQueries({

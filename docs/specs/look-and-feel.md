@@ -9,6 +9,7 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 - The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu.
 - Everything fits a window 1280 pixels wide without scrolling sideways.
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
+- The user menu uses the page color, so that its edge shows over black panels.
 
 ## Stage colors
 

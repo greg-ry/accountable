@@ -8,6 +8,7 @@
   --accent: #06d6a0;
   --accent-ink: #073b4c;
   --error: #c4244c;
+  --error-ink: #ffffff;
   --shadow: rgb(7 59 76 / 20%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: light;
@@ -23,6 +24,7 @@
   --accent: #06d6a0;
   --accent-ink: #073b4c;
   --error: #ff7896;
+  --error-ink: #04232e;
   --shadow: rgb(0 0 0 / 60%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: dark;

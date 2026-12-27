@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { Organization } from "../api/types";
 import { renderPage } from "../testing/renderPage";
 import { formatDateTime, formatDay } from "../ui/format";
@@ -15,6 +15,8 @@ const acme: Organization = {
   changed_by: "Cy Example",
   changed_at: "2026-03-02T10:00:00Z",
 };
+
+afterEach(() => vi.useRealTimers());
 
 const RECORD = "GET /api/organizations/7";
 const HISTORY = "GET /api/organizations/7/history";
@@ -35,7 +37,7 @@ const factOf = (term: string) =>
 
 it("shows every field, who added it and who last changed it", async () => {
   await showAcme();
-  expect(factOf("Website").textContent).toBe("https://acme.com");
+  expect(factOf("Website").textContent).toBe("acme.com");
   expect(factOf("Industry").textContent).toBe("Tools");
   expect(factOf("Notes").textContent).toBe("Met in May\nLikes blue");
   // The class that keeps the line breaks on screen.
@@ -50,7 +52,7 @@ it("shows every field, who added it and who last changed it", async () => {
 
 it("links to the website without saying where the visitor came from", async () => {
   await showAcme();
-  const link = screen.getByRole("link", { name: "https://acme.com" });
+  const link = screen.getByRole("link", { name: "acme.com" });
   expect(link.getAttribute("href")).toBe("https://acme.com");
   expect(link.getAttribute("rel")).toBe("noreferrer");
 });
@@ -106,10 +108,7 @@ it("deletes, goes to the list and never asks for the record again", async () => 
   expect(loadRecord).toHaveBeenCalledOnce();
   expect(loadHistory).toHaveBeenCalledOnce();
   // Nothing is left of it to show, should its address be opened again.
-  act(() => {
-    window.history.pushState(null, "", "/organizations/7");
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  });
+  goTo("/organizations/7");
   expect(screen.queryByRole("heading", { name: "Acme" })).toBeNull();
   expect(screen.getByText("Loading…")).toBeTruthy();
 });
@@ -125,9 +124,99 @@ it("says a deleted organization no longer exists and links to the list", async (
   expect(link.getAttribute("href")).toBe("/organizations");
 });
 
-it("says an address with no record number isn't a page", async () => {
-  renderPage("/organizations/acme", {});
+it("closes an open dialog when the address changes to another record", async () => {
+  await showAcme({
+    "GET /api/organizations/8": { ...acme, id: 8, name: "Bolt" },
+    "GET /api/organizations/8/history": [],
+  });
+  click("Edit");
+  goTo("/organizations/8");
+  await screen.findByRole("heading", { name: "Bolt" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("doesn't show the deleted row from a list it had loaded before", async () => {
+  let listLoads = 0;
+  renderPage("/organizations", {
+    "GET /api/organizations": () =>
+      listLoads++ ? new Promise(() => {}) : [acme],
+    [RECORD]: acme,
+    [HISTORY]: [],
+    "GET /api/organizations/7/links": { contacts: 0, deals: 0 },
+    "DELETE /api/organizations/7": undefined,
+  });
+  fireEvent.click(await screen.findByRole("link", { name: "Acme" }));
+  await screen.findByRole("heading", { name: "Acme" });
+  click("Delete");
+  const dialog = screen.getByRole("dialog");
+  await within(dialog).findByText("Nothing else is linked to it.");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await screen.findByRole("heading", { name: "Organizations" });
+  expect(screen.queryByRole("link", { name: "Acme" })).toBeNull();
+  expect(screen.getByText("Loading…")).toBeTruthy();
+});
+
+async function saveThenReloadWith(reload: Response) {
+  const answers: Record<string, unknown> = {
+    [RECORD]: acme,
+    [HISTORY]: [],
+    "PUT /api/organizations/7": () => {
+      answers[RECORD] = reload;
+      return acme;
+    },
+  };
+  renderPage("/organizations/7", answers);
+  await screen.findByRole("heading", { name: "Acme" });
+  click("Edit");
+  click("Save");
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+}
+
+it("says so when the record disappears after it was shown", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  await saveThenReloadWith(new Response("{}", { status: 404 }));
+  expect(screen.getByRole("alert").textContent).toContain(
+    "This organization no longer exists.",
+  );
+  expect(screen.queryByRole("heading", { name: "Acme" })).toBeNull();
+});
+
+it("keeps the old details, with a message above, when a reload fails", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  await saveThenReloadWith(new Response("", { status: 500 }));
+  const alert = screen.getByRole("alert");
+  expect(alert.textContent).toBe("Something went wrong. Try again.");
+  const details = screen.getByRole("region", { name: "Details" });
+  expect(within(details).getByText("Tools")).toBeTruthy();
+  expect(alert.compareDocumentPosition(details)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+});
+
+it.each(["acme", "0", "07", "2147483648", "99999999999"])(
+  "says /organizations/%s isn't a page",
+  async (id) => {
+    renderPage(`/organizations/${id}`, {});
+    expect(
+      await screen.findByRole("heading", { name: "Page not found." }),
+    ).toBeTruthy();
+  },
+);
+
+it("asks for the largest record number there can be", async () => {
+  const missing = new Response("{}", { status: 404 });
+  renderPage("/organizations/2147483647", {
+    "GET /api/organizations/2147483647": missing,
+    "GET /api/organizations/2147483647/history": missing,
+  });
   expect(
-    await screen.findByRole("heading", { name: "Page not found." }),
+    await screen.findByText("This organization no longer exists."),
   ).toBeTruthy();
 });
+
+function goTo(path: string) {
+  act(() => {
+    window.history.pushState(null, "", path);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+}

@@ -18,8 +18,13 @@ button.outlined {
   box-shadow: inset 0 0 0 1px var(--control-line);
 }
 
+button.danger {
+  background: var(--error);
+  color: var(--error-ink);
+}
+
 /* :where, so that .number can still set the font. */
-:where(.table-tools, .fields) :where(input, select, textarea) {
+:where(.table-tools, .fields, .sign-in) :where(input, select, textarea) {
   box-sizing: border-box;
   padding: 0.4375rem 0.75rem;
   border: 1px solid var(--control-line);
@@ -58,10 +63,22 @@ button.outlined {
 }
 
 .data-table tbody td {
-  /* Breaks a long web address, without squeezing its neighbors to single letters. */
-  min-width: 6rem;
   border-top: 1px solid var(--line);
-  overflow-wrap: anywhere;
+}
+
+/*
+ * As wide as its text up to a limit, so that no column squeezes another, and a
+ * word only breaks when it is wider than that.
+ */
+.data-table .cell {
+  width: max-content;
+  max-width: 13rem;
+  overflow-wrap: break-word;
+}
+
+/* The name. */
+.data-table td:first-child .cell {
+  max-width: 20rem;
 }
 
 .data-table th button {

@@ -47,6 +47,7 @@ it.each([
   expect(contrast(t["--accent-ink"], t["--accent"])).toBeGreaterThanOrEqual(
     4.5,
   );
+  expect(contrast(t["--error-ink"], t["--error"])).toBeGreaterThanOrEqual(4.5);
 });
 
 it.each([

@@ -84,15 +84,37 @@ function Entry({ entry, kind }: { entry: HistoryEntry; kind: string }) {
         {entry.person} {did[entry.action]}
       </p>
       {entry.note && <p className="soft">{entry.note}</p>}
-      {entry.changes.map(({ field, old, new: next }) => (
-        <p key={field} className="soft lines">
-          {fieldLabels[field]} from {formatValue(field, old)} to{" "}
-          {formatValue(field, next)}
-        </p>
+      {entry.changes.map((change) => (
+        <Change key={change.field} {...change} />
       ))}
       <time className="soft" dateTime={entry.at}>
         {formatDateTime(entry.at)}
       </time>
     </li>
+  );
+}
+
+// Longer than this, the old and new values run into each other in one sentence.
+const LONGEST_IN_A_SENTENCE = 40;
+
+function Change({ field, old, new: next }: HistoryEntry["changes"][number]) {
+  const label = fieldLabels[field];
+  const from = formatValue(field, old);
+  const to = formatValue(field, next);
+  const fitsASentence = [from, to].every(
+    (value) => value.length <= LONGEST_IN_A_SENTENCE && !value.includes("\n"),
+  );
+  if (fitsASentence)
+    return (
+      <p className="soft">
+        {label} from {from} to {to}
+      </p>
+    );
+  return (
+    <>
+      <p className="soft">{label}</p>
+      <p className="soft lines">From: {from}</p>
+      <p className="soft lines">To: {to}</p>
+    </>
   );
 }

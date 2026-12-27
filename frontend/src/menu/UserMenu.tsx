@@ -39,7 +39,12 @@ export function UserMenu({
         <p className="user-name">{name}</p>
         {user.email !== name && <p>{user.email}</p>}
         <ThemeChoice />
-        <button type="button" onClick={onSignOut} onKeyDown={closeOnTabOut}>
+        <button
+          type="button"
+          className="outlined"
+          onClick={onSignOut}
+          onKeyDown={closeOnTabOut}
+        >
           Sign out
         </button>
       </div>

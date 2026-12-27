@@ -39,7 +39,7 @@ it("shows name, website, industry and who added it", async () => {
   const cells = within(screen.getAllByRole("row")[1]).getAllByRole("cell");
   expect(cells.slice(0, 4).map((cell) => cell.textContent)).toEqual([
     "Acme",
-    "https://acme.com",
+    "acme.com",
     "Tools",
     "Bo Example",
   ]);
@@ -153,6 +153,19 @@ it("moves to the search box when a save takes the edited row away", async () => 
   await screen.findByText("Nothing matches your search.");
   await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(field("Search organizations"));
+});
+
+it.each(["", "   "])('asks for a name when it is "%s"', async (name) => {
+  const saved = vi.fn(() => acme);
+  await showAcme({ "PUT /api/organizations/7": saved });
+  click("Edit Acme");
+  type("Name", name);
+  click("Save");
+  expect(field("Name").validationMessage).toBe("Enter a name.");
+  expect(saved).not.toHaveBeenCalled();
+  type("Name", "Acme Ltd");
+  await act(async () => click("Save"));
+  expect(saved).toHaveBeenCalledOnce();
 });
 
 it("stops typing at the length the API accepts", async () => {

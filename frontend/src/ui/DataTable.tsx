@@ -116,7 +116,11 @@ export function DataTable<T extends { id: number }>({
               <tr key={id}>
                 {columns.map((column) => (
                   <td key={column.id} className={classFor(column)}>
-                    {contentOf(column, row)}
+                    {column.numeric ? (
+                      contentOf(column, row)
+                    ) : (
+                      <div className="cell">{contentOf(column, row)}</div>
+                    )}
                   </td>
                 ))}
                 <td className="row-actions">

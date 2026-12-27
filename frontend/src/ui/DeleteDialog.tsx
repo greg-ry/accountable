@@ -45,6 +45,7 @@ export function DeleteDialog({
         </button>
         <button
           type="button"
+          className="danger"
           disabled={text === undefined}
           // Not disabled, which would take the keyboard off it.
           aria-disabled={saving}

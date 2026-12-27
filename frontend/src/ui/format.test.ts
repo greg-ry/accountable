@@ -3,6 +3,8 @@ import {
   addDays,
   formatDate,
   formatDateTime,
+  formatDay,
+  formatWebsite,
   formatMoney,
   fromLocalInput,
   toLocalInput,
@@ -54,4 +56,17 @@ it("adds a day when the clocks change", () => {
 it("shows money in whole dollars with its currency", () => {
   expect(formatMoney(0)).toBe("$0");
   expect(formatMoney(12500)).toBe("$12,500");
+});
+
+it("shows the day a time falls on where the reader is", () => {
+  vi.stubEnv("TZ", "America/Los_Angeles");
+  expect(formatDay("2026-03-01T02:00:00Z")).toBe("Feb 28, 2026");
+});
+
+it.each([
+  ["https://acme.com", "acme.com"],
+  ["HTTPS://acme.com/a?b=https://c.com", "acme.com/a?b=https://c.com"],
+  ["http://acme.com", "http://acme.com"],
+])("shows the web address %s as %s", (address, shown) => {
+  expect(formatWebsite(address)).toBe(shown);
 });

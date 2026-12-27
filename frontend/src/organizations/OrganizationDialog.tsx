@@ -1,7 +1,7 @@
 import { api } from "../api/client";
 import { useChange } from "../api/queries";
 import type { Organization, OrganizationInput } from "../api/types";
-import { LONG_TEXT, SHORT_TEXT } from "../ui/limits";
+import { LONG_TEXT, REQUIRED_NAME, SHORT_TEXT } from "../ui/inputProps";
 import { RecordDialog } from "../ui/RecordDialog";
 
 /** Adds an organization, or edits the one it is given. */
@@ -32,9 +32,8 @@ export function OrganizationDialog({
       <label className="wide">
         Name
         <input
-          {...SHORT_TEXT}
+          {...REQUIRED_NAME}
           name="name"
-          required
           defaultValue={organization?.name}
         />
       </label>

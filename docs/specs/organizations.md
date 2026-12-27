@@ -10,7 +10,7 @@ A website typed without `https://` gets it. Anything that isn't a web address is
 
 ## Table
 
-Name, website, industry and who added it. The website is plain text here, and a link on the organization's page. The table works as `docs/specs/tables.md` says. With no organizations, it says "No organizations yet. Add the first one."
+Name, website, industry and who added it. The website is plain text here, shown without `https://`, and a link on the organization's page. The table works as `docs/specs/tables.md` says. With no organizations, it says "No organizations yet. Add the first one."
 
 ## Adding and editing
 
@@ -18,7 +18,7 @@ The dialog is titled "Add organization", or "Edit Acme" with the record's name. 
 
 ## Page
 
-Details (website as a link, industry, notes, who added it and when, who last changed it and when), its contacts, its deals, and its history. Each contact and deal links to its own page. "Add contact" and "Add deal" start a new record with this organization already chosen.
+Details (website as a link, shown without `https://`, industry, notes, who added it and when, who last changed it and when), its contacts, its deals, and its history. Each contact and deal links to its own page. "Add contact" and "Add deal" start a new record with this organization already chosen.
 
 The record's name is the heading, with Edit and Delete beside it. An empty field shows "none". Line breaks in the notes are kept.
 
