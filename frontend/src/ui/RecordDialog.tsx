@@ -35,7 +35,8 @@ export function RecordDialog({
           >
             Cancel
           </button>
-          <button type="submit" disabled={saving}>
+          {/* Not disabled, which would take the keyboard off it. */}
+          <button type="submit" aria-disabled={saving}>
             Save
           </button>
         </div>

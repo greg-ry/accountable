@@ -98,3 +98,16 @@ it("stays open and says why when a delete fails", async () => {
   expect(button("Delete").disabled).toBe(false);
   expect(onClose).not.toHaveBeenCalled();
 });
+
+it("keeps focus on Delete when a delete fails", async () => {
+  onDelete.mockRejectedValue(new ApiError(500, "Something went wrong."));
+  await showLoaded();
+  button("Delete").focus();
+  fireEvent.click(button("Delete"));
+  // A browser takes focus off a disabled button, but jsdom doesn't.
+  expect(button("Delete").disabled).toBe(false);
+  expect(button("Delete").getAttribute("aria-disabled")).toBe("true");
+  await screen.findByRole("alert");
+  expect(document.activeElement).toBe(button("Delete"));
+  expect(button("Delete").getAttribute("aria-disabled")).toBe("false");
+});

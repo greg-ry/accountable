@@ -1,5 +1,6 @@
 // jsdom has <dialog>, but not the methods that open and close it. As in a
-// browser, opening moves focus to the first control, and closing moves it back.
+// browser, opening moves focus to the first control, and closing moves it back,
+// unless the dialog is already off the page.
 const openers = new WeakMap<HTMLDialogElement, Element | null>();
 
 HTMLDialogElement.prototype.showModal = function () {
@@ -13,6 +14,6 @@ HTMLDialogElement.prototype.showModal = function () {
 HTMLDialogElement.prototype.close = function () {
   if (!this.open) return;
   this.open = false;
-  (openers.get(this) as HTMLElement | null)?.focus();
+  if (this.isConnected) (openers.get(this) as HTMLElement | null)?.focus();
   setTimeout(() => this.dispatchEvent(new Event("close")));
 };

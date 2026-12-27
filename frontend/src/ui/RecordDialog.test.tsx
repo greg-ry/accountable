@@ -48,10 +48,12 @@ it("saves once for two quick submits, then closes", async () => {
   expect(onClose).toHaveBeenCalledOnce();
 });
 
-it("ignores Escape and Cancel while it saves", () => {
+it("ignores Save, Escape and Cancel while it saves", () => {
   onSave.mockReturnValue(new Promise(() => {}));
   submit();
-  expect(button("Save").disabled).toBe(true);
+  expect(button("Save").getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(button("Save"));
+  expect(onSave).toHaveBeenCalledOnce();
   expect(button("Cancel").disabled).toBe(true);
   escape();
   expect(onClose).not.toHaveBeenCalled();
@@ -71,6 +73,17 @@ it("keeps what was typed when a save fails, says why, and can try again", async 
   expect(onSave).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("alert")).toBeNull();
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+it("keeps focus on Save when a save fails", async () => {
+  onSave.mockRejectedValue(new ApiError(409, "It was deleted."));
+  button("Save").focus();
+  fireEvent.click(button("Save"));
+  // A browser takes focus off a disabled button, but jsdom doesn't.
+  expect(button("Save").disabled).toBe(false);
+  await screen.findByRole("alert");
+  expect(document.activeElement).toBe(button("Save"));
+  expect(button("Save").getAttribute("aria-disabled")).toBe("false");
 });
 
 it.each([
