@@ -1,0 +1,171 @@
+"""Reading and writing records. Every write says who did it, in the history too."""
+
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+
+import sqlalchemy as sa
+from fastapi import HTTPException
+from sqlalchemy.dialects import postgresql, sqlite
+
+from backend.auth import User
+from backend.database import engine
+from backend.history import changes_between, record_changes, record_history
+from backend.tables import activities, contacts, deals, organizations, people
+
+INSERT = {"postgresql": postgresql.insert, "sqlite": sqlite.insert}
+ONE_OF = {
+    organizations: "organization",
+    contacts: "contact",
+    deals: "deal",
+    activities: "activity",
+}
+
+adder = people.alias("adder")
+changer = people.alias("changer")
+
+
+@dataclass(frozen=True)
+class Write:
+    connection: sa.Connection
+    person_id: str
+    at: datetime
+
+
+@dataclass(frozen=True)
+class Section:
+    kind: str
+    table: sa.Table
+    select: Callable[[], sa.Select]
+    to_record: Callable[[sa.RowMapping], dict[str, Any]]
+    fields: tuple[str, ...]  # the ones history follows, named as in the record
+
+
+@contextmanager
+def writing(user: User) -> Generator[Write]:
+    """One transaction, saved when the block ends and undone if it raises."""
+    with engine().begin() as connection:
+        add_or_rename_person(connection, user)
+        yield Write(connection, person_id=user.id, at=datetime.now(UTC))
+
+
+def add_or_rename_person(connection: sa.Connection, user: User) -> None:
+    insert = INSERT[connection.dialect.name](people)
+    connection.execute(
+        insert.values(id=user.id, name=user.name).on_conflict_do_update(
+            index_elements=["id"], set_={"name": user.name}
+        )
+    )
+
+
+def select_with_people(table: sa.Table) -> sa.Select:
+    """Every column of the table, with the names that `audit` reads."""
+    return sa.select(
+        table,
+        adder.c.name.label("added_by_name"),
+        changer.c.name.label("changed_by_name"),
+    ).select_from(
+        table.join(adder, table.c.added_by == adder.c.id).join(
+            changer, table.c.changed_by == changer.c.id
+        )
+    )
+
+
+def audit(row: sa.RowMapping) -> dict[str, Any]:
+    return {
+        "added_by": row["added_by_name"],
+        "added_at": row["added_at"],
+        "changed_by": row["changed_by_name"],
+        "changed_at": row["changed_at"],
+    }
+
+
+def list_records(connection: sa.Connection, section: Section) -> list[dict[str, Any]]:
+    rows = connection.execute(section.select().order_by(section.table.c.id))
+    return [section.to_record(row) for row in rows.mappings()]
+
+
+def get_record(
+    connection: sa.Connection, section: Section, record_id: int
+) -> dict[str, Any]:
+    this_record = section.table.c.id == record_id
+    row = connection.execute(section.select().where(this_record)).mappings().first()
+    if row is None:
+        raise gone(section.table)
+    return section.to_record(row)
+
+
+def lock_record(write: Write, table: sa.Table, record_id: int) -> None:
+    """Makes anyone else saving this record wait until this transaction ends."""
+    lock = sa.select(table.c.id).where(table.c.id == record_id).with_for_update()
+    if write.connection.scalar(lock) is None:
+        raise gone(table)
+
+
+def add_record(
+    write: Write, section: Section, values: dict[str, Any]
+) -> dict[str, Any]:
+    added = {"added_by": write.person_id, "added_at": write.at}
+    new_id = write.connection.execute(
+        section.table.insert()
+        .values(values | added | changed_now(write))
+        .returning(section.table.c.id)
+    ).scalar_one()
+    record_history(write, section.kind, new_id, "added")
+    return get_record(write.connection, section, new_id)
+
+
+def save_record(
+    write: Write, section: Section, record_id: int, values: dict[str, Any]
+) -> dict[str, Any]:
+    lock_record(write, section.table, record_id)
+    update = section.table.update().where(section.table.c.id == record_id)
+    old = get_record(write.connection, section, record_id)
+    write.connection.execute(update.values(values))
+    new = get_record(write.connection, section, record_id)
+    changes = changes_between(old, new, section.fields)
+    if not changes:
+        return new
+    write.connection.execute(update.values(changed_now(write)))
+    stages = {}
+    if old.get("stage") != new.get("stage"):
+        stages = {"from_stage": old["stage"], "to_stage": new["stage"]}
+    record_history(write, section.kind, record_id, "changed", changes=changes, **stages)
+    return get_record(write.connection, section, record_id)
+
+
+def unlink(write: Write, section: Section, field: str, linked_id: int) -> None:
+    """Empties the link in every record that has it, before the linked one is deleted."""
+    table = section.table
+    link = table.c[f"{field}_id"]
+    linked = link == linked_id
+    in_order = sa.select(table.c.id).where(linked).order_by(table.c.id)
+    if not write.connection.scalars(in_order.with_for_update()).all():
+        return
+    rows = write.connection.execute(section.select().where(linked)).mappings()
+    records = [section.to_record(row) for row in rows]
+    write.connection.execute(
+        table.update().where(linked).values({link: None, **changed_now(write)})
+    )
+    changes = {
+        record["id"]: changes_between(record, {field: None}, (field,))
+        for record in records
+    }
+    record_changes(write, section.kind, changes)
+
+
+def delete_record(write: Write, section: Section, record_id: int) -> None:
+    table = section.table
+    deleted = write.connection.execute(table.delete().where(table.c.id == record_id))
+    if deleted.rowcount == 0:
+        raise gone(table)
+
+
+def changed_now(write: Write) -> dict[str, Any]:
+    return {"changed_by": write.person_id, "changed_at": write.at}
+
+
+def gone(table: sa.Table) -> HTTPException:
+    return HTTPException(404, f"This {ONE_OF[table]} no longer exists.")

@@ -6,7 +6,7 @@ Added hooks: lefthook pre-commit (installed by `npm install`, through the `prepa
 
 Pushed to the fork at `greg-ry/accountable`; `origin` is the fork and `upstream` is `ed-donner/accountable`.
 
-Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitleaks first, then `npm run check` with the runner's Google Chrome, and uploads the Playwright report if it fails. It uses no secrets.
+Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitleaks first, then `npm run check` with the runner's Google Chrome, then `npm run test:postgres`, and uploads the Playwright report if it fails. It uses no secrets.
 
 Added `docs/IMPROVE.md`, the harness improvement step that AGENTS.md says to follow at Deploy, after the review fixes and before the merge.
 
@@ -16,11 +16,17 @@ Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `doc
 
 Added the Instrument Sans font, bundled through `@fontsource-variable/instrument-sans` so it works offline, and a favicon in `frontend/public/`. `e2e/brand.spec.ts` checks both.
 
-Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who added it" wait for the CRM sections.
+Added sign-in and the user menu (`docs/changes/multi-user/`). The Organizations table shows who added each one. The search box in the top bar and the other sections are still to come.
 
-- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. There are no tables yet. `uv run alembic revision -m "add organizations"` makes the next migration.
-- **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (use it for every API call) and `signOut`. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
-- **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host.
+- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "describe the change"` makes the next migration.
+- **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (which sends the token) and `signOut`. `frontend/src/sections.ts` lists the sections in the top bar, and the pages are routes in `App.tsx`. `frontend/src/api/` has `api` (use it for every API call), the queries (`useRecord` to load, `useChange` to change something and reload what is on screen) and the types. `frontend/src/organizations/` has the Organizations table and its dialog. `frontend/src/ui/` has the table, dialogs, and date and money formats that every section uses. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
+- **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host or logs an error. A test that causes an error on purpose lists it in `expectedErrors`.
+
+Added the sample data (`backend/sample_data.py`), which a new database gets once, when the app first starts on it, and the commands that put it back (`backend/seed.py`).
+
+Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history. There is no Home page any more: `/` goes to Organizations. The organization's page doesn't list contacts or deals yet.
+
+- **A record page** (`frontend/src/organizations/OrganizationPage.tsx`) is the one to copy for contacts and deals. `frontend/src/ui/` has `History`, `AddedBy`, `useDelete` (which leaves a record's page before reloading) and `inputProps.ts` (the longest text for inputs, and a required name). `frontend/src/api/labels.ts` has the words for stages, statuses and activity types.
 
 ## Running the app
 
@@ -28,9 +34,11 @@ Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who ad
 |---|---|
 | `npm run dev:fake` | Runs at http://localhost:5173 with a fake Supabase and a local SQLite file. No `.env` or internet connection needed. The made-up sign-ins are in `e2e/people.ts` |
 | `npm run dev` | The same, against the real Supabase project in `.env` |
+| `npm run seed:fake` | Puts the sample data back in the local file that `npm run dev:fake` uses |
+| `npm run seed` | Replaces everything in the database in `.env`, which the whole team may share, with the sample data. Asks first |
 | `npm start` | Builds the app and runs it as Render does, at http://localhost:8000, against Supabase |
 
-Starting the backend runs any new migrations on the database it uses. While you write one, use `npm run dev:fake`, as `npm run dev` would change the live database before the branch is merged.
+Starting the backend runs any new migrations on the database it uses, and fills it with the sample data if it never had it. While you write one, use `npm run dev:fake`, as `npm run dev` would change the live database before the branch is merged.
 
 ## Setting up Supabase
 

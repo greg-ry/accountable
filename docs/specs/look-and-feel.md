@@ -9,10 +9,11 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 - The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu.
 - Everything fits a window 1280 pixels wide without scrolling sideways.
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
+- The user menu uses the page color, so that its edge shows over black panels.
 
 ## Stage colors
 
-The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color. Raspberry is only for what is late or wrong.
+The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color. Raspberry is only for what is late or wrong, and for the button that confirms a delete.
 
 These fills are too light for the 3:1 rule in light mode, so nothing depends on seeing them: every one has its stage and figures in text beside or on it. The line and bar charts do meet 3:1.
 

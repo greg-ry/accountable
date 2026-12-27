@@ -23,6 +23,6 @@ The menu closes with Escape, a click outside it, or Tab past its last item.
 
 A person shows by the display name set in Supabase, or by their email if there is none. The initials come from the same.
 
-## Home page
+## After signing in
 
-Until the dashboard is built, signing in leads to a Home page. It says only whether the app can reach its server.
+A link opened signed out leads to its page after signing in. Until the dashboard is built, the home address leads to Organizations.
