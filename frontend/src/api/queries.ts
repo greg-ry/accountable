@@ -41,6 +41,8 @@ export function useChange<Input, Result>(
   return useMutation({
     mutationFn: call,
     onSuccess: async () => {
+      // A list that is off screen would open with what it had before the change.
+      queryClient.removeQueries({ type: "inactive" });
       await queryClient.invalidateQueries();
       // TanStack tells the screen a tick later. Wait, so that it has redrawn.
       await new Promise((redrawn) => setTimeout(redrawn));

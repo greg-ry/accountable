@@ -156,6 +156,59 @@ it("doesn't show the deleted row from a list it had loaded before", async () => 
   expect(screen.getByText("Loading…")).toBeTruthy();
 });
 
+it("never shows the old name on the list after a rename", async () => {
+  let listLoads = 0;
+  const answers: Record<string, unknown> = {
+    "GET /api/organizations": () =>
+      listLoads++ ? new Promise(() => {}) : [acme],
+    [RECORD]: acme,
+    [HISTORY]: [],
+    "PUT /api/organizations/7": () => {
+      answers[RECORD] = { ...acme, name: "Acme Ltd" };
+      return answers[RECORD];
+    },
+  };
+  renderPage("/organizations", answers);
+  fireEvent.click(await screen.findByRole("link", { name: "Acme" }));
+  await screen.findByRole("heading", { name: "Acme" });
+  click("Edit");
+  click("Save");
+  await screen.findByRole("heading", { name: "Acme Ltd" });
+  fireEvent.click(screen.getByRole("link", { name: "Organizations" }));
+  await screen.findByRole("heading", { name: "Organizations" });
+  expect(screen.queryByRole("link", { name: "Acme" })).toBeNull();
+  expect(screen.getByText("Loading…")).toBeTruthy();
+});
+
+it("stays where the person has gone while a delete was saving", async () => {
+  let answer!: () => void;
+  const deleted = vi.fn(
+    () => new Promise<void>((resolve) => (answer = resolve)),
+  );
+  const loadOther = vi.fn(() => ({ ...acme, id: 8, name: "Bolt" }));
+  await showAcme({
+    "GET /api/organizations/7/links": { contacts: 0, deals: 0 },
+    "DELETE /api/organizations/7": deleted,
+    "GET /api/organizations/8": loadOther,
+    "GET /api/organizations/8/history": [],
+  });
+  click("Delete");
+  const dialog = screen.getByRole("dialog");
+  await within(dialog).findByText("Nothing else is linked to it.");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await vi.waitFor(() => expect(deleted).toHaveBeenCalled());
+  goTo("/organizations/8");
+  await screen.findByRole("heading", { name: "Bolt" });
+  const chosen = screen.getByRole("button", { name: "Delete" });
+  chosen.focus();
+  await act(async () => answer());
+  // The reload that follows a change shows the delete has been dealt with.
+  await vi.waitFor(() => expect(loadOther).toHaveBeenCalledTimes(2));
+  await act(() => new Promise((settled) => setTimeout(settled, 20)));
+  expect(window.location.pathname).toBe("/organizations/8");
+  expect(document.activeElement).toBe(chosen);
+});
+
 async function saveThenReloadWith(reload: Response) {
   const answers: Record<string, unknown> = {
     [RECORD]: acme,

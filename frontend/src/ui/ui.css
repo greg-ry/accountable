@@ -66,12 +66,8 @@ button.danger {
   border-top: 1px solid var(--line);
 }
 
-/*
- * As wide as its text up to a limit, so that no column squeezes another, and a
- * word only breaks when it is wider than that.
- */
+/* Text wraps when space is short, and a word only breaks when it is wider than this. */
 .data-table .cell {
-  width: max-content;
   max-width: 13rem;
   overflow-wrap: break-word;
 }

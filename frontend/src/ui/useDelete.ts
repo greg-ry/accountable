@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router";
 import { api } from "../api/client";
@@ -9,25 +10,32 @@ import { focusFirstControl } from "./focus";
 export function useDelete(path: string, listPage?: string) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const isOnScreen = useIsOnScreen();
   const change = useChange(async () => {
     await api<void>("DELETE", path);
-    if (!listPage) return;
+    // Not if the person has already gone elsewhere, with Back for one.
+    if (!listPage || !isOnScreen.current) return false;
     // Or the list would show the deleted row until it has loaded again.
-    const listPath = path.slice(0, path.lastIndexOf("/"));
-    queryClient.removeQueries({ queryKey: [listPath], exact: true });
+    queryClient.removeQueries({ type: "inactive" });
     // Off the page before the reload, so that nothing asks for the deleted record.
     flushSync(() => navigate(listPage, { replace: true }));
-    queryClient.removeQueries({
-      predicate: ({ queryKey }) => {
-        const loaded = String(queryKey[0]);
-        return loaded === path || loaded.startsWith(`${path}/`);
-      },
-    });
+    return true;
   });
 
   return async () => {
-    await change.mutateAsync();
+    const hasLeft = await change.mutateAsync();
     // The dialog left with the record's page, so it can't place the keyboard.
-    if (listPage) focusFirstControl();
+    if (hasLeft) focusFirstControl();
   };
+}
+
+function useIsOnScreen() {
+  const isOnScreen = useRef(true);
+  useEffect(() => {
+    isOnScreen.current = true;
+    return () => {
+      isOnScreen.current = false;
+    };
+  }, []);
+  return isOnScreen;
 }
