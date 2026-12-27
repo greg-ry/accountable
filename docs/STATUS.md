@@ -26,7 +26,9 @@ Added the sample data (`backend/sample_data.py`), which a new database gets once
 
 Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history. There is no Home page any more: `/` goes to Organizations. The organization's page doesn't list contacts or deals yet.
 
-- **A record page** (`frontend/src/organizations/OrganizationPage.tsx`) is the one to copy for contacts and deals. `frontend/src/ui/` has `History`, `AddedBy`, `useDelete` (which leaves a record's page before reloading) and `inputProps.ts` (the longest text for inputs, and a required name). `frontend/src/api/labels.ts` has the words for stages, statuses and activity types.
+Added the Contacts pages: the table with a status filter, add, edit and delete, and a page for each contact with its details and history. A contact's page doesn't list deals or a timeline yet. Deals has its API but no pages.
+
+- **A section's pages** are built on `TablePage`, `RecordPage` and `DeleteRecord` in `frontend/src/ui/`; `frontend/src/contacts/` is the one to copy for deals. `frontend/src/ui/` also has `History`, `AddedBy`, `useDelete` (which leaves a record's page before reloading) and `inputProps.ts` (the longest text for inputs, and a required name). `frontend/src/api/labels.ts` has the words for stages, statuses and activity types.
 
 ## Running the app
 

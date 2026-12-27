@@ -40,8 +40,11 @@ type DataTableProps<T> = {
   onDelete(row: T): void;
   nameOf(row: T): string;
   emptyText: string;
-  filters?: ReactNode;
+  filter?: Filter<T>;
 };
+
+/** A choice beside the search box. Rows it doesn't keep are still records, so no `emptyText`. */
+export type Filter<T> = { control: ReactNode; keeps(row: T): boolean };
 
 const features = tableFeatures({
   columnFilteringFeature, // the search needs it
@@ -62,7 +65,7 @@ export function DataTable<T extends { id: number }>({
   onDelete,
   nameOf,
   emptyText,
-  filters,
+  filter,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState("");
   const columnDefs = useMemo(() => columns.map(toColumnDef), [columns]);
@@ -70,7 +73,7 @@ export function DataTable<T extends { id: number }>({
   const table = useTable<Features, T>({
     features,
     columns: columnDefs,
-    data: rows,
+    data: filter ? rows.filter(filter.keeps) : rows,
     getRowId: (row) => String(row.id),
     initialState: { sorting: [{ id: columns[0].id, desc: false }] },
     enableSortingRemoval: false,
@@ -92,7 +95,7 @@ export function DataTable<T extends { id: number }>({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        {filters}
+        {filter?.control}
         <button type="button" onClick={onAdd}>
           {addLabel}
         </button>

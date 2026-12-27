@@ -17,6 +17,8 @@ export const statusLabels: Record<Status, string> = {
   customer: "Customer",
 };
 
+export const statuses = Object.keys(statusLabels) as Status[];
+
 export const activityLabels: Record<ActivityType, string> = {
   note: "Note",
   call: "Call",

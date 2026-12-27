@@ -74,7 +74,10 @@ it("shows the top bar, with a link to each section that is built", async () => {
     banner.getByRole("button", { name: "User menu for ada@example.com" }),
   ).toBeTruthy();
   const links = banner.getAllByRole("link");
-  expect(links.map((link) => link.textContent)).toEqual(["Organizations"]);
+  expect(links.map((link) => link.textContent)).toEqual([
+    "Organizations",
+    "Contacts",
+  ]);
   expect(links[0].getAttribute("aria-current")).toBe("page");
 });
 
@@ -89,7 +92,8 @@ it("says when an address isn't a page, and links home", () => {
   const main = within(screen.getByRole("main"));
   expect(main.getByRole("link").getAttribute("href")).toBe("/");
   const nav = within(screen.getByRole("navigation"));
-  expect(nav.getByRole("link").hasAttribute("aria-current")).toBe(false);
+  for (const link of nav.getAllByRole("link"))
+    expect(link.hasAttribute("aria-current")).toBe(false);
 });
 
 it("never shows the last person's lists to the next one", async () => {

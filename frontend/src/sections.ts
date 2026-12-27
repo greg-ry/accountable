@@ -1,4 +1,5 @@
 /** The sections that are built, in the order the top bar shows them. */
 export const sections: { path: string; label: string }[] = [
   { path: "/organizations", label: "Organizations" },
+  { path: "/contacts", label: "Contacts" },
 ];

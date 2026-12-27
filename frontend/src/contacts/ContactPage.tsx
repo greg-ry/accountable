@@ -1,0 +1,65 @@
+import { Link } from "react-router";
+import { statusLabels } from "../api/labels";
+import type { Contact } from "../api/types";
+import { NONE } from "../ui/none";
+import { RecordPage } from "../ui/RecordPage";
+import { ContactDialog } from "./ContactDialog";
+import { DeleteContact } from "./DeleteContact";
+import { EmailAddress } from "./EmailAddress";
+
+export function ContactPage() {
+  return (
+    <RecordPage<Contact>
+      section="contacts"
+      facts={(contact) => <Facts contact={contact} />}
+      dialog={(contact, onClose) => (
+        <ContactDialog contact={contact} onClose={onClose} />
+      )}
+      deleteDialog={(contact, listPage, onClose) => (
+        <DeleteContact
+          contact={contact}
+          listPage={listPage}
+          onClose={onClose}
+        />
+      )}
+    />
+  );
+}
+
+function Facts({ contact }: { contact: Contact }) {
+  const { organization, job_title, email, phone, status } = contact;
+  return (
+    <>
+      <dt>Organization</dt>
+      <dd>
+        {organization ? (
+          <Link to={`/organizations/${organization.id}`}>
+            {organization.name}
+          </Link>
+        ) : (
+          NONE
+        )}
+      </dd>
+      <dt>Job title</dt>
+      <dd>{job_title ?? NONE}</dd>
+      <dt>Email</dt>
+      <dd>
+        {email ? (
+          <a href={mailto(email)}>
+            <EmailAddress email={email} />
+          </a>
+        ) : (
+          NONE
+        )}
+      </dd>
+      <dt>Phone</dt>
+      <dd>{phone ?? NONE}</dd>
+      <dt>Status</dt>
+      <dd>{statusLabels[status]}</dd>
+    </>
+  );
+}
+
+// Encoded, or a ? or & in the address would add a subject or a recipient.
+const mailto = (email: string) =>
+  `mailto:${encodeURIComponent(email).replace("%40", "@")}`;

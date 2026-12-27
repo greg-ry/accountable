@@ -47,7 +47,7 @@ function show(rows = ROWS) {
       addLabel="Add company"
       nameOf={(row) => row.name}
       emptyText="No companies yet."
-      filters={<span>Filter</span>}
+      filter={{ control: <span>Filter</span>, keeps: () => true }}
       {...actions}
     />,
   );
@@ -153,7 +153,7 @@ it("adds, and edits and deletes the row whose button was clicked", () => {
   expect(onDelete).toHaveBeenCalledExactlyOnceWith(ROWS[3]);
 });
 
-it("names the table and shows the filters", () => {
+it("names the table and shows the filter", () => {
   show();
   expect(screen.getByRole("table", { name: "Companies" })).toBeTruthy();
   expect(screen.getByText("Filter")).toBeTruthy();
