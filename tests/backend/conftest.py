@@ -3,6 +3,8 @@ import json
 import os
 import time
 import urllib.request
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
 from typing import Any
@@ -13,6 +15,7 @@ import sqlalchemy as sa
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from jwt.algorithms import ECAlgorithm
+from sqlalchemy import event
 
 from backend.auth import User, jwks_client
 from backend.database import engine, upgrade_database
@@ -55,6 +58,21 @@ def wait_until_blocked(database: sa.Engine, count: int = 1) -> None:
                 return
         time.sleep(0.01)
     raise AssertionError(f"There were never {count} transactions waiting for a lock")
+
+
+@contextmanager
+def statements_run(database: sa.Engine) -> Generator[list[str]]:
+    """Every statement the database is given during the block."""
+    statements = []
+
+    def note(_connection, _cursor, statement, *_args) -> None:
+        statements.append(statement)
+
+    event.listen(database, "before_cursor_execute", note)
+    try:
+        yield statements
+    finally:
+        event.remove(database, "before_cursor_execute", note)
 
 
 def lock(connection: sa.Connection, table: sa.Table, id: int) -> None:

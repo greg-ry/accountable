@@ -39,7 +39,7 @@ A new deal starts at New, $0, 10%, closing 30 days from today, by the person's o
 
 Organization and contact are lists by name, with None. Every contact is offered, whatever the organization, and choosing one doesn't change the other. While a list loads, the form says "Loading organizations…" or "Loading contacts…" in its place, and if it can't be loaded, "Organizations can't be loaded, so this deal's organization stays as it is.", or the same for contacts. Saving then keeps what the deal had.
 
-A value, chance or date that is empty or out of range isn't saved. The browser says why, in its own words, beside the field.
+A value, chance or date that is empty or out of range isn't saved. The close date can be in the years 2000 to 2099. The browser says why, in its own words, beside the field.
 
 ## Deleting
 

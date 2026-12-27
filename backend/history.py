@@ -25,6 +25,10 @@ def shortened(note: str) -> str:
     return start.rstrip() + "…"
 
 
+def activity_note(type: str, description: str) -> str:
+    return shortened(f"{type.capitalize()}: {description}")
+
+
 def changes_between(
     old: dict[str, Any], new: dict[str, Any], fields: tuple[str, ...]
 ) -> list[dict[str, Any]]:

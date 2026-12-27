@@ -23,6 +23,8 @@ Follow `docs/IMPROVE.md` at the end of every stage (Plan, Design, Build, Test) a
 
 Before you call a test done, break the code it covers on purpose and see the test fail. Four reviews in a row found tests that passed with the bug in place.
 
+To look at the built app, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `DATABASE_URL` to the fake ones before `npm run build`, as the end-to-end tests do. Otherwise the build uses the live Supabase in `.env`.
+
 Run `npm run check` before you finish. It runs Prettier and ESLint (TypeScript, React Hooks, accessibility, complexity 15), ruff format and ruff check (including C901, complexity 15), tsc, ty, gitleaks, and all tests with at least 80% unit test coverage, and fails if any fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting. Don't weaken a rule to make a check pass: ask first.
 
 Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Two Claude Code hooks (`.claude/settings.json`) run `npm run check:quick` when you finish a turn, sending a failure back to you once, and block edits to `.env` files, which only the user edits.

@@ -12,7 +12,7 @@ type RecordPageProps<T> = {
   section: "organizations" | "contacts" | "deals";
   /** The terms and values that are the record's own, for its list of details. */
   facts(record: T): ReactNode;
-  /** The lists of records linked to this one, above its history. */
+  /** What is linked to this record, such as its deals and timeline, above its history. */
   linked?(record: T): ReactNode;
   dialog(record: T, onClose: () => void): ReactNode;
   deleteDialog(record: T, listPage: string, onClose: () => void): ReactNode;

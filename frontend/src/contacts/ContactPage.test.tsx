@@ -13,6 +13,7 @@ async function show(contact = ana, answers: Record<string, unknown> = {}) {
   renderPage(`/contacts/${contact.id}`, {
     [`GET /api/contacts/${contact.id}`]: contact,
     [`GET /api/contacts/${contact.id}/history`]: [],
+    [`GET /api/contacts/${contact.id}/timeline`]: [],
     [DEALS]: [],
     ...answers,
   });

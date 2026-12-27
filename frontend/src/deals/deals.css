@@ -11,8 +11,3 @@
   border-radius: 0.1875rem;
   background: var(--stage);
 }
-
-.late {
-  color: var(--error);
-  font-weight: 600;
-}

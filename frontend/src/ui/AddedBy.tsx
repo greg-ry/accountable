@@ -1,5 +1,5 @@
 import type { Audit } from "../api/types";
-import { formatDateTime, formatDay } from "./format";
+import { formatDateTimeInText, formatDay } from "./format";
 
 /** Two facts for a record page's list of details. */
 export function AddedBy({ record }: { record: Audit }) {
@@ -11,7 +11,8 @@ export function AddedBy({ record }: { record: Audit }) {
       </dd>
       <dt>Last changed</dt>
       <dd>
-        {record.changed_by}, {formatDateTime(record.changed_at)}
+        {record.changed_by},{" "}
+        {formatDateTimeInText(record.changed_at, new Date())}
       </dd>
     </>
   );

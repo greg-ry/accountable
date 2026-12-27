@@ -33,6 +33,11 @@ a {
   color: var(--ink-soft);
 }
 
+.late {
+  color: var(--error);
+  font-weight: 600;
+}
+
 .top-bar {
   display: flex;
   align-items: center;
@@ -114,7 +119,12 @@ button[aria-disabled="true"] {
   outline-offset: 2px;
 }
 
-/* Record pages */
+/* Record pages. Not as wide as a table, or an entry's time is too far from its text. */
+.page-head,
+.record {
+  max-width: 88rem;
+}
+
 .page-head {
   display: flex;
   align-items: flex-end;

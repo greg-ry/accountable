@@ -16,6 +16,7 @@ async function show(deal = fleet, answers: Record<string, unknown> = {}) {
   renderPage(`/deals/${deal.id}`, {
     [`GET /api/deals/${deal.id}`]: deal,
     [`GET /api/deals/${deal.id}/history`]: [],
+    [`GET /api/deals/${deal.id}/timeline`]: [],
     ...answers,
   });
   await screen.findByRole("heading", { name: deal.name });

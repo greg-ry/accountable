@@ -5,6 +5,25 @@ import { formatDay, formatDateTime } from "./format";
 
 afterEach(cleanup);
 
+it("writes a change today without a capital, after the name", () => {
+  const now = new Date().toISOString();
+  render(
+    <dl>
+      <AddedBy
+        record={{
+          added_by: "Bo Example",
+          added_at: now,
+          changed_by: "Cy Example",
+          changed_at: now,
+        }}
+      />
+    </dl>,
+  );
+  expect(screen.getAllByRole("definition")[1].textContent).toMatch(
+    /^Cy Example, today, /,
+  );
+});
+
 it("says who added a record and when, and who last changed it", () => {
   const record = {
     added_by: "Bo Example",
@@ -25,6 +44,6 @@ it("says who added a record and when, and who last changed it", () => {
     screen.getAllByRole("definition").map((value) => value.textContent),
   ).toEqual([
     `Bo Example, ${formatDay(record.added_at)}`,
-    `Cy Example, ${formatDateTime(record.changed_at)}`,
+    `Cy Example, ${formatDateTime(record.changed_at, new Date())}`,
   ]);
 });

@@ -65,7 +65,7 @@ it("starts a new deal at New, 10%, closing 30 days from today, and saves it", as
   expect(field("Stage").value).toBe("new");
   expect(chance().value).toBe("10");
   expect(closeDate().value).toBe("2026-03-31");
-  expect(closeDate().max).toBe("");
+  expect(closeDate().max).toBe("2099-12-31");
   fill("Name", "Fleet tracking");
   fill("Value in US dollars", "124000");
   fill("Organization", "9");
@@ -135,7 +135,7 @@ it("keeps the date when a won deal goes back to an open stage", async () => {
   await openLoaded({ deal: training });
   fill("Stage", "negotiation");
   expect(closeDate().value).toBe("2026-02-10");
-  expect(closeDate().max).toBe("");
+  expect(closeDate().max).toBe("2099-12-31");
   expect(chance().value).toBe("75");
   expect(chance().disabled).toBe(false);
 });
@@ -244,7 +244,7 @@ it.each([
 it.each([
   ["Value in US dollars", ["", "-1", "10.5", "1000000001"]],
   [CHANCE, ["", "-1", "10.5", "101"]],
-  ["Close date", [""]],
+  ["Close date", ["", "1999-12-31", "2100-01-01"]],
 ])("doesn't save a wrong %s", async (name, wrongValues) => {
   await openLoaded({ deal: fleet });
   for (const wrong of wrongValues) {
@@ -258,6 +258,7 @@ it.each([
 it.each([
   ["Value in US dollars", ["0", "1000000000"]],
   [CHANCE, ["0", "100"]],
+  ["Close date", ["2000-01-01", "2099-12-31"]],
 ])("accepts the lowest and highest %s", async (name, values) => {
   await openLoaded({ deal: fleet });
   for (const value of values) {

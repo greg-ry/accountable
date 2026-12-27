@@ -7,7 +7,7 @@ const twoDigits = (number: number) => String(number).padStart(2, "0");
 // Not toISOString, which would give the date in UTC.
 function localDate(at: Date): string {
   return [
-    at.getFullYear(),
+    String(at.getFullYear()).padStart(4, "0"),
     twoDigits(at.getMonth() + 1),
     twoDigits(at.getDate()),
   ].join("-");
@@ -21,9 +21,24 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10);
 }
 
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / DAY;
+}
+
 export function formatDate(date: string): string {
   return new Date(date).toLocaleDateString("en-US", {
     dateStyle: "medium",
+    timeZone: "UTC",
+  });
+}
+
+/** Without the year if it is the current one. */
+export function formatShortDate(date: string, today: string): string {
+  const isThisYear = date.slice(0, 4) === today.slice(0, 4);
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: isThisYear ? undefined : "numeric",
     timeZone: "UTC",
   });
 }
@@ -33,11 +48,20 @@ export function formatDay(at: string): string {
   return new Date(at).toLocaleDateString("en-US", { dateStyle: "medium" });
 }
 
-export function formatDateTime(at: string): string {
-  return new Date(at).toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+/** Such as "Today, 10:42 AM", or "Mar 3, 3:10 PM" earlier this year. */
+export function formatDateTime(at: string, now: Date): string {
+  const time = new Date(at);
+  const day = localDate(time);
+  const today = localDate(now);
+  const dayText = day === today ? "Today" : formatShortDate(day, today);
+  const clock = time.toLocaleTimeString("en-US", { timeStyle: "short" });
+  // Never breaks before AM or PM.
+  return `${dayText}, ${clock.replace(/\s/, "\u00a0")}`;
+}
+
+/** The same, for after other words. */
+export function formatDateTimeInText(at: string, now: Date): string {
+  return formatDateTime(at, now).replace("Today", "today");
 }
 
 /** A web address without the `https://` nearly all of them start with. */

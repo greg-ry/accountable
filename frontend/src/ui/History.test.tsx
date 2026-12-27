@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { HistoryEntry } from "../api/types";
 import { renderPage } from "../testing/renderPage";
@@ -59,7 +59,7 @@ it("says who did what, in the order given, with the time", async () => {
     ["Sample data added the organization"],
   ]);
   expect(items[0].querySelector("time")?.textContent).toBe(
-    formatDateTime("2026-03-01T10:00:00Z"),
+    formatDateTime("2026-03-01T10:00:00Z", new Date()),
   );
 });
 
@@ -86,6 +86,39 @@ it("puts long values, and ones with line breaks, on lines of their own", async (
   ]);
 });
 
+it("writes today without a capital inside a change, and with one on its own", async () => {
+  const before = new Date(2020, 2, 1, 12).toISOString();
+  const now = new Date().toISOString();
+  const history = await showHistory([
+    entry({
+      at: now,
+      changes: [{ field: "happened_at", old: before, new: now }],
+    }),
+  ]);
+  const item = within(history).getByRole("listitem");
+  expect(linesOf(item)[1]).toMatch(
+    /^When it happened from Mar 1, .* to today, /,
+  );
+  expect(item.querySelector("time")!.textContent).toMatch(/^Today, /);
+});
+
+it("cuts a long old and new value, each with its own Show more", async () => {
+  const [old, next] = ["a".repeat(301), "b".repeat(301)];
+  const history = await showHistory([
+    entry({ changes: [{ field: "notes", old, new: next }] }),
+  ]);
+  const lines = () => linesOf(within(history).getByRole("listitem")).slice(2);
+  const cut = [`From: ${"a".repeat(300)}…`, `To: ${"b".repeat(300)}…`];
+  expect(lines()).toEqual(cut);
+  const [, more] = within(history).getAllByRole("button", {
+    name: "Show more",
+  });
+  fireEvent.click(more);
+  expect(lines()).toEqual([cut[0], `To: ${next}`]);
+  fireEvent.click(within(history).getByRole("button", { name: "Show less" }));
+  expect(lines()).toEqual(cut);
+});
+
 it("can only be read", async () => {
   const history = await showHistory([entry({ action: "added" })]);
   expect(within(history).queryByRole("button")).toBeNull();
@@ -100,7 +133,7 @@ it.each([
   [
     "happened_at",
     "2026-03-03T15:10:00+00:00",
-    formatDateTime("2026-03-03T15:10:00+00:00"),
+    formatDateTime("2026-03-03T15:10:00+00:00", new Date()),
   ],
   ["stage", "negotiation", "Negotiation"],
   ["status", "lead", "Lead"],

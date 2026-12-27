@@ -131,16 +131,16 @@ All in `backend/tables.py`, and created by migration `0002`. Text lengths are ch
 
 **`history`**: one row per change. The API only reads it.
 
-| Column                                     | Type        | Rules                                                                                         |
-| ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------- |
-| `id`                                       | Integer     | Primary key                                                                                   |
-| `organization_id`, `contact_id`, `deal_id` | Integer     | `ON DELETE CASCADE`. Indexed. Check: exactly one is set                                       |
-| `at`                                       | UtcDateTime | Not null                                                                                      |
-| `person_id`                                | Text        | Not null, to `people.id`                                                                      |
-| `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted` |
-| `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                   |
+| Column                                     | Type        | Rules                                                                                                                           |
+| ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                       | Integer     | Primary key                                                                                                                     |
+| `organization_id`, `contact_id`, `deal_id` | Integer     | `ON DELETE CASCADE`. Indexed. Check: exactly one is set                                                                         |
+| `at`                                       | UtcDateTime | Not null                                                                                                                        |
+| `person_id`                                | Text        | Not null, to `people.id`                                                                                                        |
+| `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted`                                   |
+| `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                                                     |
 | `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, at most 100 characters, cut by `shortened` in `history.py` |
-| `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                             |
+| `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                                                               |
 
 The timeline's stage entries are the `history` rows with a `to_stage`. They aren't stored twice.
 
@@ -159,7 +159,7 @@ The code empties links itself, so that it can record history. `SET NULL` is the 
 
 ## API
 
-All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
+All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). For an activity whose contact or deal is gone, `This contact no longer exists.` (or deal). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
 
 Rules for all text: trim it; an empty optional value becomes null; a required one that is empty is refused. At most 200 characters, or 10,000 for `notes` and `description`.
 
@@ -225,8 +225,8 @@ type ActivityInput = {
   deal_id?;
   description;
   happened_at;
-  follow_up_on?;
-  done;
+  follow_up_on?; // left out: none when added, unchanged in a PUT
+  done?: boolean; // left out: false when added, unchanged in a PUT
 };
 type ActivityChange = Omit<ActivityInput, "contact_id" | "deal_id">;
 type HistoryEntry = {
@@ -673,7 +673,7 @@ Read "Rules for deals" under "API".
 
 **Interfaces:**
 
-- Consumes: `Write`, `writing`, `lock_record`, `linked_record`, `record_history`, `changes_between`, `get_record`, `CONTACTS`, `DEALS`.
+- Consumes: `Write`, `writing`, `lock_record`, `lock_to_link` (the lock in `linked_record`, without its message), `insert_record`, `record_history`, `activity_note`, `changes_between`, `get_record`.
 - Produces: `router`; `select_activities() -> sa.Select`, joined with names; `to_activity(row) -> dict[str, Any]`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -707,7 +707,7 @@ Read "Rules for deals" under "API".
   - `test_a_name_change_is_not_in_the_timeline`.
   - `test_missing_records_are_a_404`.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement** with two queries, plus the check that the record exists. Equal times go by id, newest first.
+- [ ] **Step 3: Implement** with two queries, plus the check that the record exists. At equal times, changes of stage come first, then the highest id.
 - [ ] **Step 4: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: Timeline API`.
 
 ### Task 14: Timelines and follow-ups on the pages
