@@ -1,6 +1,7 @@
 """`npm run seed`: replaces all the data with the sample data, after asking."""
 
 import argparse
+import os
 import sys
 from datetime import UTC, datetime
 
@@ -11,7 +12,9 @@ from backend.sample_data import replace_with_sample_data
 from backend.settings import load_settings
 
 # After the question mark these win over the address, so it would name another database.
-OVERRIDES = {"host", "hostaddr", "port", "dbname", "user", "service"}
+OVERRIDES = {"host", "hostaddr", "port", "dbname", "user", "service", "options"}
+# Postgres's own settings, which can lead to another server or other tables.
+REDIRECTS = ("PGHOSTADDR", "PGOPTIONS", "PGPORT", "PGSERVICE")
 
 
 def main(argv: list[str]) -> int:
@@ -24,7 +27,8 @@ def main(argv: list[str]) -> int:
     elif not file or "://" in file:
         parser.error("--local needs the name of a file")
     else:
-        url = f"sqlite:///{file}"
+        # Not pasted into a URL, where a ? would end the name.
+        url = sa.URL.create("sqlite", database=file).render_as_string()
         name = file
 
     print(f"This deletes everything in {name}, whoever added it,")
@@ -54,6 +58,11 @@ def name_of(url: str) -> str:
         raise SystemExit(cannot_name("have a user, a host and a database."))
     if OVERRIDES & parsed.query.keys():
         raise SystemExit(cannot_name("name its database before the question mark."))
+    for variable in REDIRECTS:
+        if os.environ.get(variable):
+            raise SystemExit(
+                f"Nothing was changed. Unset {variable}: it can lead to other data."
+            )
     return f"the database {parsed.database} on {parsed.host} (user {parsed.username})"
 
 

@@ -3,6 +3,7 @@ import json
 import os
 import time
 import urllib.request
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
@@ -16,6 +17,7 @@ from jwt.algorithms import ECAlgorithm
 from backend.auth import jwks_client
 from backend.database import engine, upgrade_database
 from backend.main import app
+from backend.tables import organizations, people
 
 SUPABASE_URL = "http://supabase.test"
 KEY_ID = "test-key"
@@ -58,6 +60,17 @@ def database(database_url) -> sa.Engine:
     """The tables as the migrations make them, so a mistake there fails tests."""
     upgrade_database(database_url)
     return engine()
+
+
+@pytest.fixture
+def ours(database) -> sa.Engine:
+    """A database with one organization that a person added."""
+    now = datetime.now(UTC)
+    audit = {"added_by": "u1", "added_at": now, "changed_by": "u1", "changed_at": now}
+    with database.begin() as connection:
+        connection.execute(people.insert().values(id="u1", name="Ada Example"))
+        connection.execute(organizations.insert().values(name="Ours", **audit))
+    return database
 
 
 @pytest.fixture(autouse=True)

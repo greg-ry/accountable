@@ -1,15 +1,13 @@
 import io
 import sys
-from datetime import UTC, datetime
 
 import pytest
 import sqlalchemy as sa
 
 from backend.database import engine_for, upgrade_database
 from backend.seed import main
-from backend.tables import organizations, people
+from backend.tables import organizations
 
-NOW = datetime(2026, 3, 1, 12, tzinfo=UTC)
 POSTGRES = "postgresql://postgres.abc:s3cr%40t@db.example.com:5432/postgres"
 
 
@@ -43,16 +41,10 @@ def engines_made(monkeypatch) -> list[str]:
     return made
 
 
-@pytest.fixture
-def ours(database) -> sa.Engine:
-    """A database with one organization that a person added."""
-    with database.begin() as connection:
-        connection.execute(people.insert().values(id="u1", name="Ada Example"))
-        audit = {"added_by": "u1", "added_at": NOW, "changed_by": "u1"}
-        connection.execute(
-            organizations.insert().values(name="Ours", changed_at=NOW, **audit)
-        )
-    return database
+@pytest.fixture(autouse=True)
+def no_postgres_variables(monkeypatch):
+    for name in ("PGHOSTADDR", "PGOPTIONS", "PGPORT", "PGSERVICE"):
+        monkeypatch.delenv(name, raising=False)
 
 
 def names(database: sa.Engine) -> list[str]:
@@ -102,6 +94,8 @@ def test_it_names_the_database_without_the_password(monkeypatch, no_terminal, ca
         f"{POSTGRES}?user=live",
         f"{POSTGRES}?port=6543",
         f"{POSTGRES}?service=live",
+        # Leads to other tables in the same database.
+        f"{POSTGRES}?options=-csearch_path%3Dlive",
         # An @ or no @ makes a part of the password look like the host or the port.
         "postgresql://me:pass@s3cr@db.example.com/postgres",
         "postgresql://me:pass@x:s3cr@db.example.com/postgres",
@@ -122,12 +116,38 @@ def test_a_database_it_cannot_name_for_sure_is_refused(
     assert engines_made == []
 
 
+@pytest.mark.parametrize(
+    ("variable", "value"),
+    [
+        ("PGHOSTADDR", "192.0.2.1"),
+        ("PGOPTIONS", "-csearch_path=live"),
+        ("PGPORT", "6543"),
+        ("PGSERVICE", "live"),
+    ],
+)
+def test_a_variable_that_redirects_the_connection_is_refused(
+    monkeypatch, type_in, engines_made, variable, value
+):
+    monkeypatch.setenv("DATABASE_URL", POSTGRES)
+    monkeypatch.setenv(variable, value)
+    type_in("yes\n")
+    with pytest.raises(SystemExit, match=f"Nothing was changed. Unset {variable}"):
+        main([])
+    assert engines_made == []
+
+
 def test_a_local_file_needs_no_terminal(tmp_path, monkeypatch, no_terminal, capsys):
     monkeypatch.delenv("DATABASE_URL")
     file = tmp_path / "new.db"
     assert main(["--local", str(file)]) == 0
     assert len(names(engine_for(f"sqlite:///{file}"))) == 14
     assert f"{file} now has the sample data" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["what?.db", "a%20b.db", "a.db?mode=ro"])
+def test_the_local_file_named_is_the_one_replaced(tmp_path, no_terminal, name):
+    assert main(["--local", str(tmp_path / name)]) == 0
+    assert [file.name for file in tmp_path.iterdir()] == [name]
 
 
 def test_a_local_file_is_changed_instead_of_the_database(ours, tmp_path, no_terminal):

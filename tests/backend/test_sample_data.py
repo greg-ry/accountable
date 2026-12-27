@@ -291,20 +291,12 @@ def test_a_failed_fill_leaves_nothing(database, failing_history):
     assert len(rows_of(database, organizations)) == 14
 
 
-def add_a_persons_organization(database: sa.Engine) -> None:
-    audit = {"added_by": "u1", "added_at": NOW, "changed_by": "u1", "changed_at": NOW}
-    with database.begin() as connection:
-        connection.execute(people.insert().values(id="u1", name="Ada Example"))
-        connection.execute(organizations.insert().values(name="Ours", **audit))
-
-
-def test_replacing_removes_what_was_there(database):
-    fill_if_new(database, NOW)
-    before = counts(database)
-    add_a_persons_organization(database)
-    replace_with_sample_data(database, NOW)
-    assert "Ours" not in {row.name for row in rows_of(database, organizations)}
-    assert counts(database) == before | {"people": 2}
+def test_replacing_removes_what_was_there(ours):
+    fill_if_new(ours, NOW)
+    before = counts(ours)
+    replace_with_sample_data(ours, NOW)
+    assert "Ours" not in {row.name for row in rows_of(ours, organizations)}
+    assert counts(ours) == before | {"organizations": 14}
 
 
 def test_replacing_marks_the_database_as_filled(database):
@@ -314,11 +306,10 @@ def test_replacing_marks_the_database_as_filled(database):
     assert len(rows_of(database, organizations)) == 14
 
 
-def test_a_failed_replacement_keeps_what_was_there(database, failing_history):
-    add_a_persons_organization(database)
+def test_a_failed_replacement_keeps_what_was_there(ours, failing_history):
     with pytest.raises(RuntimeError, match="lost"):
-        replace_with_sample_data(database, NOW)
-    assert [row.name for row in rows_of(database, organizations)] == ["Ours"]
+        replace_with_sample_data(ours, NOW)
+    assert [row.name for row in rows_of(ours, organizations)] == ["Ours"]
 
 
 def test_two_replacements_at_once_leave_one_set(database, database_url):
