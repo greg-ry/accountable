@@ -159,6 +159,14 @@ it("brings back what was typed, not what was saved", async () => {
   expect(closing()).toEqual(["70", "2026-04-15"]);
 });
 
+it("keeps one date for all the open stages", async () => {
+  await openLoaded({ deal: fleet });
+  fill("Stage", "negotiation");
+  fill("Close date", "2026-04-15");
+  fill("Stage", "proposal");
+  expect(closing()).toEqual(["50", "2026-04-15"]);
+});
+
 it("brings back the day a won deal closed after Lost was chosen by mistake", async () => {
   await openLoaded({ deal: training });
   fill("Stage", "lost");
