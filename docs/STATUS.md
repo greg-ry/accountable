@@ -16,7 +16,7 @@ Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `doc
 
 Added the Instrument Sans font, bundled through `@fontsource-variable/instrument-sans` so it works offline, and a favicon in `frontend/public/`. `e2e/brand.spec.ts` checks both.
 
-Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who added it" wait for the CRM sections.
+Added sign-in and the user menu (`docs/changes/multi-user/`). The Organizations table shows who added each one. The search box in the top bar and the other sections are still to come.
 
 - **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "add organizations"` makes the next migration.
 - **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (which sends the token) and `signOut`. `frontend/src/sections.ts` lists the sections in the top bar, and the pages are routes in `App.tsx`. `frontend/src/api/` has `api` (use it for every API call), the queries (`useRecord` to load, `useChange` to change something and reload what is on screen) and the types. `frontend/src/organizations/` has the Organizations table and its dialog. `frontend/src/ui/` has the table, dialogs, and date and money formats that every section uses. `frontend/src/menu/` has the user menu, with the light, dark and system themes.

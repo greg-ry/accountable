@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
@@ -27,6 +27,12 @@ def health() -> dict[str, str]:
 
 
 api.include_router(organizations.router)
+
+
+def refuse_api_address(request: Request) -> None:
+    """Runs only when no route matched, so that a wrong API address is an error."""
+    if f"{request.url.path}/".startswith("/api/"):
+        raise HTTPException(404)
 
 
 def linked_record_deleted(_request: Request, error: IntegrityError) -> JSONResponse:
@@ -57,7 +63,9 @@ def create_app(dist: Path = FRONTEND_DIST) -> FastAPI:
     app.exception_handler(IntegrityError)(linked_record_deleted)
     if dist.is_dir():
         # Gives index.html for an address inside the app, such as /organizations/5.
-        app.frontend("/", directory=dist)
+        pages = APIRouter(dependencies=[Depends(refuse_api_address)])
+        pages.frontend("/", directory=dist)
+        app.include_router(pages)
     return app
 
 

@@ -164,6 +164,15 @@ it("says there is no connection when the device is offline", async () => {
   );
 });
 
+it("sends a save even when the browser says it is offline", async () => {
+  const saved = vi.fn(() => acme);
+  await showAcme({ "PUT /api/organizations/7": saved });
+  onlineManager.setOnline(false);
+  click("Edit Acme");
+  await act(async () => click("Save"));
+  expect(saved).toHaveBeenCalledOnce();
+});
+
 it("keeps the table and says why when the reload after a save fails", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   let loads = 0;
