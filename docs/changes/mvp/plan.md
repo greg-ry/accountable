@@ -707,7 +707,7 @@ Read "Rules for deals" under "API".
   - `test_a_name_change_is_not_in_the_timeline`.
   - `test_missing_records_are_a_404`.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement** with two queries, plus the check that the record exists. Equal times go by id, newest first.
+- [ ] **Step 3: Implement** with two queries, plus the check that the record exists. At equal times, changes of stage come first, then the highest id.
 - [ ] **Step 4: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: Timeline API`.
 
 ### Task 14: Timelines and follow-ups on the pages

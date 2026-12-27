@@ -4,7 +4,7 @@
 
 Something that happened, or needs to happen, with a contact or a deal: a type (note, call or email), the contact or deal it relates to, a description, when it happened, and optionally a follow-up date and whether it's done. The contact or deal can't be changed afterwards. The time it happened is kept to the minute.
 
-Adding, editing or deleting an activity just as a teammate deletes its contact or deal says "This contact no longer exists." or "This deal no longer exists." If a teammate has already deleted the activity itself, it says "This activity no longer exists."
+Adding, editing or deleting an activity just as a teammate deletes its contact or deal says "This contact no longer exists." or "This deal no longer exists." If the activity is already gone, deleted by itself or with its contact or deal, it says "This activity no longer exists."
 
 ## Timeline
 
