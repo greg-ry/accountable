@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Request
@@ -10,7 +11,8 @@ from sqlalchemy.exc import IntegrityError
 
 from backend import organizations
 from backend.auth import current_user
-from backend.database import upgrade_database
+from backend.database import engine, upgrade_database
+from backend.sample_data import fill_if_new
 from backend.settings import load_settings
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,7 @@ def linked_record_deleted(_request: Request, error: IntegrityError) -> JSONRespo
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     upgrade_database(load_settings().database_url)
+    fill_if_new(engine(), datetime.now(UTC))
     yield
 
 

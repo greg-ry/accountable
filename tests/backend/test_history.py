@@ -32,11 +32,6 @@ DEAL = {
 
 
 @pytest.fixture
-def ada(sign_in):
-    return sign_in()
-
-
-@pytest.fixture
 def sam(sign_in):
     return sign_in("Sam Example", "user-2")
 

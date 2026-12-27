@@ -22,15 +22,19 @@ Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who ad
 - **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (use it for every API call) and `signOut`. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
 - **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host.
 
+Added the sample data (`backend/sample_data.py`), which a new database gets once, when the app first starts on it, and the commands that put it back (`backend/seed.py`).
+
 ## Running the app
 
 | Command | What it does |
 |---|---|
 | `npm run dev:fake` | Runs at http://localhost:5173 with a fake Supabase and a local SQLite file. No `.env` or internet connection needed. The made-up sign-ins are in `e2e/people.ts` |
 | `npm run dev` | The same, against the real Supabase project in `.env` |
+| `npm run seed:fake` | Puts the sample data back in the local file that `npm run dev:fake` uses |
+| `npm run seed` | Replaces everything in the database in `.env`, which the whole team may share, with the sample data. Asks first |
 | `npm start` | Builds the app and runs it as Render does, at http://localhost:8000, against Supabase |
 
-Starting the backend runs any new migrations on the database it uses. While you write one, use `npm run dev:fake`, as `npm run dev` would change the live database before the branch is merged.
+Starting the backend runs any new migrations on the database it uses, and fills it with the sample data if it never had it. While you write one, use `npm run dev:fake`, as `npm run dev` would change the live database before the branch is merged.
 
 ## Setting up Supabase
 

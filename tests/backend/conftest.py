@@ -123,6 +123,11 @@ def sign_in(make_token):
 
 
 @pytest.fixture
+def ada(sign_in) -> dict[str, str]:
+    return sign_in()
+
+
+@pytest.fixture
 def client(database) -> TestClient:
     """The app on the migrated test database, without running its startup."""
     return TestClient(app)

@@ -8,11 +8,6 @@ ORGANIZATIONS = "/api/organizations"
 NOT_A_WEBSITE = "Enter a web address, such as acme.com."
 
 
-@pytest.fixture
-def ada(sign_in):
-    return sign_in()
-
-
 def test_added_organization_is_listed(client, ada):
     added = client.post(ORGANIZATIONS, json={"name": "Acme"}, headers=ada)
     assert added.status_code == 201
