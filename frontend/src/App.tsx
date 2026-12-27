@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router";
 import { newQueryClient } from "./api/queries";
 import { SignIn } from "./auth/SignIn";
@@ -17,6 +17,24 @@ import { OrganizationsPage } from "./organizations/OrganizationsPage";
 import { sections } from "./sections";
 import { watchSystemTheme } from "./theme/theme";
 import { NotFoundPage } from "./ui/NotFoundPage";
+import { PageState } from "./ui/PageState";
+
+// By itself, as its drag and drop library is large.
+const PipelinePage = lazy(() =>
+  import("./pipeline/PipelinePage").then(
+    ({ PipelinePage }) => ({ default: PipelinePage }),
+    // Such as with no connection. Without this the whole app would go blank.
+    () => ({ default: PageNotLoaded }),
+  ),
+);
+
+function PageNotLoaded() {
+  return (
+    <p role="alert" className="page-error">
+      This page can&apos;t be loaded. Check your connection, then refresh.
+    </p>
+  );
+}
 
 export function App() {
   // Here, so that the sign-in screen follows the device too.
@@ -71,6 +89,14 @@ function SignedIn({ user }: { user: User }) {
             <Route path="/contacts/:id" element={<ContactPage />} />
             <Route path="/deals" element={<DealsPage />} />
             <Route path="/deals/:id" element={<DealPage />} />
+            <Route
+              path="/pipeline"
+              element={
+                <Suspense fallback={<PageState error={null} missingText="" />}>
+                  <PipelinePage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

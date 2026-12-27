@@ -58,6 +58,18 @@ it.each([
   expect(contrast(t["--control-line"], t["--panel"])).toBeGreaterThanOrEqual(3);
 });
 
+it.each([
+  ["light", light],
+  ["dark", dark],
+])("%s text on every stage's heading meets WCAG AA", (_mode, t) => {
+  for (const { id } of stages) {
+    // As Column.tsx has it: a shade of its own for the heading, or the stage's color.
+    const heading = t[`--stage-${id}-head`] ?? t[`--stage-${id}`];
+    const ratio = contrast(t[`--stage-${id}-ink`], heading);
+    expect(ratio, id).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 it("has a color of its own for every stage in both modes", () => {
   for (const tokensOf of [light, dark]) {
     const colors = stages.map(({ id }) => tokensOf[`--stage-${id}`]);

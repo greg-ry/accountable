@@ -15,6 +15,13 @@
   --stage-negotiation: #118ab2;
   --stage-won: #073b4c;
   --stage-lost: #9db1b8;
+  --stage-negotiation-head: #0d7093;
+  --stage-new-ink: #073b4c;
+  --stage-qualified-ink: #073b4c;
+  --stage-proposal-ink: #073b4c;
+  --stage-negotiation-ink: #ffffff;
+  --stage-won-ink: #ffffff;
+  --stage-lost-ink: #073b4c;
   --shadow: rgb(7 59 76 / 20%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: light;
@@ -37,6 +44,13 @@
   --stage-negotiation: #118ab2;
   --stage-won: #cdd8db;
   --stage-lost: #56707a;
+  --stage-negotiation-head: #0d7093;
+  --stage-new-ink: #073b4c;
+  --stage-qualified-ink: #073b4c;
+  --stage-proposal-ink: #073b4c;
+  --stage-negotiation-ink: #ffffff;
+  --stage-won-ink: #073b4c;
+  --stage-lost-ink: #ffffff;
   --shadow: rgb(0 0 0 / 60%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: dark;

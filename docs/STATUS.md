@@ -26,7 +26,7 @@ Added the sample data (`backend/sample_data.py`), which a new database gets once
 
 Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history. There is no Home page any more: `/` goes to Organizations.
 
-Added Contacts and Deals (slice 2 of `docs/changes/mvp/plan.md`): each has its API, its table with add, edit and delete, and a page for each record with its details and history. An organization's page lists its contacts and deals, and a contact's page lists their deals, each with a button to add one. Still to come: the pipeline board, the dashboard and search.
+Added Contacts and Deals (slice 2 of `docs/changes/mvp/plan.md`): each has its API, its table with add, edit and delete, and a page for each record with its details and history. An organization's page lists its contacts and deals, and a contact's page lists their deals, each with a button to add one.
 
 - **A section's pages** are built on `TablePage`, `RecordPage` and `DeleteRecord` in `frontend/src/ui/`; `frontend/src/contacts/` is the one to copy. `frontend/src/ui/` also has `LinkField` (chooses an organization or contact in a form, and never empties a link because its list is missing), `LinkedList` (records linked to the one on the page), `RecordLink` (a linked record's name, leading to its page), `Address` (an email or web address that wraps between its parts), `History`, `AddedBy`, `useDelete` (which leaves a record's page before reloading), `LongText` (cuts a long text, with "Show more") and `inputProps.ts` (the longest text and the range of dates for inputs, and a required name or description). `frontend/src/api/labels.ts` has the words for stages, statuses and activity types. `frontend/src/deals/` has `stages.ts` (open, late, expected revenue), `StageName` (a stage's name beside its color) and `closeDate`, and the stage colors are in `tokens.css`.
 
@@ -36,7 +36,10 @@ Added activities, timelines and follow-ups (slice 3 of `docs/changes/mvp/plan.md
 - **Frontend:** `frontend/src/activities/` has `Timeline` (the part of a record's page), `TimelineEntry` (one activity or change of stage, which can link to its record), `FollowUp` (the date, how late it is, and the box to mark it done), `ActivityDialog` and `DeleteActivity`. `formatDateTime` in `frontend/src/ui/format.ts` shows "Today, 10:42 AM" and leaves out the current year.
 - **Tests:** `e2e/activities.spec.ts` follows a call from logging to deleting it, and checks very long descriptions.
 
-Started the pipeline and dashboard (slice 4 of `docs/changes/mvp/plan.md`), so far without their pages. `POST /api/deals/{id}/move` in `backend/deals.py` moves a card on the board. `save_record` in `backend/records.py` updates a record once only: its comment says why, and a new route should do the same. `GET /api/dashboard?today=` in `backend/dashboard.py` gives all the figures and lists of the dashboard.
+Added the pipeline board, and the API of the dashboard, whose page is still to come (slice 4 of `docs/changes/mvp/plan.md`). `POST /api/deals/{id}/move` in `backend/deals.py` moves a card on the board. `save_record` in `backend/records.py` updates a record once only: its comment says why, and a new route should do the same. `GET /api/dashboard?today=` in `backend/dashboard.py` gives all the figures and lists of the dashboard.
+
+- **Frontend:** `frontend/src/pipeline/` has the board. `moveCard` in `board.ts` must give the same result as the move route, so change the two together. `useMoveDeal` shows a move before it is saved, sends moves one after the other, and reloads after the last one. `App.tsx` loads the page with `lazy`, as `@hello-pangea/dnd` is large.
+- **Tests:** `e2e/pipeline.spec.ts` drags cards by mouse and by keyboard, and makes moves fail.
 
 ## Running the app
 
