@@ -159,9 +159,14 @@ def test_moving_to_another_stage(database, sam, column, move, entries):
     assert stages_entered(database, card) == [("proposal", "negotiation")]
 
 
-@pytest.mark.parametrize(("stage", "chance"), [("won", 100), ("lost", 0)])
-def test_winning_or_losing_sets_the_close_date(column, move, entries, stage, chance):
-    [card] = column("proposal", "A", probability=60)
+@pytest.mark.parametrize(
+    ("start", "stage", "chance"),
+    [("proposal", "won", 100), ("proposal", "lost", 0), ("won", "lost", 0)],
+)
+def test_winning_or_losing_sets_the_close_date(
+    column, move, entries, start, stage, chance
+):
+    [card] = column(start, "A")
     closed = move(card, stage).json()
     assert (closed["close_date"], closed["probability"]) == (TOMORROW, chance)
     newest, _added = entries(card)
