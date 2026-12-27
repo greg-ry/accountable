@@ -265,7 +265,7 @@ def test_an_edit_and_a_delete_of_its_organization_both_work(
 
 @needs_row_locks
 @pytest.mark.usefixtures("quick_deadlocks")
-def test_a_deadlock_is_a_409(client, database, sam, add, acme):
+def test_a_deadlock_is_a_409_and_saves_nothing(client, database, ada, sam, add, acme):
     """Nothing in the app locks in the wrong order, so the test does."""
     kim, ana = (
         add(CONTACTS, name=name, status="lead", organization_id=acme)["id"]
@@ -288,6 +288,12 @@ def test_a_deadlock_is_a_409(client, database, sam, add, acme):
         needs_acme.result(timeout=5)
     assert response.status_code == 409
     assert response.json() == {"detail": SAME_RECORDS}
+    [organization] = client.get(ORGANIZATIONS, headers=ada).json()
+    assert organization["id"] == acme
+    for id in (kim, ana):
+        contact = client.get(f"{CONTACTS}/{id}", headers=ada).json()
+        assert contact["organization"] == {"id": acme, "name": "Acme"}
+        assert contact["changed_by"] == "Ada Example"
 
 
 def test_another_database_error_is_not_called_a_deadlock(tmp_path):

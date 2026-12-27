@@ -18,8 +18,13 @@ def changes_between(
     return [
         {"field": field, "old": as_written(old[field]), "new": as_written(new[field])}
         for field in fields
-        if old[field] != new[field]
+        if id_or_value(old[field]) != id_or_value(new[field])
     ]
+
+
+def id_or_value(value: Any) -> Any:
+    """A linked record is the same one after someone renames it."""
+    return value["id"] if isinstance(value, dict) else value
 
 
 def as_written(value: Any) -> Any:

@@ -138,6 +138,12 @@ def test_a_linked_record_is_compared_by_id_and_written_by_name():
         ]
 
 
+def test_a_renamed_linked_record_is_not_a_change():
+    old = {"organization": {"id": 1, "name": "Acme"}}
+    new = {"organization": {"id": 1, "name": "Acme Inc"}}
+    assert changes_between(old, new, ("organization",)) == []
+
+
 def test_dates_are_written_as_iso_text():
     old = {"on": date(2026, 3, 1), "at": datetime(2026, 3, 1, 9, tzinfo=UTC)}
     assert changes_between(old, {"on": None, "at": None}, ("on", "at")) == [
