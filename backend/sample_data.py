@@ -10,6 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.exc import IntegrityError
 
 from backend.auth import User
+from backend.deals import USUAL_PROBABILITY
 from backend.records import INSERT, add_or_rename_person
 from backend.tables import (
     STAGES,
@@ -23,14 +24,6 @@ from backend.tables import (
 
 SAMPLE_PERSON = User(id="sample-data", email="", name="Sample data")
 FILLED = {"key": "sample-data"}
-USUAL_PROBABILITY = {
-    "new": 10,
-    "qualified": 25,
-    "proposal": 50,
-    "negotiation": 75,
-    "won": 100,
-    "lost": 0,
-}
 
 type Day = Callable[[date], date]
 

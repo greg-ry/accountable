@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from backend.auth import CurrentUser
 from backend.database import engine
+from backend.deals import DEALS
 from backend.history import history_of
 from backend.inputs import Name, RecordId, ShortText
 from backend.records import (
@@ -76,30 +77,6 @@ CONTACTS = Section(
     select=select_contacts,
     to_record=to_contact,
     fields=("name", "email", "phone", "job_title", "organization", "status"),
-)
-
-# Just enough of a section to empty a deal's links.
-DEALS = Section(
-    kind="deal",
-    table=deals,
-    select=lambda: (
-        sa.select(
-            deals.c.id,
-            deals.c.organization_id,
-            organizations.c.name.label("organization_name"),
-            deals.c.contact_id,
-            contacts.c.name.label("contact_name"),
-        )
-        .select_from(deals)
-        .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
-        .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
-    ),
-    to_record=lambda row: {
-        "id": row["id"],
-        "organization": linked(row, "organization"),
-        "contact": linked(row, "contact"),
-    },
-    fields=("organization", "contact"),
 )
 
 

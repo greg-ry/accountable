@@ -2,16 +2,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import sqlalchemy as sa
-from conftest import ADA, DEAL, needs_row_locks, wait_until_blocked
+from conftest import ADA, DEAL, add_call, lock, needs_row_locks, wait_until_blocked
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
 from backend.contacts import CONTACTS as CONTACT_SECTION
-from backend.contacts import DEALS
+from backend.deals import DEALS
 from backend.history import history_of
 from backend.main import create_app
-from backend.records import add_record, changed_now, get_record, writing
+from backend.records import add_record, get_record, writing
 from backend.tables import activities, contacts, organizations
 
 CONTACTS = "/api/contacts"
@@ -19,22 +19,7 @@ ORGANIZATIONS = "/api/organizations"
 KIM = {"name": "Kim", "status": "lead"}
 NOT_AN_EMAIL = "Enter an email address, such as ana@example.com."
 ORGANIZATION_GONE = "That organization no longer exists. Choose another."
-LINK_DELETED = (
-    "Something this record links to has just been deleted. Reload and try again."
-)
 SAME_RECORDS = "Someone else was changing the same records. Try again."
-
-
-@pytest.fixture
-def add(client, ada):
-    """Adds a record as Ada and returns it."""
-
-    def add_to(url: str, **body) -> dict:
-        added = client.post(url, json=body, headers=ada)
-        assert added.status_code == 201
-        return added.json()
-
-    return add_to
 
 
 @pytest.fixture
@@ -118,17 +103,8 @@ def test_deleting_a_contact_keeps_its_deals(client, database, ada, sam, add):
     with writing(ADA) as write:
         deal = add_record(write, DEALS, DEAL | {"contact_id": kim})["id"]
         anas_deal = add_record(write, DEALS, DEAL | {"contact_id": ana})["id"]
-        call = {
-            "type": "call",
-            "description": "Agreed the price",
-            "happened_at": write.at,
-            "done": False,
-            "added_by": write.person_id,
-            "added_at": write.at,
-            **changed_now(write),
-        }
         for link in ({"contact_id": kim}, {"contact_id": kim}, {"deal_id": deal}):
-            write.connection.execute(activities.insert().values(**call, **link))
+            add_call(write, **link)
     url = f"{CONTACTS}/{kim}"
     assert client.get(f"{url}/links", headers=ada).json() == {
         "deals": 1,
@@ -235,7 +211,9 @@ def test_a_deal_added_while_its_contact_is_deleted_keeps_its_history(
 
 
 @needs_row_locks
-def test_an_organization_deleted_during_the_save_is_a_409(client, database, ada, acme):
+def test_an_organization_deleted_during_the_save_is_refused(
+    client, database, ada, acme
+):
     body = KIM | {"organization_id": acme}
     with ThreadPoolExecutor() as pool:
         with database.begin() as connection:
@@ -243,8 +221,8 @@ def test_an_organization_deleted_during_the_save_is_a_409(client, database, ada,
             save = pool.submit(client.post, CONTACTS, json=body, headers=ada)
             wait_until_blocked(database)
         response = save.result(timeout=5)
-    assert response.status_code == 409
-    assert response.json() == {"detail": LINK_DELETED}
+    assert response.status_code == 422
+    assert response.json() == {"detail": ORGANIZATION_GONE}
     assert client.get(CONTACTS, headers=ada).json() == []
 
 
@@ -263,27 +241,53 @@ def quick_deadlocks(database):
 
 @needs_row_locks
 @pytest.mark.usefixtures("quick_deadlocks")
-def test_a_deadlock_is_a_409_for_one_and_the_other_is_saved(
+def test_an_edit_and_a_delete_of_its_organization_both_work(
     client, database, ada, sam, add, acme
 ):
+    """They lock in the same order, so neither is ended as a deadlock."""
     kim = add(CONTACTS, **KIM, organization_id=acme)["id"]
+    url = f"{CONTACTS}/{kim}"
     body = {"name": "Kim Lee", "status": "lead", "organization_id": acme}
     with ThreadPoolExecutor() as pool:
-        # Both wait for Kim, the edit first. It then has Kim and needs Acme, while
-        # the deletion has Acme and needs Kim.
         with database.begin() as connection:
-            this_contact = sa.select(contacts.c.id).where(contacts.c.id == kim)
-            connection.execute(this_contact.with_for_update())
-            edit = pool.submit(client.put, f"{CONTACTS}/{kim}", json=body, headers=ada)
+            lock(connection, contacts, kim)
+            edit = pool.submit(client.put, url, json=body, headers=ada)
             wait_until_blocked(database)
             deletion = pool.submit(
                 client.delete, f"{ORGANIZATIONS}/{acme}", headers=sam
             )
             wait_until_blocked(database, 2)
-        edited, deleted = edit.result(timeout=5), deletion.result(timeout=5)
-    assert (edited.status_code, deleted.status_code) in ((409, 204), (200, 409))
-    refused = edited if edited.status_code == 409 else deleted
-    assert refused.json() == {"detail": SAME_RECORDS}
+        assert edit.result(timeout=5).status_code == 200
+        assert deletion.result(timeout=5).status_code == 204
+    saved = client.get(url, headers=ada).json()
+    assert (saved["name"], saved["organization"]) == ("Kim Lee", None)
+
+
+@needs_row_locks
+@pytest.mark.usefixtures("quick_deadlocks")
+def test_a_deadlock_is_a_409(client, database, sam, add, acme):
+    """Nothing in the app locks in the wrong order, so the test does."""
+    kim, ana = (
+        add(CONTACTS, name=name, status="lead", organization_id=acme)["id"]
+        for name in ("Kim", "Ana")
+    )
+    with ThreadPoolExecutor() as pool, database.connect() as wrong_order:
+        # Never the one to be ended: it looks for a deadlock much later.
+        wrong_order.execute(sa.text("SET LOCAL deadlock_timeout = '1min'"))
+        lock(wrong_order, contacts, ana)
+        with database.begin() as connection:
+            lock(connection, contacts, kim)
+            deletion = pool.submit(
+                client.delete, f"{ORGANIZATIONS}/{acme}", headers=sam
+            )
+            wait_until_blocked(database)
+            needs_acme = pool.submit(lock, wrong_order, organizations, acme)
+            wait_until_blocked(database, 2)
+        # The deletion now has Kim too, and needs Ana.
+        response = deletion.result(timeout=5)
+        needs_acme.result(timeout=5)
+    assert response.status_code == 409
+    assert response.json() == {"detail": SAME_RECORDS}
 
 
 def test_another_database_error_is_not_called_a_deadlock(tmp_path):

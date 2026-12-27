@@ -17,7 +17,8 @@ from jwt.algorithms import ECAlgorithm
 from backend.auth import User, jwks_client
 from backend.database import engine, upgrade_database
 from backend.main import app
-from backend.tables import organizations, people
+from backend.records import Write, changed_now
+from backend.tables import activities, organizations, people
 
 SUPABASE_URL = "http://supabase.test"
 KEY_ID = "test-key"
@@ -54,6 +55,25 @@ def wait_until_blocked(database: sa.Engine, count: int = 1) -> None:
                 return
         time.sleep(0.01)
     raise AssertionError(f"There were never {count} transactions waiting for a lock")
+
+
+def lock(connection: sa.Connection, table: sa.Table, id: int) -> None:
+    connection.execute(sa.select(table.c.id).where(table.c.id == id).with_for_update())
+
+
+def add_call(write: Write, **link: int) -> None:
+    write.connection.execute(
+        activities.insert().values(
+            type="call",
+            description="Agreed the price",
+            happened_at=write.at,
+            done=False,
+            added_by=write.person_id,
+            added_at=write.at,
+            **changed_now(write),
+            **link,
+        )
+    )
 
 
 @pytest.fixture(scope="session")
@@ -182,3 +202,15 @@ def sam(sign_in) -> dict[str, str]:
 def client(database) -> TestClient:
     """The app on the migrated test database, without running its startup."""
     return TestClient(app)
+
+
+@pytest.fixture
+def add(client, ada):
+    """Adds a record as Ada and returns it."""
+
+    def add_to(url: str, **body) -> dict[str, Any]:
+        added = client.post(url, json=body, headers=ada)
+        assert added.status_code == 201
+        return added.json()
+
+    return add_to

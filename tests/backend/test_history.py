@@ -5,18 +5,11 @@ import pytest
 import sqlalchemy as sa
 from conftest import ADA, DEAL, needs_row_locks, wait_until_blocked
 
+from backend.deals import DEALS
 from backend.history import changes_between, history_of
 from backend.organizations import ORGANIZATIONS
-from backend.records import Section, add_record, save_record, writing
+from backend.records import add_record, save_record, writing
 from backend.tables import contacts, deals, history
-
-DEALS = Section(
-    kind="deal",
-    table=deals,
-    select=lambda: sa.select(deals),
-    to_record=dict,
-    fields=("name", "stage", "close_date"),
-)
 
 
 @pytest.fixture

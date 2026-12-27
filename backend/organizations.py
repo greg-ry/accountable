@@ -6,8 +6,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from backend.auth import CurrentUser
-from backend.contacts import CONTACTS, DEALS
+from backend.contacts import CONTACTS
 from backend.database import engine
+from backend.deals import DEALS
 from backend.history import history_of
 from backend.inputs import LongText, Name, RecordId, ShortText
 from backend.records import (
