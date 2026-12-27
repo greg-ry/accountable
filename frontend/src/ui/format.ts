@@ -28,6 +28,11 @@ export function formatDate(date: string): string {
   });
 }
 
+/** The day a time falls on, where the reader is. */
+export function formatDay(at: string): string {
+  return new Date(at).toLocaleDateString("en-US", { dateStyle: "medium" });
+}
+
 export function formatDateTime(at: string): string {
   return new Date(at).toLocaleString("en-US", {
     dateStyle: "medium",

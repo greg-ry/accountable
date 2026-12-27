@@ -24,6 +24,10 @@ Added sign-in and the user menu (`docs/changes/multi-user/`). The Organizations 
 
 Added the sample data (`backend/sample_data.py`), which a new database gets once, when the app first starts on it, and the commands that put it back (`backend/seed.py`).
 
+Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history. There is no Home page any more: `/` goes to Organizations. The organization's page doesn't list contacts or deals yet.
+
+- **A record page** (`frontend/src/organizations/OrganizationPage.tsx`) is the one to copy for contacts and deals. `frontend/src/ui/` has `History`, `AddedBy`, `useDelete` (which leaves a record's page before reloading) and `limits.ts` (the longest text for inputs). `frontend/src/api/labels.ts` has the words for stages, statuses and activity types.
+
 ## Running the app
 
 | Command | What it does |

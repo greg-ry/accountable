@@ -14,6 +14,8 @@ Each organization, contact and deal page has a history, newest first:
 - Each change: who, when, and each field's old and new value, such as "Stage from Proposal to Negotiation". An empty value shows as "none".
 - Activities added, changed or deleted on that contact or deal.
 
+Each entry says who did what, such as "Ada Example changed the organization" or "Sam Rowe added an activity", with the date and time.
+
 Saving without changing anything adds nothing. Moving a card within its pipeline column isn't recorded.
 
 The history can only be read. There is no undo. Deleting a record deletes its history.

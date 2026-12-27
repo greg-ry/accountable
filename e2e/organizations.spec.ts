@@ -65,3 +65,78 @@ test("add, find, sort, edit, reload and delete", async ({ page }) => {
   await expect(rowOf(page, "Aardvark Table Test")).toBeVisible();
   await expect(zebra).toBeHidden();
 });
+
+async function openOrganization(page: Page, name: string) {
+  await signIn(page);
+  await addOrganization(page, name, "Alpha industry");
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+}
+
+test("open, edit, see the history and reload", async ({ page }) => {
+  await openOrganization(page, "Heron Page Test");
+  const history = page.getByRole("region", { name: "History" });
+  const entries = history.getByRole("listitem");
+  await expect(entries).toHaveText([/Ada Example added the organization/]);
+
+  const edit = page.getByRole("button", { name: "Edit" });
+  await edit.click();
+  await page.getByLabel("Industry").fill("Delta industry");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(edit).toBeFocused();
+  await expect(entries).toHaveCount(2);
+  await expect(entries.first()).toContainText(
+    "Ada Example changed the organization",
+  );
+  await expect(entries.first()).toContainText(
+    "Industry from Alpha industry to Delta industry",
+  );
+
+  await edit.click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  // A reload shows what the server has, not what was on screen before.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Heron Page Test", level: 1 }),
+  ).toBeVisible();
+  await expect(entries).toHaveCount(2);
+});
+
+test("delete from its own page", async ({ page }) => {
+  await openOrganization(page, "Ibis Page Test");
+  // Loaded again, so that the list has never been asked for.
+  await page.reload();
+  await page.getByRole("button", { name: "Delete" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete Ibis Page Test?" });
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/organizations$/);
+  await expect(page.getByLabel("Search organizations")).toBeFocused();
+  await expect(rowOf(page, "Harborline Freight")).toBeVisible();
+  await expect(rowOf(page, "Ibis Page Test")).toBeHidden();
+});
+
+test.describe("a record deleted by a teammate", () => {
+  test.use({ expectedErrors: [/404/] });
+
+  test("says so and keeps the dialog open", async ({ page }) => {
+    let authorization = "";
+    page.on("request", (request) => {
+      authorization = request.headers().authorization ?? authorization;
+    });
+    await openOrganization(page, "Jay Page Test");
+    await page.getByRole("button", { name: "Edit" }).click();
+    const path = new URL(page.url()).pathname;
+    const deleted = await page.request.delete(`/api${path}`, {
+      headers: { authorization },
+    });
+    expect(deleted.status()).toBe(204);
+    const dialog = page.getByRole("dialog", { name: "Edit Jay Page Test" });
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "This organization no longer exists.",
+    );
+    await expect(dialog).toBeVisible();
+  });
+});

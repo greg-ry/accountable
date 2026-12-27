@@ -134,6 +134,35 @@ it("deletes, then takes the row away and moves to the search box", async () => {
   expect(document.activeElement).toBe(field("Search organizations"));
 });
 
+it("moves to the search box when a save takes the edited row away", async () => {
+  const answers: Record<string, unknown> = {
+    [LIST]: [acme],
+    "PUT /api/organizations/7": () => {
+      answers[LIST] = [{ ...acme, industry: "Machines" }];
+      return acme;
+    },
+  };
+  renderPage("/organizations", answers);
+  await screen.findByText("Acme");
+  type("Search organizations", "tools");
+  const opener = screen.getByRole("button", { name: "Edit Acme" });
+  opener.focus();
+  fireEvent.click(opener);
+  type("Industry", "Machines");
+  click("Save");
+  await screen.findByText("Nothing matches your search.");
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(document.activeElement).toBe(field("Search organizations"));
+});
+
+it("stops typing at the length the API accepts", async () => {
+  await showAcme();
+  click("Edit Acme");
+  for (const name of ["Name", "Website", "Industry"])
+    expect(field(name).maxLength).toBe(200);
+  expect(field("Notes").maxLength).toBe(10_000);
+});
+
 it("tries a failed load once more, then says so", async () => {
   vi.useFakeTimers();
   const load = vi.fn(() => new Response("", { status: 500 }));

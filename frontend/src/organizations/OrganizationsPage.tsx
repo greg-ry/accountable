@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { api } from "../api/client";
-import { useChange, useOrganizations } from "../api/queries";
+import { useOrganizations } from "../api/queries";
 import type { Organization } from "../api/types";
 import { DataTable, type Column } from "../ui/DataTable";
-import { DeleteDialog } from "../ui/DeleteDialog";
 import { PageState } from "../ui/PageState";
+import { DeleteOrganization } from "./DeleteOrganization";
 import { OrganizationDialog } from "./OrganizationDialog";
 
 const COLUMNS: Column<Organization>[] = [
@@ -68,36 +67,4 @@ export function OrganizationsPage() {
       )}
     </>
   );
-}
-
-function DeleteOrganization({
-  organization: { id, name },
-  onClose,
-}: {
-  organization: Organization;
-  onClose(): void;
-}) {
-  const path = `/api/organizations/${id}`;
-  const remove = useChange(() => api<void>("DELETE", path));
-  return (
-    <DeleteDialog
-      name={name}
-      consequence={async () =>
-        whatStays(await api<Links>("GET", `${path}/links`))
-      }
-      onDelete={() => remove.mutateAsync(undefined)}
-      onClose={onClose}
-    />
-  );
-}
-
-type Links = { contacts: number; deals: number };
-
-function whatStays({ contacts, deals }: Links): string {
-  const linked = [
-    contacts && `${contacts} ${contacts === 1 ? "contact" : "contacts"}`,
-    deals && `${deals} ${deals === 1 ? "deal" : "deals"}`,
-  ].filter(Boolean);
-  if (linked.length === 0) return "Nothing else is linked to it.";
-  return `Its ${linked.join(" and ")} will stay, without an organization.`;
 }

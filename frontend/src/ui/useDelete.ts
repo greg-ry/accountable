@@ -1,0 +1,30 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { flushSync } from "react-dom";
+import { useNavigate } from "react-router";
+import { api } from "../api/client";
+import { useChange } from "../api/queries";
+import { focusFirstControl } from "./focus";
+
+/** Deletes the record at a path. From the record's own page, give the list to leave for. */
+export function useDelete(path: string, listPage?: string) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const change = useChange(async () => {
+    await api<void>("DELETE", path);
+    if (!listPage) return;
+    // Off the page before the reload, so that nothing asks for the deleted record.
+    flushSync(() => navigate(listPage, { replace: true }));
+    queryClient.removeQueries({
+      predicate: ({ queryKey }) => {
+        const loaded = String(queryKey[0]);
+        return loaded === path || loaded.startsWith(`${path}/`);
+      },
+    });
+  });
+
+  return async () => {
+    await change.mutateAsync();
+    // The dialog left with the record's page, so it can't place the keyboard.
+    if (listPage) focusFirstControl();
+  };
+}

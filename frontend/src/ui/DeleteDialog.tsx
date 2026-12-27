@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { messageFor } from "../api/client";
 import { Dialog } from "./Dialog";
+import { focusFirstControl } from "./focus";
 import { useSaving } from "./useSaving";
 
 export function DeleteDialog({
@@ -54,13 +55,6 @@ export function DeleteDialog({
       </div>
     </Dialog>
   );
-}
-
-/** On a page with a table, this is its search box. */
-function focusFirstControl() {
-  document
-    .querySelector<HTMLElement>("main :is(input, button, a[href])")
-    ?.focus();
 }
 
 function useConsequence(consequence: () => Promise<string>) {

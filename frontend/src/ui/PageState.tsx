@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ApiError, messageFor } from "../api/client";
 import "./ui.css";
 
@@ -7,7 +8,7 @@ export function PageState({
   missingText,
 }: {
   error: Error | null;
-  missingText: string;
+  missingText: ReactNode;
 }) {
   if (!error) return <p role="status">Loading…</p>;
   const isMissing = error instanceof ApiError && error.status === 404;

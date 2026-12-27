@@ -1,23 +1,18 @@
 import type { User } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import {
-  BrowserRouter,
-  Link,
-  Navigate,
-  NavLink,
-  Route,
-  Routes,
-} from "react-router";
+import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router";
 import { newQueryClient } from "./api/queries";
 import { SignIn } from "./auth/SignIn";
 import { signOut } from "./auth/signOut";
 import { isConfigured } from "./auth/supabase";
 import { useSession } from "./auth/useSession";
 import { UserMenu } from "./menu/UserMenu";
+import { OrganizationPage } from "./organizations/OrganizationPage";
 import { OrganizationsPage } from "./organizations/OrganizationsPage";
 import { sections } from "./sections";
 import { watchSystemTheme } from "./theme/theme";
+import { NotFoundPage } from "./ui/NotFoundPage";
 
 export function App() {
   // Here, so that the sign-in screen follows the device too.
@@ -47,7 +42,8 @@ function SignedIn({ user }: { user: User }) {
   const [queryClient] = useState(newQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      {/* Without transitions, so that a delete can leave a page before it goes on. */}
+      <BrowserRouter useTransitions={false}>
         <header className="top-bar">
           <span className="product-name">Accountable</span>
           <nav>
@@ -66,21 +62,11 @@ function SignedIn({ user }: { user: User }) {
               element={<Navigate to="/organizations" replace />}
             />
             <Route path="/organizations" element={<OrganizationsPage />} />
+            <Route path="/organizations/:id" element={<OrganizationPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
       </BrowserRouter>
     </QueryClientProvider>
-  );
-}
-
-function NotFoundPage() {
-  return (
-    <>
-      <h1>Page not found.</h1>
-      <p>
-        <Link to="/">Go to the home page</Link>
-      </p>
-    </>
   );
 }

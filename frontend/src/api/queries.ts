@@ -40,6 +40,10 @@ export function useChange<Input, Result>(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: call,
-    onSuccess: () => queryClient.invalidateQueries(),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
+      // TanStack tells the screen a tick later. Wait, so that it has redrawn.
+      await new Promise((redrawn) => setTimeout(redrawn));
+    },
   });
 }

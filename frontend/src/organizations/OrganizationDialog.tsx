@@ -1,6 +1,7 @@
 import { api } from "../api/client";
 import { useChange } from "../api/queries";
 import type { Organization, OrganizationInput } from "../api/types";
+import { LONG_TEXT, SHORT_TEXT } from "../ui/limits";
 import { RecordDialog } from "../ui/RecordDialog";
 
 /** Adds an organization, or edits the one it is given. */
@@ -30,19 +31,33 @@ export function OrganizationDialog({
     >
       <label className="wide">
         Name
-        <input name="name" required defaultValue={organization?.name} />
+        <input
+          {...SHORT_TEXT}
+          name="name"
+          required
+          defaultValue={organization?.name}
+        />
       </label>
       <label>
         Website
-        <input name="website" defaultValue={organization?.website ?? ""} />
+        <input
+          {...SHORT_TEXT}
+          name="website"
+          defaultValue={organization?.website ?? ""}
+        />
       </label>
       <label>
         Industry
-        <input name="industry" defaultValue={organization?.industry ?? ""} />
+        <input
+          {...SHORT_TEXT}
+          name="industry"
+          defaultValue={organization?.industry ?? ""}
+        />
       </label>
       <label className="wide">
         Notes
         <textarea
+          {...LONG_TEXT}
           name="notes"
           rows={4}
           defaultValue={organization?.notes ?? ""}
