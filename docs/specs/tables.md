@@ -35,7 +35,7 @@ A page that can't load tries once more by itself before it says so. If a table, 
 - Two people changing the same records at the same moment, so that only one could be saved: "Someone else was changing the same records. Try again."
 - An organization or contact chosen in a form that is gone, or is deleted while saving: "That organization no longer exists. Choose another.", or contact.
 - Any other link to a record that was deleted while saving: "Something this record links to has just been deleted. Reload and try again."
-- A computer whose date is more than a day from the date in UTC, when moving a card on the pipeline: "Your computer's date looks wrong. Correct it, then try again."
+- A computer whose date is more than a day from the date in UTC, when moving a card on the pipeline or opening the dashboard: "Your computer's date looks wrong. Correct it, then try again."
 - An address that isn't a page: "Page not found.", with the link "Go to the home page".
 
 ## Two people at once

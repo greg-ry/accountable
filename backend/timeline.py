@@ -16,10 +16,18 @@ from backend.tables import activities, deals, history, people
 router = APIRouter()
 
 
+# `newest` is how many to read. Each picks them in the order of newest_first.
 def activity_items(
-    connection: sa.Connection, *where: sa.ColumnElement[bool]
+    connection: sa.Connection,
+    *where: sa.ColumnElement[bool],
+    newest: int | None = None,
 ) -> list[dict[str, Any]]:
-    rows = connection.execute(select_activities().where(*where)).mappings()
+    in_order = (
+        select_activities()
+        .where(*where)
+        .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
+    )
+    rows = connection.execute(in_order.limit(newest)).mappings()
     return [
         {"kind": "activity", "at": row["happened_at"], "activity": to_activity(row)}
         for row in rows
@@ -27,7 +35,9 @@ def activity_items(
 
 
 def stage_items(
-    connection: sa.Connection, *where: sa.ColumnElement[bool]
+    connection: sa.Connection,
+    *where: sa.ColumnElement[bool],
+    newest: int | None = None,
 ) -> list[dict[str, Any]]:
     entries = (
         sa.select(
@@ -42,6 +52,8 @@ def stage_items(
         .join(people, history.c.person_id == people.c.id)
         .join(deals, history.c.deal_id == deals.c.id)
         .where(history.c.to_stage.is_not(None), *where)
+        .order_by(history.c.at.desc(), history.c.id.desc())
+        .limit(newest)
     )
     return [
         {

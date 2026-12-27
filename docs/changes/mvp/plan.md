@@ -806,7 +806,7 @@ Read "Rules for deals" under "API".
   - `test_an_empty_database_gives_zeros_and_empty_lists`. `test_today_is_required`: 422.
   - `test_the_dashboard_runs_at_most_six_queries`.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Load every deal's few columns once, and calculate in Python. For lost deals, `lost_from` is the `from_stage` of the latest history row with `to_stage == "lost"`.
+- [ ] **Step 3: Implement.** Load every deal's few columns once, and calculate in Python. For `recent`, read only the newest 10 activities and the newest 10 changes of stage, each in the order of `newest_first`, then merge them and keep 10. For lost deals, `lost_from` is the `from_stage` of the latest history row with `to_stage == "lost"`.
 - [ ] **Step 4: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: Dashboard API`.
 
 ### Task 18: The dashboard
