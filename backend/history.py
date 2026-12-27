@@ -1,5 +1,6 @@
 """What changed on a record, when, and who did it."""
 
+import re
 from collections.abc import Sequence
 from datetime import date
 from typing import TYPE_CHECKING, Any
@@ -10,6 +11,18 @@ from backend.tables import history, people
 
 if TYPE_CHECKING:
     from backend.records import Write
+
+
+LONGEST_NOTE = 100
+
+
+def shortened(note: str) -> str:
+    """At most 100 characters, cut at a word unless that would lose over half."""
+    if len(note) <= LONGEST_NOTE:
+        return note
+    to_a_word = re.match(r".{50,99}(?=\s)", note, re.DOTALL)
+    start = to_a_word[0] if to_a_word else note[: LONGEST_NOTE - 1]
+    return start.rstrip() + "…"
 
 
 def changes_between(

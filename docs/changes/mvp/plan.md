@@ -139,7 +139,7 @@ All in `backend/tables.py`, and created by migration `0002`. Text lengths are ch
 | `person_id`                                | Text        | Not null, to `people.id`                                                                      |
 | `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted` |
 | `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                   |
-| `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, cut to 100 characters    |
+| `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, at most 100 characters, cut by `shortened` in `history.py` |
 | `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                             |
 
 The timeline's stage entries are the `history` rows with a `to_stage`. They aren't stored twice.
@@ -652,7 +652,7 @@ Read "Rules for deals" under "API".
 
 **Interfaces:**
 
-- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: string }[] | undefined; error?: Error | null; addLabel?: string; onAdd?(): void })`.
+- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: ReactNode }[] | undefined; error?: Error | null; addLabel?: string; onAdd?(): void })`.
 
 - [ ] **Step 1: Write the failing tests**
   - The organization page lists its contacts and deals only, each linking to its page. The contact page lists its deals. The deal page links to its organization and contact.

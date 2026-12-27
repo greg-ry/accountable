@@ -115,6 +115,56 @@ test("very long values wrap, and the table fits a 1280 pixel window", async ({
     const box = await row.getByText(text, { exact: true }).boundingBox();
     expect(box!.height).toBeLessThan(30);
   }
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBeLessThanOrEqual(1280);
+  const widthOf = () =>
+    page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await widthOf()).toBeLessThanOrEqual(1280);
+
+  // Nobody in the fake Supabase has a long name, so it is made up here.
+  await page.route("**/api/contacts", async (route) => {
+    const response = await route.fetch();
+    const contacts: object[] = await response.json();
+    const json = contacts.map((contact) => ({
+      ...contact,
+      added_by: long("Person "),
+    }));
+    await route.fulfill({ response, json });
+  });
+  await page.reload();
+  const email = await cells.nth(3).boundingBox();
+  expect(email!.width).toBeGreaterThanOrEqual(150);
+  expect(await widthOf()).toBeLessThanOrEqual(1280);
+});
+
+const heightOf = async (page: Page, where: string, address: string) => {
+  const box = await page
+    .locator(where)
+    .getByText(address, { exact: true })
+    .boundingBox();
+  return box!.height;
+};
+
+test("an address is on one line in a table with room, and breaks between its parts on a page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 800 });
+  const email = "hannah.kim@bluestemdental.example.com";
+  // As it is without the very long rows that other tests add.
+  await page.route("**/api/contacts", async (route) => {
+    const response = await route.fetch();
+    const contacts: { email: string | null }[] = await response.json();
+    const json = contacts.filter((contact) => contact.email === email);
+    await route.fulfill({ response, json });
+  });
+  await signIn(page);
+  await page.getByRole("link", { name: "Contacts" }).click();
+  expect(await heightOf(page, "tbody", email)).toBeLessThan(30);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await heightOf(page, "tbody", email)).toBeLessThan(30);
+
+  await page.getByRole("link", { name: "Dr. Hannah Kim" }).click();
+  // Two lines: up to the @, and the domain.
+  expect(await heightOf(page, ".facts", email)).toBeLessThan(50);
+  await page.getByRole("link", { name: "Bluestem Dental Partners" }).click();
+  const website = "bluestemdental.example.com";
+  expect(await heightOf(page, ".facts", website)).toBeLessThan(30);
 });

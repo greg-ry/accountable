@@ -9,7 +9,7 @@ Organizations, Contacts and Deals each have a table with:
 - A button to add a record, and edit and delete on each row.
 - The name as a link to the record's page.
 
-Long text wraps within its column, and a word only breaks when it is wider than the column can be.
+Long text wraps within its column, and a word only breaks when it is wider than the column can be. An email or web address is on one line when the window has room. When space is short it wraps after the @ or before a dot, here and on a record's page.
 
 It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column.
 

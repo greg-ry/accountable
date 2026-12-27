@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useOrganizations } from "../api/queries";
 import type { Organization } from "../api/types";
+import { Address } from "../ui/Address";
 import type { Column } from "../ui/DataTable";
 import { formatWebsite } from "../ui/format";
 import { TablePage } from "../ui/TablePage";
@@ -18,6 +19,8 @@ const COLUMNS: Column<Organization>[] = [
     id: "website",
     header: "Website",
     value: ({ website }) => website && formatWebsite(website),
+    cell: ({ website }) =>
+      website && <Address>{formatWebsite(website)}</Address>,
   },
   { id: "industry", header: "Industry", value: ({ industry }) => industry },
   {

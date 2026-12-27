@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
 import { PageState } from "./PageState";
 import "./ui.css";
@@ -16,7 +16,7 @@ export function LinkedList({
   emptyText: string;
   /** Undefined until they have loaded. */
   items:
-    { id: number; to: string; name: string; detail?: string }[] | undefined;
+    { id: number; to: string; name: string; detail?: ReactNode }[] | undefined;
   error?: Error | null;
   addLabel?: string;
   onAdd?(): void;

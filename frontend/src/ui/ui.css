@@ -82,11 +82,6 @@ button.danger {
   max-width: min(13rem, 13vw);
 }
 
-/* Room for the domain of an address. */
-.data-table:has(th:nth-child(5)) .cell:has(.email) {
-  max-width: min(13rem, 16vw);
-}
-
 .data-table:has(th:nth-child(5)) td:first-child .cell {
   max-width: min(20rem, 18vw);
 }
@@ -98,6 +93,17 @@ button.danger {
 
 .data-table:has(th:nth-child(7)) td:first-child .cell {
   max-width: min(20rem, 16vw);
+}
+
+/* One line when there is room. When space is short it gives way to the other columns. */
+.data-table tbody .cell:has(.address) {
+  max-width: 26rem;
+  overflow-wrap: anywhere;
+}
+
+/* Who added it: a name such as Ada Example stays on one line beside long values. */
+.data-table th:last-of-type {
+  min-width: 5.75rem;
 }
 
 .data-table th button {

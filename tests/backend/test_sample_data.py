@@ -9,6 +9,7 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 
+from backend.history import shortened
 from backend.main import app
 from backend.organizations import web_address
 from backend.sample_data import fill_if_new, in_month, replace_with_sample_data
@@ -195,7 +196,7 @@ def test_each_activity_is_in_the_history_of_its_record(filled):
             row.contact_id or 0,
             row.deal_id or 0,
             row.added_at,
-            f"{row.type.capitalize()}: {row.description}"[:100],
+            shortened(f"{row.type.capitalize()}: {row.description}"),
         )
         for row in rows_of(filled, activities)
     )

@@ -30,7 +30,12 @@ export function LinkedDeals({
           id,
           to: `/deals/${id}`,
           name,
-          detail: `${detailsOf(stage).label}, ${formatMoney(value)}`,
+          detail: (
+            <>
+              {detailsOf(stage).label},{" "}
+              <span className="number">{formatMoney(value)}</span>
+            </>
+          ),
         }))}
         addLabel="Add deal"
         onAdd={() => setAdding(true)}

@@ -1,6 +1,7 @@
 import type { Organization } from "../api/types";
 import { LinkedContacts } from "../contacts/LinkedContacts";
 import { LinkedDeals } from "../deals/LinkedDeals";
+import { Address } from "../ui/Address";
 import { formatWebsite } from "../ui/format";
 import { NONE } from "../ui/none";
 import { RecordPage } from "../ui/RecordPage";
@@ -44,7 +45,7 @@ function Facts({ organization }: { organization: Organization }) {
         {website ? (
           // The API only saves http and https addresses.
           <a href={website} rel="noreferrer">
-            {formatWebsite(website)}
+            <Address>{formatWebsite(website)}</Address>
           </a>
         ) : (
           NONE

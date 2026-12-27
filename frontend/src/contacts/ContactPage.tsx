@@ -1,12 +1,12 @@
 import { statusLabels } from "../api/labels";
 import type { Contact } from "../api/types";
 import { LinkedDeals } from "../deals/LinkedDeals";
+import { Address } from "../ui/Address";
 import { NONE } from "../ui/none";
 import { RecordLink } from "../ui/RecordLink";
 import { RecordPage } from "../ui/RecordPage";
 import { ContactDialog } from "./ContactDialog";
 import { DeleteContact } from "./DeleteContact";
-import { EmailAddress } from "./EmailAddress";
 
 export function ContactPage() {
   return (
@@ -48,7 +48,7 @@ function Facts({ contact }: { contact: Contact }) {
       <dd>
         {email ? (
           <a href={mailto(email)}>
-            <EmailAddress email={email} />
+            <Address>{email}</Address>
           </a>
         ) : (
           NONE

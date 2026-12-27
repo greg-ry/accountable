@@ -85,7 +85,9 @@ it("lists only its own contacts and deals, each linking to its page", async () =
   const deal = await deals.findByRole("link");
   expect(deal.textContent).toBe("Fleet tracking");
   expect(deal.getAttribute("href")).toBe("/deals/3");
-  expect(deals.getByText("Proposal, $124,000")).toBeTruthy();
+  expect(deals.getByRole("listitem").textContent).toBe(
+    "Fleet trackingProposal, $124,000",
+  );
 });
 
 it("says when it has no contacts and no deals", async () => {

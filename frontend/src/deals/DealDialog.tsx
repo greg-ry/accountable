@@ -129,10 +129,20 @@ function useClosing(deal: Deal | undefined, firstStage: Stage) {
     () => deal?.close_date ?? (isOpen(stage) ? addDays(today(), 30) : today()),
   );
 
+  // What the form had, so that a stage chosen by mistake loses nothing.
+  const [left, setLeft] = useState<
+    Partial<Record<Stage, { chance: string; date: string }>>
+  >({});
+  const [openDate, setOpenDate] = useState<string>();
+
   function chooseStage(next: Stage) {
+    // Won or Lost only sets the date for as long as it is chosen.
+    const dateIfOpen = isOpen(stage) ? date : (openDate ?? date);
+    setLeft({ ...left, [stage]: { chance, date } });
+    setOpenDate(dateIfOpen);
     setStage(next);
-    setChance(String(detailsOf(next).probability));
-    if (!isOpen(next)) setDate(today());
+    setChance(left[next]?.chance ?? String(detailsOf(next).probability));
+    setDate(isOpen(next) ? dateIfOpen : (left[next]?.date ?? today()));
   }
 
   const latestDate = isOpen(stage) ? undefined : latestClosed(stage, deal);

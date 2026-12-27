@@ -50,7 +50,11 @@ it("lists only the contact's own deals", async () => {
   const link = await deals.findByRole("link");
   expect(link.textContent).toBe("Fleet tracking");
   expect(link.getAttribute("href")).toBe("/deals/3");
-  expect(deals.getByText("Proposal, $124,000")).toBeTruthy();
+  expect(deals.getByRole("listitem").textContent).toBe(
+    "Fleet trackingProposal, $124,000",
+  );
+  // The class with the font for numbers.
+  expect(deals.getByText("$124,000").className).toBe("number");
 });
 
 it("starts a new deal with the contact and their organization", async () => {

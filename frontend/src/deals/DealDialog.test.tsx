@@ -140,6 +140,54 @@ it("keeps the date when a won deal goes back to an open stage", async () => {
   expect(chance().disabled).toBe(false);
 });
 
+const closing = () => [chance().value, closeDate().value];
+
+it("brings back the date and a chance set by hand after Won was chosen by mistake", async () => {
+  await openLoaded({ deal: { ...fleet, probability: 65 } });
+  fill("Stage", "won");
+  expect(closing()).toEqual(["100", "2026-03-01"]);
+  fill("Stage", "proposal");
+  expect(closing()).toEqual(["65", "2026-03-24"]);
+});
+
+it("brings back what was typed, not what was saved", async () => {
+  await openLoaded({ deal: fleet });
+  fill(CHANCE, "70");
+  fill("Close date", "2026-04-15");
+  fill("Stage", "lost");
+  fill("Stage", "proposal");
+  expect(closing()).toEqual(["70", "2026-04-15"]);
+});
+
+it("brings back the day a won deal closed after Lost was chosen by mistake", async () => {
+  await openLoaded({ deal: training });
+  fill("Stage", "lost");
+  expect(closing()).toEqual(["0", "2026-03-01"]);
+  fill("Stage", "won");
+  expect(closing()).toEqual(["100", "2026-02-10"]);
+});
+
+it("keeps the date of a lost deal that is reopened by way of Won", async () => {
+  await openLoaded({ deal: { ...training, stage: "lost", probability: 0 } });
+  fill("Stage", "won");
+  expect(closing()).toEqual(["100", "2026-03-01"]);
+  fill("Stage", "negotiation");
+  expect(closing()).toEqual(["75", "2026-02-10"]);
+});
+
+it("keeps a date typed on a won deal, or since it was reopened", async () => {
+  await openLoaded({ deal: training });
+  fill("Close date", "2026-02-05");
+  fill("Stage", "negotiation");
+  expect(closing()).toEqual(["75", "2026-02-05"]);
+  fill("Close date", "2026-05-01");
+  fill("Stage", "proposal");
+  expect(closing()).toEqual(["50", "2026-05-01"]);
+  fill("Stage", "won");
+  fill("Stage", "proposal");
+  expect(closing()).toEqual(["50", "2026-05-01"]);
+});
+
 it.each([
   ["in the past", "2026-02-10"],
   // A teammate further east can close a deal on what is tomorrow here.

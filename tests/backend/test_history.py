@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from conftest import ADA, DEAL, needs_row_locks, wait_until_blocked
 
 from backend.deals import DEALS
-from backend.history import changes_between, history_of
+from backend.history import changes_between, history_of, shortened
 from backend.organizations import ORGANIZATIONS
 from backend.records import add_record, save_record, writing
 from backend.tables import contacts, deals, history
@@ -171,3 +171,24 @@ def test_a_field_history_does_not_follow_is_saved_without_an_entry(database):
         id = add_record(write, DEALS, DEAL)["id"]
         assert save_record(write, DEALS, id, {"position": -5})["position"] == -5
         assert len(history_of(write.connection, "deal", id)) == 1
+
+
+def test_a_short_note_is_unchanged() -> None:
+    for text in ("Call: Agreed the price", "a" * 100, "word " * 19 + "ended"):
+        assert shortened(text) == text
+
+
+def test_a_long_note_is_cut_at_a_word() -> None:
+    assert shortened("word " * 30) == "word " * 19 + "word…"
+    assert shortened("first\n" + "word " * 30) == "first\n" + "word " * 17 + "word…"
+    # 99 characters end exactly at a word, and 100 would not fit the ellipsis.
+    assert (
+        shortened("a" * 60 + " " + "b" * 38 + " c") == "a" * 60 + " " + "b" * 38 + "…"
+    )
+    assert shortened("a" * 60 + " " + "b" * 39 + " c") == "a" * 60 + "…"
+    assert shortened("a" * 60 + "\n" + "b" * 60) == "a" * 60 + "…"
+
+
+def test_a_note_of_one_long_word_is_cut_inside_it() -> None:
+    assert shortened("a" * 200) == "a" * 99 + "…"
+    assert shortened("Call: " + "a" * 200) == "Call: " + "a" * 93 + "…"

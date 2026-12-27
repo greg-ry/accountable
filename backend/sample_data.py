@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.auth import User
 from backend.deals import USUAL_PROBABILITY
+from backend.history import shortened
 from backend.records import INSERT, add_or_rename_person
 from backend.tables import (
     STAGES,
@@ -1190,7 +1191,7 @@ def insert_activities(
                 **audit(happened_at),
             }
         )
-        note = f"{activity.type.capitalize()}: {activity.description}"[:100]
+        note = shortened(f"{activity.type.capitalize()}: {activity.description}")
         entries.append(
             entry(item.kind, item.record_id, happened_at, "activity_added", note=note)
         )

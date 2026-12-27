@@ -3,11 +3,11 @@ import { Link } from "react-router";
 import { statuses, statusLabels } from "../api/labels";
 import { useContacts } from "../api/queries";
 import type { Contact, Status } from "../api/types";
+import { Address } from "../ui/Address";
 import type { Column } from "../ui/DataTable";
 import { TablePage } from "../ui/TablePage";
 import { ContactDialog } from "./ContactDialog";
 import { DeleteContact } from "./DeleteContact";
-import { EmailAddress } from "./EmailAddress";
 
 const COLUMNS: Column<Contact>[] = [
   {
@@ -26,7 +26,7 @@ const COLUMNS: Column<Contact>[] = [
     id: "email",
     header: "Email",
     value: ({ email }) => email,
-    cell: ({ email }) => email && <EmailAddress email={email} />,
+    cell: ({ email }) => email && <Address>{email}</Address>,
   },
   {
     id: "status",
