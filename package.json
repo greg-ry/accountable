@@ -20,6 +20,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "npm run test -w frontend && uv run pytest",
     "test:e2e": "playwright test",
+    "test:postgres": "node e2e/postgres-tests.ts",
     "prepare": "lefthook install"
   },
   "devDependencies": {

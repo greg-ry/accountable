@@ -18,7 +18,7 @@ Added the Instrument Sans font, bundled through `@fontsource-variable/instrument
 
 Added sign-in and the user menu (`docs/changes/multi-user/`). Search and "who added it" wait for the CRM sections.
 
-- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. There are no tables yet. `uv run alembic revision -m "add organizations"` makes the next migration.
+- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "add organizations"` makes the next migration.
 - **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (use it for every API call) and `signOut`. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
 - **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host.
 

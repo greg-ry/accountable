@@ -27,6 +27,6 @@ Testing will cover:
 2. Unit tests for the backend, using pytest
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
-The tests use their own SQLite databases and never touch Supabase, so they never change your data, need no internet connection and need no secrets in CI. The end-to-end tests sign in without anyone's real password.
+The tests use their own SQLite databases and never touch Supabase, so they never change your data, need no internet connection and need no secrets in CI. The backend tests can also run on a throwaway local Postgres in Docker, with `npm run test:postgres`, and CI does so. The end-to-end tests sign in without anyone's real password.
 
 Every unit test runs in under a second on the developer's computer, because CI runs on a much slower machine.

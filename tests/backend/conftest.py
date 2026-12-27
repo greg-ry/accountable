@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import time
 import urllib.request
 from types import SimpleNamespace
@@ -7,10 +8,12 @@ from typing import Any
 
 import jwt
 import pytest
+import sqlalchemy as sa
 from cryptography.hazmat.primitives.asymmetric import ec
 from jwt.algorithms import ECAlgorithm
 
 from backend.auth import jwks_client
+from backend.database import engine, upgrade_database
 
 SUPABASE_URL = "http://supabase.test"
 KEY_ID = "test-key"
@@ -26,9 +29,38 @@ def other_key() -> ec.EllipticCurvePrivateKey:
     return ec.generate_private_key(ec.SECP256R1())
 
 
+def empty_local_database(url: str) -> None:
+    """Drops every table, so refuses any database that isn't on this machine."""
+    parsed = sa.make_url(url)
+    # A query such as ?host= would override the host.
+    if parsed.host not in ("127.0.0.1", "localhost") or parsed.query:
+        raise RuntimeError("TEST_POSTGRES_URL must be a local database")
+    database = sa.create_engine(parsed, poolclass=sa.NullPool)
+    tables = sa.MetaData()
+    tables.reflect(database)
+    tables.drop_all(database)
+
+
+@pytest.fixture
+def database_url(tmp_path) -> str:
+    """An empty database for each test: SQLite, or TEST_POSTGRES_URL if set."""
+    url = os.environ.get("TEST_POSTGRES_URL")
+    if not url:
+        return f"sqlite:///{tmp_path / 'test.db'}"
+    empty_local_database(url)
+    return url
+
+
+@pytest.fixture
+def database(database_url) -> sa.Engine:
+    """The tables as the migrations make them, so a mistake there fails tests."""
+    upgrade_database(database_url)
+    return engine()
+
+
 @pytest.fixture(autouse=True)
-def settings_env(monkeypatch, tmp_path):
-    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+def settings_env(monkeypatch, database_url):
+    monkeypatch.setenv("DATABASE_URL", database_url)
     monkeypatch.setenv("SUPABASE_URL", SUPABASE_URL)
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "publishable-test-key")
 
