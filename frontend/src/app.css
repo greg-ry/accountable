@@ -33,6 +33,11 @@ a {
   color: var(--ink-soft);
 }
 
+.late {
+  color: var(--error);
+  font-weight: 600;
+}
+
 .top-bar {
   display: flex;
   align-items: center;

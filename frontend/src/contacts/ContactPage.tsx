@@ -1,3 +1,4 @@
+import { Timeline } from "../activities/Timeline";
 import { statusLabels } from "../api/labels";
 import type { Contact } from "../api/types";
 import { LinkedDeals } from "../deals/LinkedDeals";
@@ -14,11 +15,14 @@ export function ContactPage() {
       section="contacts"
       facts={(contact) => <Facts contact={contact} />}
       linked={({ id, organization }) => (
-        <LinkedDeals
-          isLinked={({ contact }) => contact?.id === id}
-          contactId={id}
-          organizationId={organization?.id}
-        />
+        <>
+          <LinkedDeals
+            isLinked={({ contact }) => contact?.id === id}
+            contactId={id}
+            organizationId={organization?.id}
+          />
+          <Timeline path={`/api/contacts/${id}`} />
+        </>
       )}
       dialog={(contact, onClose) => (
         <ContactDialog contact={contact} onClose={onClose} />

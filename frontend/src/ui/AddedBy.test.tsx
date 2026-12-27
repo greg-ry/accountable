@@ -25,6 +25,6 @@ it("says who added a record and when, and who last changed it", () => {
     screen.getAllByRole("definition").map((value) => value.textContent),
   ).toEqual([
     `Bo Example, ${formatDay(record.added_at)}`,
-    `Cy Example, ${formatDateTime(record.changed_at)}`,
+    `Cy Example, ${formatDateTime(record.changed_at, new Date())}`,
   ]);
 });

@@ -1,3 +1,4 @@
+import { Timeline } from "../activities/Timeline";
 import type { Deal } from "../api/types";
 import { formatMoney } from "../ui/format";
 import { RecordLink } from "../ui/RecordLink";
@@ -12,6 +13,7 @@ export function DealPage() {
     <RecordPage<Deal>
       section="deals"
       facts={(deal) => <Facts deal={deal} />}
+      linked={({ id }) => <Timeline path={`/api/deals/${id}`} />}
       dialog={(deal, onClose) => <DealDialog deal={deal} onClose={onClose} />}
       deleteDialog={(deal, listPage, onClose) => (
         <DeleteDeal deal={deal} listPage={listPage} onClose={onClose} />

@@ -59,7 +59,7 @@ it("says who did what, in the order given, with the time", async () => {
     ["Sample data added the organization"],
   ]);
   expect(items[0].querySelector("time")?.textContent).toBe(
-    formatDateTime("2026-03-01T10:00:00Z"),
+    formatDateTime("2026-03-01T10:00:00Z", new Date()),
   );
 });
 
@@ -100,7 +100,7 @@ it.each([
   [
     "happened_at",
     "2026-03-03T15:10:00+00:00",
-    formatDateTime("2026-03-03T15:10:00+00:00"),
+    formatDateTime("2026-03-03T15:10:00+00:00", new Date()),
   ],
   ["stage", "negotiation", "Negotiation"],
   ["status", "lead", "Lead"],

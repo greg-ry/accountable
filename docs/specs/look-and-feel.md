@@ -11,6 +11,12 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
 - The user menu uses the page color, so that its edge shows over black panels.
 
+## Dates and times
+
+- A date is "Mar 3, 2026".
+- A time shows by the person's own time zone. Today it is "Today, 10:42 AM", or "today, 10:42 AM" after other words, such as in "Last changed". On another day it is "Mar 3, 3:10 PM", with the year if that isn't the current one: "Dec 4, 2025, 8:00 AM". Timelines, histories and "Last changed" use this.
+- A follow-up's date also leaves out the current year.
+
 ## Stage colors
 
 The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color. Raspberry is only for what is late or wrong, and for the button that confirms a delete.

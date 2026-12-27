@@ -55,7 +55,7 @@ it("shows every field, who added it and who last changed it", async () => {
     `Bo Example, ${formatDay(acme.added_at)}`,
   );
   expect(factOf("Last changed").textContent).toBe(
-    `Cy Example, ${formatDateTime(acme.changed_at)}`,
+    `Cy Example, ${formatDateTime(acme.changed_at, new Date())}`,
   );
 });
 

@@ -2,7 +2,12 @@ import { useId } from "react";
 import { activityLabels, stages, statusLabels } from "../api/labels";
 import { useRecord } from "../api/queries";
 import type { ActivityType, HistoryEntry, Status } from "../api/types";
-import { formatDate, formatDateTime, formatMoney } from "./format";
+import {
+  formatDate,
+  formatDateTime,
+  formatDateTimeInText,
+  formatMoney,
+} from "./format";
 import { PageState } from "./PageState";
 import "./ui.css";
 
@@ -33,7 +38,7 @@ const formats: Record<string, (value: unknown) => string> = {
   probability: (value) => `${value}%`,
   close_date: (value) => formatDate(value as string),
   follow_up_on: (value) => formatDate(value as string),
-  happened_at: (value) => formatDateTime(value as string),
+  happened_at: (value) => formatDateTimeInText(value as string, new Date()),
   stage: (value) => stages.find(({ id }) => id === value)!.label,
   status: (value) => statusLabels[value as Status],
   type: (value) => activityLabels[value as ActivityType],
@@ -88,7 +93,7 @@ function Entry({ entry, kind }: { entry: HistoryEntry; kind: string }) {
         <Change key={change.field} {...change} />
       ))}
       <time className="soft" dateTime={entry.at}>
-        {formatDateTime(entry.at)}
+        {formatDateTime(entry.at, new Date())}
       </time>
     </li>
   );

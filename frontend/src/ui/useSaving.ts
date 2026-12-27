@@ -14,8 +14,9 @@ export function useSaving(onSaved: () => void) {
       await request();
     } catch (error) {
       setErrorMessage(messageFor(error));
-      setSaving(false);
       return;
+    } finally {
+      setSaving(false);
     }
     onSaved();
   }

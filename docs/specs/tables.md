@@ -15,7 +15,7 @@ It starts sorted by name. With no records at all, a message takes the place of t
 
 ## Forms
 
-Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels. Pressing Save twice saves once. While it saves, Save, Cancel and Escape do nothing. If a save fails, the dialog stays open with what was typed, and a message says why. Text boxes stop at 200 characters, or 10,000 for notes and descriptions. A name that is empty, or only spaces, says "Enter a name."
+Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels. Pressing Save twice saves once. While it saves, Save, Cancel and Escape do nothing. If a save fails, the dialog stays open with what was typed, and a message says why. Text boxes stop at 200 characters, or 10,000 for notes and descriptions. A name that is empty, or only spaces, says "Enter a name." An activity's description says "Enter a description."
 
 ## Deleting
 
@@ -25,7 +25,7 @@ When a dialog closes, the keyboard goes back to the button that opened it. After
 
 ## Messages
 
-A page that can't load tries once more by itself before it says so. If a table, a record's page or a list of linked records on it can't be loaded again after a change, it stays as it was, with the message above it.
+A page that can't load tries once more by itself before it says so. If a table, a record's page, or a list of linked records or a timeline on it can't be loaded again after a change, it stays as it was, with the message above it.
 
 - While loading: "Loading…"
 - No connection: "Can't reach Accountable. Check your connection and try again."

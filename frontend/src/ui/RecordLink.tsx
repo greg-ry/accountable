@@ -7,7 +7,7 @@ export function RecordLink({
   section,
   record,
 }: {
-  section: "organizations" | "contacts";
+  section: "organizations" | "contacts" | "deals";
   record: Ref | null;
 }) {
   if (!record) return NONE;

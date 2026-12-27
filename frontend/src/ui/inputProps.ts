@@ -16,3 +16,15 @@ export const REQUIRED_NAME = {
   onChange: (event: FormEvent<HTMLInputElement>) =>
     event.currentTarget.setCustomValidity(""),
 };
+
+/** The same for a description. A textarea has no pattern, so the spaces are looked for here. */
+export const REQUIRED_DESCRIPTION = {
+  ...LONG_TEXT,
+  required: true,
+  onInvalid: (event: FormEvent<HTMLTextAreaElement>) =>
+    event.currentTarget.setCustomValidity("Enter a description."),
+  onChange: (event: FormEvent<HTMLTextAreaElement>) =>
+    event.currentTarget.setCustomValidity(
+      event.currentTarget.value.trim() ? "" : "Enter a description.",
+    ),
+};
