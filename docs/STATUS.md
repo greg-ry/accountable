@@ -36,6 +36,8 @@ Added activities, timelines and follow-ups (slice 3 of `docs/changes/mvp/plan.md
 - **Frontend:** `frontend/src/activities/` has `Timeline` (the part of a record's page), `TimelineEntry` (one activity or change of stage, which can link to its record), `FollowUp` (the date, how late it is, and the box to mark it done), `ActivityDialog` and `DeleteActivity`. `formatDateTime` in `frontend/src/ui/format.ts` shows "Today, 10:42 AM" and leaves out the current year.
 - **Tests:** `e2e/activities.spec.ts` follows a call from logging to deleting it, and checks very long descriptions.
 
+Started the pipeline and dashboard (slice 4 of `docs/changes/mvp/plan.md`), so far without their pages. `POST /api/deals/{id}/move` in `backend/deals.py` moves a card on the board. `save_record` in `backend/records.py` updates a record once only: its comment says why, and a new route should do the same.
+
 ## Running the app
 
 | Command | What it does |

@@ -16,7 +16,7 @@ The potential sales.
 - Each stage has a usual chance: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - A deal takes its new stage's usual chance when it moves. A chance set by hand is kept until the stage changes.
 - A won deal is always 100% and a lost deal always 0%.
-- Moving a deal to Won or Lost sets its close date to today. In the form the date can then be changed to an earlier one. Moving it back to an open stage leaves the date as it is.
+- Moving a deal to Won or Lost sets its close date to today, by the person's own date. In the form the date can then be changed to an earlier one. Moving it back to an open stage leaves the date as it is.
 - Expected revenue is the value times the chance of closing.
 
 ## Late deals

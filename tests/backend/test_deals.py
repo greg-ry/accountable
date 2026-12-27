@@ -116,6 +116,20 @@ def test_every_other_field_is_in_the_history(client, ada, add, edit, renewal):
     }
 
 
+@pytest.mark.parametrize("linked", ["organization", "contact"])
+def test_changing_only_a_link_says_who_did_it(client, sam, add, renewal, linked):
+    status = {"status": "lead"} if linked == "contact" else {}
+    acme = add(f"/api/{linked}s", name="Acme", **status)["id"]
+    url = f"{DEALS}/{renewal['id']}"
+    before = renewal
+    for link in (acme, None):
+        body = RENEWAL | {f"{linked}_id": link}
+        saved = client.put(url, json=body, headers=sam).json()
+        assert saved["changed_by"] == "Sam Example"
+        assert saved["changed_at"] > before["changed_at"]
+        before = saved
+
+
 def test_new_deals_go_to_the_top_of_their_column(add, edit):
     first, second = add(DEALS, **RENEWAL), add(DEALS, **RENEWAL)
     assert second["position"] < first["position"]
