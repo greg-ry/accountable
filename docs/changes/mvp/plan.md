@@ -8,7 +8,7 @@
 
 **Tech Stack:** FastAPI, SQLAlchemy Core, Alembic, Postgres (SQLite in tests); React 19, Vite, React Router, TanStack Query and Table, Recharts, @hello-pangea/dnd; pytest, Vitest, Playwright.
 
-**Spec:** `docs/changes/mvp/intent.md` is the authority. The Design stage updates `docs/specs/` and adds mockups to `docs/changes/mvp/` before the build. This plan says what each component does. The specs and mockups say how it looks and give its exact words. If they differ from this plan on looks or words, they win.
+**Spec:** `docs/changes/mvp/intent.md` is the authority. The Design stage updates `docs/specs/` and adds mockups to `docs/changes/mvp/mockups/` before the build. Take colors and sizes from `mockup.css` there, but not its code. This plan says what each component does. The specs and mockups say how it looks and give its exact words. If they differ from this plan on looks or words, they win.
 
 ## Global Constraints
 
@@ -24,7 +24,7 @@ Every task includes this section.
 - Every test runs in under a second, and passes on any date and in any time zone. Pass `today` or `now` in. Don't read the clock in a function that calculates.
 - `npm run check` must pass at the end of every task: at least 80% coverage, complexity at most 15. Don't weaken a check.
 - Colors live only in `frontend/src/theme/tokens.css`, in light and dark. Text meets WCAG AA (4.5:1, or 3:1 for large text, icons and chart marks). Add each new color pair to `tokens.test.ts`.
-- Numbers and money use JetBrains Mono. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
+- Use the exact words in `docs/specs/`. On screen, probability is called "Chance of closing". Numbers and money use JetBrains Mono. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
 - Don't use a native `alert` or `confirm`. Every control works by keyboard.
 - Add only the dependencies listed under "New dependencies". Look up current docs with Context7 before using React Router 8, TanStack Table 9, TanStack Query 5, Recharts 3 or @hello-pangea/dnd 18. Table 9 differs a lot from version 8.
 - Write the tests first and watch them fail. Name a test for exactly what it checks.
@@ -542,7 +542,7 @@ PageState(props: { error: Error | null; missingText: string })  // loading when 
   - End to end, `a record deleted by a teammate`: open the edit dialog, delete the record with a direct API call, press Save; the dialog shows a message and stays open. List `/404/` in `expectedErrors`.
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement.** After a delete from a record's page, go to the list and drop the record's own queries before the reload, so that nothing asks for the deleted record. Contacts and deals are added to this page in Task 11; don't mention them yet.
-- [ ] **Step 4: Update `docs/STATUS.md`**: the foundation, the new commands, no more Home page. Search `docs/` for `Connected`, `Home` and `health.spec.ts`. Change "What it is" in `docs/spec.md` only for what is now true.
+- [ ] **Step 4: Update `docs/STATUS.md`**: the foundation, the new commands, no more Home page. Search `docs/` for `Connected`, `Home` and `health.spec.ts`.
 - [ ] **Step 5: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: the organization page and history`.
 
 ## Slice 2: `mvp-contacts-deals`
@@ -828,7 +828,7 @@ The approved mockup decides the layout and which chart shows what. There must be
   - With no data, every part says so in words and nothing breaks.
   - End to end: read the open pipeline and this month's revenue; mark a deal won on the board; both change by its value. Log a follow-up for tomorrow; it is in upcoming; mark it done; it goes.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Give `ResponsiveContainer` an `initialDimension`, as jsdom can't measure. Turn off chart animation when the device asks for reduced motion. Take colors from the tokens as CSS variables, so that charts follow the theme at once. Extend `tokens.test.ts`: 3:1 for every chart color on its panel in both themes.
+- [ ] **Step 3: Implement.** Give `ResponsiveContainer` an `initialDimension`, as jsdom can't measure. Turn off chart animation when the device asks for reduced motion. Take colors from the tokens as CSS variables, so that charts follow the theme at once. Extend `tokens.test.ts`: 3:1 for the line, bars and controls on their panel, and 4.5:1 for the text on each stage heading, in both themes. The funnel's fills don't have to meet 3:1, as `docs/specs/look-and-feel.md` explains.
 - [ ] **Step 4: Update `docs/STATUS.md`** and the "Home page" part of `docs/specs/sign-in.md`, then **run** `npm run check`. Expected: PASS. **Commit** `Build: the dashboard`.
 
 ## Slice 5: `mvp-search`
@@ -896,7 +896,7 @@ It is a labelled search input with a list of ordinary links under it, grouped by
 - Modify: `docs/spec.md`, `docs/specs/`, `docs/STATUS.md`, and code only where the walk finds a problem
 
 - [ ] **Step 1: Walk through it.** Reset with `npm run seed:fake`, start `npm run dev:fake` and use a browser as a salesperson would. In each section: add, search, sort, filter, edit, delete and cancel a delete. Then drag by mouse and by keyboard, win a deal and see the dashboard change, log and finish a follow-up, use the search box, read a history, sign in as the second person, and stop and restart the app. Look at each screen in light and dark. Watch the console. Write down what is wrong, and fix it with a test for each.
-- [ ] **Step 2: Update the docs.** `docs/spec.md`: remove "A record of who added or changed a record" and "A search across all records" from "Not included", and add search and history to the areas. `docs/STATUS.md`: what is done, and the commands. Search `docs/` for files and commands that are gone.
+- [ ] **Step 2: Update the docs.** Check `docs/spec.md` and every file in `docs/specs/` against what was built. `docs/STATUS.md`: what is done, and the commands. Search `docs/` for files and commands that are gone.
 - [ ] **Step 3: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Test: walk through fixes and docs`.
 
 ---

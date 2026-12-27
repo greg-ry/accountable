@@ -2,6 +2,20 @@
 
 The look follows `docs/BRAND.md`, which takes priority over any general design guidance. It is designed for a laptop or desktop screen. Every screen is sharp, modern and professional, and the dashboard is visually striking.
 
+## Layout
+
+The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`, `deals` (every table), `deal` (every record page) and `form` (every dialog), each in light and dark. `mockup.css` there has the colors and sizes.
+
+- The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu.
+- Everything fits a window 1280 pixels wide without scrolling sideways.
+- Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
+
+## Stage colors
+
+The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color. Raspberry is only for what is late or wrong.
+
+These fills are too light for the 3:1 rule in light mode, so nothing depends on seeing them: every one has its stage and figures in text beside or on it. The line and bar charts do meet 3:1.
+
 ## Theme
 
 The app has a light mode and a dark mode. The user menu offers light, dark and system. Light is the default until someone chooses.

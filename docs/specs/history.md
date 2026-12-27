@@ -1,0 +1,21 @@
+# Who added it, and history
+
+## Who added it
+
+Every organization, contact, deal and activity records who added it and who last changed it. Tables show who added a record. Its page also shows when, and who last changed it.
+
+People show by the display name set in Supabase, or by their email. If someone's name changes, it shows everywhere once they next change something. Sample records show "Sample data".
+
+## History
+
+Each organization, contact and deal page has a history, newest first:
+
+- Who added the record, and when.
+- Each change: who, when, and each field's old and new value, such as "Stage from Proposal to Negotiation". An empty value shows as "none".
+- Activities added, changed or deleted on that contact or deal.
+
+Saving without changing anything adds nothing. Moving a card within its pipeline column isn't recorded.
+
+The history can only be read. There is no undo. Deleting a record deletes its history.
+
+It is separate from the timeline, which is about what happened with the customer. A change of stage shows in both.

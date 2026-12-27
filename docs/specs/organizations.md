@@ -1,7 +1,21 @@
 # Organizations
 
-The companies we do business with. Opening one shows its contacts and deals.
+The companies we do business with.
 
 ## Record
 
-- **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
+Name, website, industry and notes. Only the name is required. An organization has many contacts and many deals.
+
+A website typed without `https://` gets it. Anything that isn't a web address is refused with "Enter a web address, such as acme.com."
+
+## Table
+
+Name, website, industry and who added it. It works as `docs/specs/tables.md` says. With no organizations, it says "No organizations yet. Add the first one."
+
+## Page
+
+Details (website as a link, industry, notes, who added it and when, who last changed it and when), its contacts, its deals, and its history. Each contact and deal links to its own page. "Add contact" and "Add deal" start a new record with this organization already chosen.
+
+## Deleting
+
+Its contacts and deals stay, without an organization, and their histories say so. The dialog gives the numbers, such as "Its 2 contacts and 1 deal will stay, without an organization." With none, it says "Nothing else is linked to it."

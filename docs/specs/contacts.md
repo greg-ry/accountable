@@ -1,7 +1,23 @@
 # Contacts
 
-The people we deal with, including leads and customers. The table can be filtered by status. Opening a contact shows their organization and a timeline of everything that has happened with them.
+The people we deal with, including leads and customers.
 
 ## Record
 
-- **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there is no separate list of leads.
+Name, email, phone, job title, the organization they belong to, and a status: Lead, Qualified or Customer. Only the name and the status are required, and a new contact starts as a lead. A lead is a contact with the lead status, so there is no separate list of leads.
+
+An email that isn't one is refused with "Enter an email address, such as ana@example.com."
+
+## Table
+
+Name, organization, job title, email, status and who added it. It works as `docs/specs/tables.md` says. A choice of All, Lead, Qualified or Customer filters it, together with the search box. With no contacts, it says "No contacts yet. Add the first one."
+
+## Page
+
+Details (organization as a link, job title, email as a link that starts an email, phone, status, who added it and who last changed it), their deals, their timeline and their history. "Add deal" starts a deal with this contact and their organization already chosen.
+
+The timeline includes the contact's own activities, and the activities and stage changes of the deals where they are the main contact.
+
+## Deleting
+
+Their deals stay, without a contact, and the deals' histories say so. Their own activities are deleted. The dialog gives the numbers, such as "Their 1 deal will stay, without a contact. Their 3 activities will be deleted."
