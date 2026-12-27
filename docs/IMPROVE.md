@@ -29,3 +29,6 @@ One line per mistake: the change, then what went wrong.
 - mvp, contacts and deals: a stage chosen by mistake and changed back lost the close date and the chance of closing. The tests changed the stage once only (now in `docs/REVIEW.md`: changing a choice back).
 - mvp, contacts and deals: a guard with two conditions had a test for one of them only.
 - mvp, contacts and deals: text wrapped badly in tables and panels, in two browser checks in a row: too long for its cell, then wrapped with room to spare (now in `docs/REVIEW.md`).
+- mvp, activities: `npm run build` by hand reads `.env`, so a browser check sent one made-up sign-in to the live Supabase (now in `AGENTS.md`).
+- mvp, activities: the edit form sent a value it had loaded earlier and nobody had touched, which undid a change saved a moment before. Its test waited for the reload, so it passed with the bug in place (now in `docs/REVIEW.md`).
+- mvp, activities: date fields had no limits, so a mistyped year was saved or failed with a message that didn't help.
