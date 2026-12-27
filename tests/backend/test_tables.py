@@ -11,6 +11,10 @@ from sqlalchemy.exc import IntegrityError, StatementError
 
 from backend.database import upgrade_database
 from backend.tables import (
+    ACTIVITY_TYPES,
+    HISTORY_ACTIONS,
+    STAGES,
+    STATUSES,
     activities,
     contacts,
     deals,
@@ -117,7 +121,8 @@ def test_a_time_without_a_zone_is_refused(connection):
         pytest.param(deals, {"stage": "closed"}, id="stage"),
         pytest.param(deals, {"value": -1}, id="negative value"),
         pytest.param(deals, {"value": 1_000_000_001}, id="value too large"),
-        pytest.param(deals, {"probability": 101}, id="probability"),
+        pytest.param(deals, {"probability": -1}, id="negative probability"),
+        pytest.param(deals, {"probability": 101}, id="probability too large"),
         pytest.param(activities, {"type": "fax"}, id="activity type"),
         pytest.param(activities, {"contact_id": None}, id="activity without parent"),
         pytest.param(activities, {"deal_id": 1}, id="activity with two parents"),
@@ -133,6 +138,23 @@ def test_bad_values_are_refused(connection, table, bad):
     add(connection, table)
     with pytest.raises(IntegrityError):
         add(connection, table, **bad)
+
+
+@pytest.mark.parametrize(
+    ("table", "column", "allowed"),
+    [
+        (deals, "stage", STAGES),
+        (contacts, "status", STATUSES),
+        (activities, "type", ACTIVITY_TYPES),
+        (history, "action", HISTORY_ACTIONS),
+        (deals, "value", (0, 1_000_000_000)),
+        (deals, "probability", (0, 100)),
+    ],
+    ids=lambda value: value if isinstance(value, str) else "",
+)
+def test_every_allowed_value_is_accepted(connection, table, column, allowed):
+    for value in allowed:
+        add(connection, table, **{column: value})
 
 
 @pytest.mark.parametrize("table", ROWS, ids=lambda table: table.name)

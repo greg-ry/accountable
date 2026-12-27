@@ -29,12 +29,26 @@ def assert_refused(response):
 
 
 def test_good_token_gives_that_user(make_token, jwks):
-    assert ask(make_token()).json() == {"id": "user-1", "email": "ada@example.com"}
+    token = make_token(user_metadata={"display_name": " Ada Example "})
+    assert ask(token).json() == {
+        "id": "user-1",
+        "email": "ada@example.com",
+        "name": "Ada Example",
+    }
     assert jwks.requested == ["http://supabase.test/auth/v1/.well-known/jwks.json"]
 
 
 def test_token_without_an_email_gives_an_empty_one(make_token):
-    assert ask(make_token(email=None)).json() == {"id": "user-1", "email": ""}
+    expected = {"id": "user-1", "email": "", "name": "Unknown"}
+    assert ask(make_token(email=None)).json() == expected
+
+
+@pytest.mark.parametrize(
+    "metadata", [None, "Ada", {}, {"display_name": "  "}, {"display_name": 7}]
+)
+def test_without_a_display_name_the_email_is_the_name(make_token, metadata):
+    user = ask(make_token(user_metadata=metadata)).json()
+    assert user["name"] == "ada@example.com"
 
 
 def test_keys_are_fetched_once(make_token, jwks):

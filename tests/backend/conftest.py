@@ -10,10 +10,12 @@ import jwt
 import pytest
 import sqlalchemy as sa
 from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi.testclient import TestClient
 from jwt.algorithms import ECAlgorithm
 
 from backend.auth import jwks_client
 from backend.database import engine, upgrade_database
+from backend.main import app
 
 SUPABASE_URL = "http://supabase.test"
 KEY_ID = "test-key"
@@ -107,3 +109,20 @@ def make_token(signing_key):
 @pytest.fixture
 def signed_in(make_token) -> dict[str, str]:
     return {"Authorization": f"Bearer {make_token()}"}
+
+
+@pytest.fixture
+def sign_in(make_token):
+    """Headers for a person, as many different people as a test needs."""
+
+    def headers(name="Ada Example", id="user-1") -> dict[str, str]:
+        token = make_token(sub=id, user_metadata={"display_name": name})
+        return {"Authorization": f"Bearer {token}"}
+
+    return headers
+
+
+@pytest.fixture
+def client(database) -> TestClient:
+    """The app on the migrated test database, without running its startup."""
+    return TestClient(app)

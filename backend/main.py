@@ -1,14 +1,19 @@
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import IntegrityError
 
+from backend import organizations
 from backend.auth import current_user
 from backend.database import upgrade_database
 from backend.settings import load_settings
 
+logger = logging.getLogger(__name__)
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
 
 # Every API route goes on this router, so none can be reached signed out.
@@ -20,6 +25,18 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+api.include_router(organizations.router)
+
+
+def linked_record_deleted(_request: Request, error: IntegrityError) -> JSONResponse:
+    # Any other broken rule is a bug, and this is the only trace of it.
+    logger.warning("Save refused by the database: %s", type(error.orig).__name__)
+    message = (
+        "Something this record links to has just been deleted. Reload and try again."
+    )
+    return JSONResponse({"detail": message}, status_code=409)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     upgrade_database(load_settings().database_url)
@@ -29,6 +46,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 def create_app(dist: Path = FRONTEND_DIST) -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.include_router(api)
+    app.exception_handler(IntegrityError)(linked_record_deleted)
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app
