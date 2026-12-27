@@ -26,3 +26,6 @@ One line per mistake: the change, then what went wrong.
 - mvp, foundation: a page kept its open form when the address changed to another record, so it could save to the wrong one. Give a record's page a `key` with its id.
 - mvp, foundation: `docs/STATUS.md` had stale lines in two reviews, though AGENTS.md covers it.
 - mvp, foundation: port 5173 was taken by another project, so ui-check couldn't start the app. Serve the built app with the fake Supabase on spare ports and give ui-check the address.
+- mvp, contacts and deals: a stage chosen by mistake and changed back lost the close date and the chance of closing. The tests changed the stage once only (now in `docs/REVIEW.md`: changing a choice back).
+- mvp, contacts and deals: a guard with two conditions had a test for one of them only.
+- mvp, contacts and deals: text wrapped badly in tables and panels, in two browser checks in a row: too long for its cell, then wrapped with room to spare (now in `docs/REVIEW.md`).
