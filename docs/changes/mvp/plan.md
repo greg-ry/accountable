@@ -131,16 +131,16 @@ All in `backend/tables.py`, and created by migration `0002`. Text lengths are ch
 
 **`history`**: one row per change. The API only reads it.
 
-| Column                                     | Type        | Rules                                                                                         |
-| ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------- |
-| `id`                                       | Integer     | Primary key                                                                                   |
-| `organization_id`, `contact_id`, `deal_id` | Integer     | `ON DELETE CASCADE`. Indexed. Check: exactly one is set                                       |
-| `at`                                       | UtcDateTime | Not null                                                                                      |
-| `person_id`                                | Text        | Not null, to `people.id`                                                                      |
-| `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted` |
-| `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                   |
+| Column                                     | Type        | Rules                                                                                                                           |
+| ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                       | Integer     | Primary key                                                                                                                     |
+| `organization_id`, `contact_id`, `deal_id` | Integer     | `ON DELETE CASCADE`. Indexed. Check: exactly one is set                                                                         |
+| `at`                                       | UtcDateTime | Not null                                                                                                                        |
+| `person_id`                                | Text        | Not null, to `people.id`                                                                                                        |
+| `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted`                                   |
+| `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                                                     |
 | `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, at most 100 characters, cut by `shortened` in `history.py` |
-| `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                             |
+| `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                                                               |
 
 The timeline's stage entries are the `history` rows with a `to_stage`. They aren't stored twice.
 
@@ -225,7 +225,7 @@ type ActivityInput = {
   deal_id?;
   description;
   happened_at;
-  follow_up_on?;
+  follow_up_on?; // left out: none when added, unchanged in a PUT
   done?: boolean; // left out: false when added, unchanged in a PUT
 };
 type ActivityChange = Omit<ActivityInput, "contact_id" | "deal_id">;
