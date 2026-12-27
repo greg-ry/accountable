@@ -6,7 +6,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - `docs/spec.md`: a short summary of what the product is and does today, with an index. Read this first.
 - `docs/specs/`: the detail, one file per area. Read only the files the current change touches. Keep the files a change affects, and `docs/spec.md` if the summary changes, up to date in the same change.
-- `docs/changes/<branch name>/`: the current change, with its `intent.md` (what we're changing and why) and `plan.md` (how). Read only the folder for the branch you're on, and ignore the other folders in `docs/changes/`.
+- `docs/changes/<branch name>/`: the current change, with its `intent.md` (what we're changing and why) and `plan.md` (how). Read only the folder for the branch you're on, and ignore the other folders in `docs/changes/`. A slice branch, such as `mvp-contacts`, uses the folder of the change it belongs to, `mvp`.
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STANDARDS.md`: the standards code must meet
@@ -17,7 +17,7 @@ Update `docs/STATUS.md` when you finish a piece of work, and correct its older l
 
 Describe everything a person can see in its area file in `docs/specs/`, including small screens, messages and error states.
 
-At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+Follow `docs/IMPROVE.md` at the end of every stage (Plan, Design, Build, Test) and of every slice of a build, before its merge.
 
 ## Checking your work
 
