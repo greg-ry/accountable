@@ -6,15 +6,16 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
-from backend import organizations
+from backend import contacts, organizations
 from backend.auth import current_user
 from backend.database import engine, upgrade_database
 from backend.sample_data import fill_if_new
 from backend.settings import load_settings
 
 logger = logging.getLogger(__name__)
+DEADLOCK = "40P01"
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
 
 # Every API route goes on this router, so none can be reached signed out.
@@ -27,6 +28,7 @@ def health() -> dict[str, str]:
 
 
 api.include_router(organizations.router)
+api.include_router(contacts.router)
 
 
 def refuse_api_address(request: Request) -> None:
@@ -41,6 +43,15 @@ def linked_record_deleted(_request: Request, error: IntegrityError) -> JSONRespo
     message = (
         "Something this record links to has just been deleted. Reload and try again."
     )
+    return JSONResponse({"detail": message}, status_code=409)
+
+
+def same_records_changed(_request: Request, error: OperationalError) -> JSONResponse:
+    """Postgres ends one of two saves that each wait for the other."""
+    if getattr(error.orig, "sqlstate", None) != DEADLOCK:
+        raise error
+    logger.warning("Save ended by the database: deadlock")
+    message = "Someone else was changing the same records. Try again."
     return JSONResponse({"detail": message}, status_code=409)
 
 
@@ -61,6 +72,7 @@ def create_app(dist: Path = FRONTEND_DIST) -> FastAPI:
     )
     app.include_router(api)
     app.exception_handler(IntegrityError)(linked_record_deleted)
+    app.exception_handler(OperationalError)(same_records_changed)
     if dist.is_dir():
         # Gives index.html for an address inside the app, such as /organizations/5.
         pages = APIRouter(dependencies=[Depends(refuse_api_address)])

@@ -1,18 +1,14 @@
-import os
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 
 import pytest
 import sqlalchemy as sa
+from conftest import ADA, DEAL, needs_row_locks, wait_until_blocked
 
-from backend.auth import User
 from backend.history import changes_between, history_of
 from backend.organizations import ORGANIZATIONS
 from backend.records import Section, add_record, save_record, writing
 from backend.tables import contacts, deals, history
-
-ADA = User(id="user-1", email="ada@example.com", name="Ada Example")
 
 DEALS = Section(
     kind="deal",
@@ -21,19 +17,6 @@ DEALS = Section(
     to_record=dict,
     fields=("name", "stage", "close_date"),
 )
-DEAL = {
-    "name": "Renewal",
-    "stage": "proposal",
-    "value": 100,
-    "probability": 50,
-    "close_date": date(2026, 4, 1),
-    "position": 0,
-}
-
-
-@pytest.fixture
-def sam(sign_in):
-    return sign_in("Sam Example", "user-2")
 
 
 @pytest.fixture
@@ -63,10 +46,7 @@ def test_an_edit_is_in_the_history(client, ada, sam, acme):
     assert record["changed_at"] == newest["at"] > oldest["at"]
 
 
-@pytest.mark.skipif(
-    "TEST_POSTGRES_URL" not in os.environ,
-    reason="SQLite lets only one person write at a time, so has no row locks",
-)
+@needs_row_locks
 def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, acme):
     retail = {"name": "Acme", "industry": "Retail"}
     with ThreadPoolExecutor() as pool:
@@ -75,7 +55,7 @@ def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, a
                 write, ORGANIZATIONS, int(acme.split("/")[-1]), {"industry": "Energy"}
             )
             sams_save = pool.submit(client.put, acme, json=retail, headers=sam)
-            wait_until_someone_is_blocked(database)
+            wait_until_blocked(database)
         assert sams_save.result(timeout=5).json()["industry"] == "Retail"
     entries = client.get(f"{acme}/history", headers=ada).json()
     assert [(entry["person"], entry["changes"]) for entry in entries] == [
@@ -83,19 +63,6 @@ def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, a
         ("Ada Example", [{"field": "industry", "old": "Retail", "new": "Energy"}]),
         ("Ada Example", []),
     ]
-
-
-def wait_until_someone_is_blocked(database: sa.Engine) -> None:
-    waiting = sa.table("pg_stat_activity", sa.column("wait_event_type"))
-    blocked = sa.select(waiting).where(waiting.c.wait_event_type == "Lock")
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline:
-        # A new transaction each time, as Postgres keeps this view still within one.
-        with database.connect() as connection:
-            if connection.execute(blocked).first():
-                return
-        time.sleep(0.01)
-    raise AssertionError("The second save never waited for the first")
 
 
 def test_saving_without_a_change_adds_nothing(client, ada, sam, acme):

@@ -82,6 +82,13 @@ def audit(row: sa.RowMapping) -> dict[str, Any]:
     }
 
 
+def linked(row: sa.RowMapping, field: str) -> dict[str, Any] | None:
+    """The record a link points to, from its `_id` and `_name` columns."""
+    if row[f"{field}_id"] is None:
+        return None
+    return {"id": row[f"{field}_id"], "name": row[f"{field}_name"]}
+
+
 def list_records(connection: sa.Connection, section: Section) -> list[dict[str, Any]]:
     rows = connection.execute(section.select().order_by(section.table.c.id))
     return [section.to_record(row) for row in rows.mappings()]
@@ -95,6 +102,31 @@ def get_record(
     if row is None:
         raise gone(section.table)
     return section.to_record(row)
+
+
+def linked_record(
+    connection: sa.Connection, table: sa.Table, record_id: int | None, message: str
+) -> None:
+    """Refuses a link to a record that doesn't exist."""
+    if record_id is None:
+        return
+    if connection.scalar(sa.select(table.c.id).where(table.c.id == record_id)) is None:
+        raise HTTPException(422, message)
+
+
+def count_linked(
+    connection: sa.Connection,
+    section: Section,
+    record_id: int,
+    tables: tuple[sa.Table, ...],
+) -> dict[str, int]:
+    get_record(connection, section, record_id)
+    return {
+        table.name: connection.scalars(
+            sa.select(sa.func.count()).where(table.c[f"{section.kind}_id"] == record_id)
+        ).one()
+        for table in tables
+    }
 
 
 def lock_record(write: Write, table: sa.Table, record_id: int) -> None:
@@ -140,14 +172,14 @@ def unlink(write: Write, section: Section, field: str, linked_id: int) -> None:
     """Empties the link in every record that has it, before the linked one is deleted."""
     table = section.table
     link = table.c[f"{field}_id"]
-    linked = link == linked_id
-    in_order = sa.select(table.c.id).where(linked).order_by(table.c.id)
+    has_link = link == linked_id
+    in_order = sa.select(table.c.id).where(has_link).order_by(table.c.id)
     if not write.connection.scalars(in_order.with_for_update()).all():
         return
-    rows = write.connection.execute(section.select().where(linked)).mappings()
+    rows = write.connection.execute(section.select().where(has_link)).mappings()
     records = [section.to_record(row) for row in rows]
     write.connection.execute(
-        table.update().where(linked).values({link: None, **changed_now(write)})
+        table.update().where(has_link).values({link: None, **changed_now(write)})
     )
     changes = {
         record["id"]: changes_between(record, {field: None}, (field,))
