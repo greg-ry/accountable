@@ -45,12 +45,7 @@ class ContactInput(BaseModel):
     def checked_values(self, connection: sa.Connection) -> dict[str, Any]:
         if self.email and not EMAIL.fullmatch(self.email):
             raise HTTPException(422, "Enter an email address, such as ana@example.com.")
-        linked_record(
-            connection,
-            organizations,
-            self.organization_id,
-            "That organization no longer exists. Choose another.",
-        )
+        linked_record(connection, organizations, self.organization_id)
         return self.model_dump()
 
 

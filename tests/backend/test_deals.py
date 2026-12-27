@@ -7,7 +7,7 @@ from conftest import ADA, add_call, lock, needs_row_locks, wait_until_blocked
 
 from backend.deals import DEALS as DEAL_SECTION
 from backend.records import save_record, writing
-from backend.tables import activities, deals, history
+from backend.tables import activities, contacts, deals, history
 
 DEALS = "/api/deals"
 CONTACTS = "/api/contacts"
@@ -260,3 +260,29 @@ def test_saving_a_deal_while_a_linked_record_is_deleted_works_for_both(
         assert deletion.result(timeout=5).status_code == 204
     saved = client.get(url, headers=ada).json()
     assert (saved["name"], saved[linked]) == ("Upgrade", None)
+
+
+@needs_row_locks
+def test_saving_a_deal_locks_its_organization_before_its_contact(
+    client, database, ada, sam, add
+):
+    """As deleting the organization does, so neither is ended as a deadlock."""
+    acme = add(ORGANIZATIONS, name="Acme")["id"]
+    kim = add(CONTACTS, name="Kim", status="lead", organization_id=acme)["id"]
+    links = {"organization_id": acme, "contact_id": kim}
+    url = f"{DEALS}/{add(DEALS, **RENEWAL, **links)['id']}"
+    body = RENEWAL | links | {"name": "Upgrade"}
+    with ThreadPoolExecutor() as pool:
+        with database.begin() as connection:
+            lock(connection, contacts, kim)
+            save = pool.submit(client.put, url, json=body, headers=ada)
+            wait_until_blocked(database)
+            deletion = pool.submit(
+                client.delete, f"{ORGANIZATIONS}/{acme}", headers=sam
+            )
+            wait_until_blocked(database, 2)
+        assert save.result(timeout=5).status_code == 200
+        assert deletion.result(timeout=5).status_code == 204
+    saved = client.get(url, headers=ada).json()
+    assert (saved["name"], saved["organization"]) == ("Upgrade", None)
+    assert saved["contact"]["id"] == kim

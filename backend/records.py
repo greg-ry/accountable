@@ -105,7 +105,7 @@ def get_record(
 
 
 def linked_record(
-    connection: sa.Connection, table: sa.Table, record_id: int | None, message: str
+    connection: sa.Connection, table: sa.Table, record_id: int | None
 ) -> None:
     """Refuses a link to a record that doesn't exist, and keeps it from being deleted.
 
@@ -118,6 +118,7 @@ def linked_record(
     # The lock a foreign key takes, so two saves with the same link don't wait.
     keep = this_record.with_for_update(read=True, key_share=True)
     if connection.scalar(keep) is None:
+        message = f"That {ONE_OF[table]} no longer exists. Choose another."
         raise HTTPException(422, message)
 
 

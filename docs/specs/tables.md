@@ -32,9 +32,9 @@ A page that can't load tries once more by itself before it says so. If a table o
 - Something wrong in the app: "Something went wrong. Try again."
 - A field the app refuses, with no message of its own: "Check the fields and try again."
 - A record that is gone: "This organization no longer exists.", or contact, or deal, with a link to the list, such as "Go to organizations".
-- A linked record deleted while saving: "Something this record links to has just been deleted. Reload and try again."
 - Two people changing the same records at the same moment, so that only one could be saved: "Someone else was changing the same records. Try again."
-- An organization or contact chosen in a form that is gone: "That organization no longer exists. Choose another.", or contact.
+- An organization or contact chosen in a form that is gone, or is deleted while saving: "That organization no longer exists. Choose another.", or contact.
+- Any other link to a record that was deleted while saving: "Something this record links to has just been deleted. Reload and try again."
 - An address that isn't a page: "Page not found.", with the link "Go to the home page".
 
 ## Two people at once

@@ -159,7 +159,7 @@ The code empties links itself, so that it can record history. `SET NULL` is the 
 
 ## API
 
-All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, `409` when a linked record was deleted during the save. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
+All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
 
 Rules for all text: trim it; an empty optional value becomes null; a required one that is empty is refused. At most 200 characters, or 10,000 for `notes` and `description`.
 
@@ -557,7 +557,7 @@ PageState(props: { error: Error | null; missingText: string })  // loading when 
 **Interfaces:**
 
 - Consumes: everything Task 2 produces. Read its tests for how to use it.
-- Produces: in `records.py`, `linked_record(connection, table: sa.Table, record_id: int | None, message: str) -> None`, which raises a 422 with that message when the id is given and no such row exists. In `contacts.py`, `router`; `CONTACTS: Section` with fields `name, email, phone, job_title, organization, status`.
+- Produces: in `records.py`, `linked_record(connection, table: sa.Table, record_id: int | None) -> None`, which raises a 422 saying `That organization no longer exists. Choose another.`, naming the table's kind of record, when the id is given and no such row exists. It locks the row, so call it for the organization, then the contact, before locking the record being saved. In `contacts.py`, `router`; `CONTACTS: Section` with fields `name, email, phone, job_title, organization, status`.
 
 - [ ] **Step 1: Write the failing tests**
   - `test_a_contact_shows_its_organization`: `organization == {"id": ..., "name": "Acme"}`.

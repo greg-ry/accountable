@@ -52,18 +52,8 @@ class DealInput(BaseModel):
     close_date: date
 
     def checked_values(self, connection: sa.Connection) -> dict[str, Any]:
-        linked_record(
-            connection,
-            organizations,
-            self.organization_id,
-            "That organization no longer exists. Choose another.",
-        )
-        linked_record(
-            connection,
-            contacts,
-            self.contact_id,
-            "That contact no longer exists. Choose another.",
-        )
+        linked_record(connection, organizations, self.organization_id)
+        linked_record(connection, contacts, self.contact_id)
         values = self.model_dump()
         if self.probability is None or self.stage not in OPEN_STAGES:
             values["probability"] = USUAL_PROBABILITY[self.stage]
