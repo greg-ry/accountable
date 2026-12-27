@@ -19,3 +19,6 @@ One line per mistake: the change, then what went wrong.
 - multi-user: `docs/STATUS.md` still described a file the change had deleted (second time, now in AGENTS.md).
 - multi-user: the Stop hook failed because the shell had moved to another folder (fixed in the hook).
 - multi-user: a setup command failed, the script carried on in the real repo, and its cleanup deleted a folder nobody had looked at. Use a new folder from `mktemp -d`, and stop the script when a step fails.
+- mvp, Plan: several planned tests would have passed with the bug in place (second time, now in `docs/REVIEW.md`).
+- mvp, Plan: a race between two people saving at once, which SQLite hides and Postgres shows. The plan now locks the row and runs the backend tests on Postgres too.
+- mvp, Plan: tasks used names that a later task makes, or didn't say which parts of the plan to read, though each builder sees only its own task.
