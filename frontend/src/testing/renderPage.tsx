@@ -1,7 +1,10 @@
 import type { Session } from "@supabase/supabase-js";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, vi } from "vitest";
 import { App } from "../App";
+import { newQueryClient } from "../api/queries";
 import { supabase } from "../auth/supabase";
 import { fakeDevice } from "../theme/fakeDevice";
 
@@ -22,6 +25,25 @@ afterEach(() => {
  * of what was sent.
  */
 export function renderPage(path: string, answers: Record<string, unknown>) {
+  fakeServer(answers);
+  window.history.replaceState(null, "", path);
+  return render(<App />);
+}
+
+/** Renders one piece of the app, such as a dialog, with answers like renderPage's. */
+export function renderPiece(
+  piece: ReactElement,
+  answers: Record<string, unknown>,
+) {
+  fakeServer(answers);
+  return render(
+    <QueryClientProvider client={newQueryClient()}>
+      {piece}
+    </QueryClientProvider>,
+  );
+}
+
+function fakeServer(answers: Record<string, unknown>) {
   fakeDevice();
   signInWithoutSupabase();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -37,8 +59,6 @@ export function renderPage(path: string, answers: Record<string, unknown>) {
       ? new Response(null, { status: 204 })
       : Response.json(body);
   });
-  window.history.replaceState(null, "", path);
-  return render(<App />);
 }
 
 function signInWithoutSupabase() {

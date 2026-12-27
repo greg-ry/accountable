@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { Organization } from "../api/types";
+import { ana, ben } from "../testing/contacts";
+import { fleet, training } from "../testing/deals";
 import { renderPage } from "../testing/renderPage";
 import { formatDateTime, formatDay } from "../ui/format";
 
@@ -21,10 +23,15 @@ afterEach(() => vi.useRealTimers());
 const RECORD = "GET /api/organizations/7";
 const HISTORY = "GET /api/organizations/7/history";
 
+const CONTACTS = "GET /api/contacts";
+const DEALS = "GET /api/deals";
+const NO_LINKS = { [CONTACTS]: [], [DEALS]: [] };
+
 async function showAcme(answers: Record<string, unknown> = {}) {
   renderPage("/organizations/7", {
     [RECORD]: acme,
     [HISTORY]: [],
+    ...NO_LINKS,
     ...answers,
   });
   await screen.findByRole("heading", { name: "Acme" });
@@ -32,6 +39,8 @@ async function showAcme(answers: Record<string, unknown> = {}) {
 
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
+const type = (name: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } });
 const factOf = (term: string) =>
   screen.getByText(term, { selector: "dt" }).nextElementSibling!;
 
@@ -65,10 +74,76 @@ it("says which fields are empty", async () => {
     expect(factOf(term).textContent).toBe("none");
 });
 
+it("lists only its own contacts and deals, each linking to its page", async () => {
+  await showAcme({ [CONTACTS]: [ana, ben], [DEALS]: [fleet, training] });
+  const contacts = within(screen.getByRole("region", { name: "Contacts" }));
+  const contact = await contacts.findByRole("link");
+  expect(contact.textContent).toBe("Ana Silva");
+  expect(contact.getAttribute("href")).toBe("/contacts/5");
+  expect(contacts.getByText("Buyer")).toBeTruthy();
+  const deals = within(screen.getByRole("region", { name: "Deals" }));
+  const deal = await deals.findByRole("link");
+  expect(deal.textContent).toBe("Fleet tracking");
+  expect(deal.getAttribute("href")).toBe("/deals/3");
+  expect(deals.getByRole("listitem").textContent).toBe(
+    "Fleet trackingProposal, $124,000",
+  );
+});
+
+it("says when it has no contacts and no deals", async () => {
+  await showAcme({ [CONTACTS]: [ben], [DEALS]: [training] });
+  expect(await screen.findByText("No contacts yet.")).toBeTruthy();
+  expect(await screen.findByText("No deals yet.")).toBeTruthy();
+});
+
+it.each([
+  ["Contacts", CONTACTS],
+  ["Deals", DEALS],
+])("says when its %s can't be loaded", async (title, list) => {
+  await showAcme({ [list]: new Response("", { status: 403 }) });
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toBe("Something went wrong. Try again.");
+  expect(screen.getByRole("region", { name: title }).contains(alert)).toBe(
+    true,
+  );
+});
+
+it.each(["Add contact", "Add deal"])(
+  "%s starts with this organization chosen",
+  async (label) => {
+    await showAcme({ "GET /api/organizations": [acme] });
+    click(label);
+    const dialog = within(screen.getByRole("dialog", { name: label }));
+    await dialog.findByRole("option", { name: "Acme" });
+    const select = dialog.getByLabelText<HTMLSelectElement>("Organization");
+    expect(select.value).toBe("7");
+  },
+);
+
+it("shows a contact that was added from here", async () => {
+  const answers: Record<string, unknown> = {
+    [RECORD]: acme,
+    [HISTORY]: [],
+    ...NO_LINKS,
+    "GET /api/organizations": [acme],
+    "POST /api/contacts": () => {
+      answers[CONTACTS] = [ana];
+      return ana;
+    },
+  };
+  renderPage("/organizations/7", answers);
+  await screen.findByRole("heading", { name: "Acme" });
+  click("Add contact");
+  type("Name", "Ana Silva");
+  click("Save");
+  expect(await screen.findByRole("link", { name: "Ana Silva" })).toBeTruthy();
+});
+
 it("edits in the dialog, then shows the saved values", async () => {
   const answers: Record<string, unknown> = {
     [RECORD]: acme,
     [HISTORY]: [],
+    ...NO_LINKS,
     "PUT /api/organizations/7": () => {
       answers[RECORD] = { ...acme, name: "Acme Ltd" };
       return answers[RECORD];
@@ -89,6 +164,7 @@ it("deletes, goes to the list and never asks for the record again", async () => 
   renderPage("/organizations/7", {
     [RECORD]: loadRecord,
     [HISTORY]: loadHistory,
+    ...NO_LINKS,
     "GET /api/organizations/7/links": { contacts: 0, deals: 0 },
     "DELETE /api/organizations/7": undefined,
     "GET /api/organizations": [],
@@ -142,6 +218,7 @@ it("doesn't show the deleted row from a list it had loaded before", async () => 
       listLoads++ ? new Promise(() => {}) : [acme],
     [RECORD]: acme,
     [HISTORY]: [],
+    ...NO_LINKS,
     "GET /api/organizations/7/links": { contacts: 0, deals: 0 },
     "DELETE /api/organizations/7": undefined,
   });
@@ -163,6 +240,7 @@ it("never shows the old name on the list after a rename", async () => {
       listLoads++ ? new Promise(() => {}) : [acme],
     [RECORD]: acme,
     [HISTORY]: [],
+    ...NO_LINKS,
     "PUT /api/organizations/7": () => {
       answers[RECORD] = { ...acme, name: "Acme Ltd" };
       return answers[RECORD];
@@ -213,6 +291,7 @@ async function saveThenReloadWith(reload: Response) {
   const answers: Record<string, unknown> = {
     [RECORD]: acme,
     [HISTORY]: [],
+    ...NO_LINKS,
     "PUT /api/organizations/7": () => {
       answers[RECORD] = reload;
       return acme;

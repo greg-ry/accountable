@@ -77,6 +77,35 @@ button.danger {
   max-width: 20rem;
 }
 
+/* Less in a narrower window, so that five long columns still fit 1280 pixels. */
+.data-table:has(th:nth-child(5)) .cell {
+  max-width: min(13rem, 13vw);
+}
+
+.data-table:has(th:nth-child(5)) td:first-child .cell {
+  max-width: min(20rem, 18vw);
+}
+
+/* Still less for the seven columns of the deals. */
+.data-table:has(th:nth-child(7)) .cell {
+  max-width: min(13rem, 11vw);
+}
+
+.data-table:has(th:nth-child(7)) td:first-child .cell {
+  max-width: min(20rem, 16vw);
+}
+
+/* One line when there is room. When space is short it gives way to the other columns. */
+.data-table tbody .cell:has(.address) {
+  max-width: 26rem;
+  overflow-wrap: anywhere;
+}
+
+/* Who added it: a name such as Ada Example stays on one line beside long values. */
+.data-table th:last-of-type {
+  min-width: 5.75rem;
+}
+
 .data-table th button {
   padding: 0.375rem 0;
   font-weight: 600;
@@ -151,6 +180,11 @@ button.danger {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   font-weight: 500;
+}
+
+.fields input:disabled {
+  background: var(--page);
+  color: var(--ink-soft);
 }
 
 .fields textarea {

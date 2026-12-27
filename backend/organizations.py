@@ -6,13 +6,16 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from backend.auth import CurrentUser
+from backend.contacts import CONTACTS
 from backend.database import engine
+from backend.deals import DEALS
 from backend.history import history_of
 from backend.inputs import LongText, Name, RecordId, ShortText
 from backend.records import (
     Section,
     add_record,
     audit,
+    count_linked,
     delete_record,
     get_record,
     list_records,
@@ -66,26 +69,6 @@ ORGANIZATIONS = Section(
 )
 
 
-def linked_section(kind: str, table: sa.Table) -> Section:
-    """Just enough of a section to empty its links to an organization."""
-    return Section(
-        kind=kind,
-        table=table,
-        select=lambda: sa.select(
-            table.c.id, table.c.organization_id, organizations.c.name
-        ).join(organizations, table.c.organization_id == organizations.c.id),
-        to_record=lambda row: {
-            "id": row["id"],
-            "organization": {"id": row["organization_id"], "name": row["name"]},
-        },
-        fields=("organization",),
-    )
-
-
-CONTACTS = linked_section("contact", contacts)
-DEALS = linked_section("deal", deals)
-
-
 @router.get("")
 def list_organizations() -> list[dict[str, Any]]:
     with engine().connect() as connection:
@@ -125,13 +108,7 @@ def delete_organization(id: RecordId, user: CurrentUser) -> None:
 @router.get("/{id}/links")
 def count_links(id: RecordId) -> dict[str, int]:
     with engine().connect() as connection:
-        get_record(connection, ORGANIZATIONS, id)
-        return {
-            table.name: connection.scalars(
-                sa.select(sa.func.count()).where(table.c.organization_id == id)
-            ).one()
-            for table in (contacts, deals)
-        }
+        return count_linked(connection, ORGANIZATIONS, id, (contacts, deals))
 
 
 @router.get("/{id}/history")

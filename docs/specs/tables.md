@@ -9,7 +9,7 @@ Organizations, Contacts and Deals each have a table with:
 - A button to add a record, and edit and delete on each row.
 - The name as a link to the record's page.
 
-Long text wraps within its column, and a word only breaks when it is wider than the column can be.
+Long text wraps within its column, and a word only breaks when it is wider than the column can be. An email or web address is on one line when the window has room. When space is short it wraps after the @ or before a dot, here and on a record's page.
 
 It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column.
 
@@ -25,15 +25,16 @@ When a dialog closes, the keyboard goes back to the button that opened it. After
 
 ## Messages
 
-A page that can't load tries once more by itself before it says so. If a table or a record's page can't be loaded again after a change, it stays as it was, with the message above it.
+A page that can't load tries once more by itself before it says so. If a table, a record's page or a list of linked records on it can't be loaded again after a change, it stays as it was, with the message above it.
 
 - While loading: "Loading…"
 - No connection: "Can't reach Accountable. Check your connection and try again."
 - Something wrong in the app: "Something went wrong. Try again."
 - A field the app refuses, with no message of its own: "Check the fields and try again."
 - A record that is gone: "This organization no longer exists.", or contact, or deal, with a link to the list, such as "Go to organizations".
-- A linked record deleted while saving: "Something this record links to has just been deleted. Reload and try again."
-- An organization or contact chosen in a form that is gone: "That organization no longer exists. Choose another.", or contact.
+- Two people changing the same records at the same moment, so that only one could be saved: "Someone else was changing the same records. Try again."
+- An organization or contact chosen in a form that is gone, or is deleted while saving: "That organization no longer exists. Choose another.", or contact.
+- Any other link to a record that was deleted while saving: "Something this record links to has just been deleted. Reload and try again."
 - An address that isn't a page: "Page not found.", with the link "Go to the home page".
 
 ## Two people at once

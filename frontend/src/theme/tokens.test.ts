@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { stages } from "../api/labels";
 import tokens from "./tokens.css?raw";
 
 const sources = import.meta.glob("../**/*.{ts,tsx,css}", {
@@ -55,6 +56,14 @@ it.each([
   ["dark", dark],
 ])("%s outlines of controls stand out from their panel", (_mode, t) => {
   expect(contrast(t["--control-line"], t["--panel"])).toBeGreaterThanOrEqual(3);
+});
+
+it("has a color of its own for every stage in both modes", () => {
+  for (const tokensOf of [light, dark]) {
+    const colors = stages.map(({ id }) => tokensOf[`--stage-${id}`]);
+    expect(new Set(colors).size).toBe(stages.length);
+    for (const color of colors) expect(color).toMatch(/^#[0-9a-f]{6}$/);
+  }
 });
 
 it("keeps color literals in tokens.css only", () => {

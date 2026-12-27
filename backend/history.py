@@ -1,5 +1,6 @@
 """What changed on a record, when, and who did it."""
 
+import re
 from collections.abc import Sequence
 from datetime import date
 from typing import TYPE_CHECKING, Any
@@ -12,14 +13,31 @@ if TYPE_CHECKING:
     from backend.records import Write
 
 
+LONGEST_NOTE = 100
+
+
+def shortened(note: str) -> str:
+    """At most 100 characters, cut at a word unless that would lose over half."""
+    if len(note) <= LONGEST_NOTE:
+        return note
+    to_a_word = re.match(r".{50,99}(?=\s)", note, re.DOTALL)
+    start = to_a_word[0] if to_a_word else note[: LONGEST_NOTE - 1]
+    return start.rstrip() + "…"
+
+
 def changes_between(
     old: dict[str, Any], new: dict[str, Any], fields: tuple[str, ...]
 ) -> list[dict[str, Any]]:
     return [
         {"field": field, "old": as_written(old[field]), "new": as_written(new[field])}
         for field in fields
-        if old[field] != new[field]
+        if id_or_value(old[field]) != id_or_value(new[field])
     ]
+
+
+def id_or_value(value: Any) -> Any:
+    """A linked record is the same one after someone renames it."""
+    return value["id"] if isinstance(value, dict) else value
 
 
 def as_written(value: Any) -> Any:

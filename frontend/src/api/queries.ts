@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
-import type { Organization } from "./types";
+import type { Contact, Deal, Organization } from "./types";
 
 const isRefusal = (error: Error) =>
   error instanceof ApiError && error.status >= 400 && error.status < 500;
@@ -32,6 +32,10 @@ export function useRecord<T>(path: string) {
 
 export const useOrganizations = () =>
   useRecord<Organization[]>("/api/organizations");
+
+export const useContacts = () => useRecord<Contact[]>("/api/contacts");
+
+export const useDeals = () => useRecord<Deal[]>("/api/deals");
 
 /** A change to the data. It finishes once everything on screen has reloaded. */
 export function useChange<Input, Result>(

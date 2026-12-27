@@ -1,0 +1,156 @@
+import { useState } from "react";
+import { api } from "../api/client";
+import { stages } from "../api/labels";
+import { useChange } from "../api/queries";
+import type { Deal, DealInput, Stage } from "../api/types";
+import { addDays, today } from "../ui/format";
+import { REQUIRED_NAME } from "../ui/inputProps";
+import { LinkField, linkIn } from "../ui/LinkField";
+import { RecordDialog } from "../ui/RecordDialog";
+import { detailsOf, isOpen } from "./stages";
+
+type DealDialogProps = {
+  deal?: Deal;
+  /** For a new deal, what is chosen to begin with. */
+  stage?: Stage;
+  organizationId?: number;
+  contactId?: number;
+  onClose(): void;
+};
+
+/** Adds a deal, or edits the one it is given. */
+export function DealDialog({
+  deal,
+  stage: firstStage = "new",
+  organizationId,
+  contactId,
+  onClose,
+}: DealDialogProps) {
+  const closing = useClosing(deal, firstStage);
+  const change = useChange((input: DealInput) =>
+    deal
+      ? api<Deal>("PUT", `/api/deals/${deal.id}`, input)
+      : api<Deal>("POST", "/api/deals", input),
+  );
+
+  async function save(form: FormData) {
+    await change.mutateAsync({
+      name: String(form.get("name")),
+      organization_id: linkIn(form, "organization"),
+      contact_id: linkIn(form, "contact"),
+      value: Number(form.get("value")),
+      stage: closing.stage,
+      // Not from the form, which leaves out an input that is turned off.
+      probability: Number(closing.chance),
+      close_date: closing.date,
+    });
+  }
+
+  return (
+    <RecordDialog
+      title={deal ? `Edit ${deal.name}` : "Add deal"}
+      onSave={save}
+      onClose={onClose}
+    >
+      <label className="wide">
+        Name
+        <input {...REQUIRED_NAME} name="name" defaultValue={deal?.name} />
+      </label>
+      <LinkField
+        kind="organization"
+        owner="deal"
+        chosen={deal ? deal.organization?.id : organizationId}
+      />
+      <LinkField
+        kind="contact"
+        owner="deal"
+        chosen={deal ? deal.contact?.id : contactId}
+      />
+      <label>
+        Stage
+        <select
+          value={closing.stage}
+          onChange={(event) => closing.chooseStage(event.target.value as Stage)}
+        >
+          {stages.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Value in US dollars
+        <input
+          type="number"
+          className="number"
+          name="value"
+          required
+          min={0}
+          max={1_000_000_000}
+          defaultValue={deal?.value ?? 0}
+        />
+      </label>
+      <label>
+        Chance of closing, %
+        <input
+          type="number"
+          className="number"
+          required
+          min={0}
+          max={100}
+          disabled={!isOpen(closing.stage)}
+          value={closing.chance}
+          onChange={(event) => closing.setChance(event.target.value)}
+        />
+      </label>
+      <label>
+        Close date
+        <input
+          type="date"
+          className="number"
+          required
+          max={closing.latestDate}
+          value={closing.date}
+          onChange={(event) => closing.setDate(event.target.value)}
+        />
+      </label>
+    </RecordDialog>
+  );
+}
+
+/** The stage, and the chance and close date that follow it. */
+function useClosing(deal: Deal | undefined, firstStage: Stage) {
+  const [stage, setStage] = useState(deal?.stage ?? firstStage);
+  const [chance, setChance] = useState(
+    String(deal?.probability ?? detailsOf(stage).probability),
+  );
+  const [date, setDate] = useState(
+    () => deal?.close_date ?? (isOpen(stage) ? addDays(today(), 30) : today()),
+  );
+
+  // What the form had, so that a stage chosen by mistake loses nothing.
+  const [left, setLeft] = useState<
+    Partial<Record<Stage, { chance: string; date: string }>>
+  >({});
+  const [openDate, setOpenDate] = useState<string>();
+
+  function chooseStage(next: Stage) {
+    // Won or Lost only sets the date for as long as it is chosen.
+    const dateIfOpen = isOpen(stage) ? date : (openDate ?? date);
+    setLeft({ ...left, [stage]: { chance, date } });
+    setOpenDate(dateIfOpen);
+    setStage(next);
+    setChance(left[next]?.chance ?? String(detailsOf(next).probability));
+    setDate(isOpen(next) ? dateIfOpen : (left[next]?.date ?? today()));
+  }
+
+  const latestDate = isOpen(stage) ? undefined : latestClosed(stage, deal);
+  return { stage, chooseStage, chance, setChance, date, setDate, latestDate };
+}
+
+/** Today, or a later date that the deal already closed on, as a teammate further east can be a day ahead. */
+function latestClosed(stage: Stage, deal: Deal | undefined): string {
+  const closedOn = deal?.stage === stage ? deal.close_date : "";
+  return closedOn > today() ? closedOn : today();
+}

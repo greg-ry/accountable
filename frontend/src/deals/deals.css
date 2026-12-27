@@ -1,0 +1,18 @@
+.stage-name {
+  white-space: nowrap;
+}
+
+.stage-name::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.5rem;
+  border-radius: 0.1875rem;
+  background: var(--stage);
+}
+
+.late {
+  color: var(--error);
+  font-weight: 600;
+}

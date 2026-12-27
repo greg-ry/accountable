@@ -1,7 +1,5 @@
-import { api } from "../api/client";
 import type { Organization } from "../api/types";
-import { DeleteDialog } from "../ui/DeleteDialog";
-import { useDelete } from "../ui/useDelete";
+import { DeleteRecord } from "../ui/DeleteRecord";
 
 export function DeleteOrganization({
   organization: { id, name },
@@ -13,15 +11,12 @@ export function DeleteOrganization({
   listPage?: string;
   onClose(): void;
 }) {
-  const path = `/api/organizations/${id}`;
-  const remove = useDelete(path, listPage);
   return (
-    <DeleteDialog
+    <DeleteRecord
+      path={`/api/organizations/${id}`}
       name={name}
-      consequence={async () =>
-        whatStays(await api<Links>("GET", `${path}/links`))
-      }
-      onDelete={remove}
+      consequence={whatStays}
+      listPage={listPage}
       onClose={onClose}
     />
   );

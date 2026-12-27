@@ -3,7 +3,7 @@ import json
 import os
 import time
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,13 +14,66 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from jwt.algorithms import ECAlgorithm
 
-from backend.auth import jwks_client
+from backend.auth import User, jwks_client
 from backend.database import engine, upgrade_database
 from backend.main import app
-from backend.tables import organizations, people
+from backend.records import Write, changed_now
+from backend.tables import activities, organizations, people
 
 SUPABASE_URL = "http://supabase.test"
 KEY_ID = "test-key"
+
+ADA = User(id="user-1", email="ada@example.com", name="Ada Example")
+DEAL = {
+    "name": "Renewal",
+    "stage": "proposal",
+    "value": 100,
+    "probability": 50,
+    "close_date": date(2026, 4, 1),
+    "position": 0,
+}
+
+needs_row_locks = pytest.mark.skipif(
+    "TEST_POSTGRES_URL" not in os.environ,
+    reason="SQLite lets only one person write at a time, so has no row locks",
+)
+
+
+def wait_until_blocked(database: sa.Engine, count: int = 1) -> None:
+    """Returns once this many transactions are waiting for someone else's lock."""
+    activity = sa.table("pg_stat_activity", sa.column("wait_event_type"))
+    blocked = (
+        sa.select(sa.func.count())
+        .select_from(activity)
+        .where(activity.c.wait_event_type == "Lock")
+    )
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        # A new transaction each time, as Postgres keeps this view still within one.
+        with database.connect() as connection:
+            if connection.scalars(blocked).one() >= count:
+                return
+        time.sleep(0.01)
+    raise AssertionError(f"There were never {count} transactions waiting for a lock")
+
+
+def lock(connection: sa.Connection, table: sa.Table, id: int) -> None:
+    connection.execute(sa.select(table.c.id).where(table.c.id == id).with_for_update())
+
+
+def add_call(write: Write, **link: int) -> None:
+    write.connection.execute(
+        activities.insert().values(
+            type="call",
+            description="Agreed the price",
+            happened_at=write.at,
+            done=False,
+            added_by=write.person_id,
+            added_at=write.at,
+            **changed_now(write),
+            **link,
+        )
+    )
 
 
 @pytest.fixture(scope="session")
@@ -141,6 +194,23 @@ def ada(sign_in) -> dict[str, str]:
 
 
 @pytest.fixture
+def sam(sign_in) -> dict[str, str]:
+    return sign_in("Sam Example", "user-2")
+
+
+@pytest.fixture
 def client(database) -> TestClient:
     """The app on the migrated test database, without running its startup."""
     return TestClient(app)
+
+
+@pytest.fixture
+def add(client, ada):
+    """Adds a record as Ada and returns it."""
+
+    def add_to(url: str, **body) -> dict[str, Any]:
+        added = client.post(url, json=body, headers=ada)
+        assert added.status_code == 201
+        return added.json()
+
+    return add_to

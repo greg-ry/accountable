@@ -139,7 +139,7 @@ All in `backend/tables.py`, and created by migration `0002`. Text lengths are ch
 | `person_id`                                | Text        | Not null, to `people.id`                                                                      |
 | `action`                                   | Text        | Not null. Check: `added`, `changed`, `activity_added`, `activity_changed`, `activity_deleted` |
 | `changes`                                  | JSON        | Not null. List of `{"field", "old", "new"}`                                                   |
-| `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, cut to 100 characters    |
+| `note`                                     | Text        | Can be null. For activity actions, such as `Call: Agreed the price`, at most 100 characters, cut by `shortened` in `history.py` |
 | `from_stage`, `to_stage`                   | Text        | Both set when a deal's stage changed, otherwise both null (check)                             |
 
 The timeline's stage entries are the `history` rows with a `to_stage`. They aren't stored twice.
@@ -159,7 +159,7 @@ The code empties links itself, so that it can record history. `SET NULL` is the 
 
 ## API
 
-All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, `409` when a linked record was deleted during the save. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
+All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
 
 Rules for all text: trim it; an empty optional value becomes null; a required one that is empty is refused. At most 200 characters, or 10,000 for `notes` and `description`.
 
@@ -395,7 +395,7 @@ router: APIRouter; ORGANIZATIONS: Section
 
 - `conftest.py` gains `client` (a `TestClient` of `main.app` on `database`, without running startup) and `sign_in(name="Ada Example", id="user-1") -> dict[str, str]`, which gives headers.
 
-A linked record appears in a record as a `Ref`. `changes_between` compares the whole `Ref`, id included, but writes only its name. Dates are written as ISO text. `save_record` first locks the row, then reads the record, updates it, reads it again and compares. Lock with `lock_record(write, table, record_id)`, which runs `select(table.c.id).where(table.c.id == record_id).with_for_update()` and raises the 404. Without the lock, two people saving at once on Postgres can change a record with no history entry. Lock that plain select, not the joined one, as Postgres refuses `FOR UPDATE` on an outer join. SQLite ignores it. Every route that reads a record to decide what to write takes the lock first. Only if something changed does it set `changed_by` and `changed_at` and write history. If the stage changed it fills `from_stage` and `to_stage`.
+A linked record appears in a record as a `Ref`. `changes_between` compares only the id of a `Ref`, as a teammate may rename the linked record during the save, and writes only its name. Dates are written as ISO text. `save_record` first locks the row, then reads the record, updates it, reads it again and compares. Lock with `lock_record(write, table, record_id)`, which runs `select(table.c.id).where(table.c.id == record_id).with_for_update()` and raises the 404. Without the lock, two people saving at once on Postgres can change a record with no history entry. Lock that plain select, not the joined one, as Postgres refuses `FOR UPDATE` on an outer join. SQLite ignores it. Every route that reads a record to decide what to write takes the lock first. Only if something changed does it set `changed_by` and `changed_at` and write history. If the stage changed it fills `from_stage` and `to_stage`.
 
 - [ ] **Step 1: Write the failing tests**
   - `test_added_organization_is_listed`: `POST` gives 201; the list has it, with `added_by == "Ada Example"` and `added_at` ending in `Z` or `+00:00`.
@@ -477,7 +477,8 @@ fromLocalInput(value: string): string   // to UTC ISO
 DataTable<T extends { id: number }>(props: {
   label: string; rows: T[]; columns: Column<T>[];
   addLabel: string; onAdd(): void; onEdit(row: T): void; onDelete(row: T): void;
-  nameOf(row: T): string; emptyText: string; filters?: ReactNode })
+  nameOf(row: T): string; emptyText: string;
+  filter?: { control: ReactNode; keeps(row: T): boolean } })
 type Column<T> = { id: string; header: string;
   value(row: T): string | number | null; cell?(row: T): ReactNode }  // value sorts and is searched
 Dialog(props: { title: string; onClose(): void; children: ReactNode })
@@ -557,7 +558,7 @@ PageState(props: { error: Error | null; missingText: string })  // loading when 
 **Interfaces:**
 
 - Consumes: everything Task 2 produces. Read its tests for how to use it.
-- Produces: in `records.py`, `linked_record(connection, table: sa.Table, record_id: int | None, message: str) -> None`, which raises a 422 with that message when the id is given and no such row exists. In `contacts.py`, `router`; `CONTACTS: Section` with fields `name, email, phone, job_title, organization, status`.
+- Produces: in `records.py`, `linked_record(connection, table: sa.Table, record_id: int | None) -> None`, which raises a 422 saying `That organization no longer exists. Choose another.`, naming the table's kind of record, when the id is given and no such row exists. It locks the row, so call it for the organization, then the contact, before locking the record being saved. In `contacts.py`, `router`; `CONTACTS: Section` with fields `name, email, phone, job_title, organization, status`.
 
 - [ ] **Step 1: Write the failing tests**
   - `test_a_contact_shows_its_organization`: `organization == {"id": ..., "name": "Acme"}`.
@@ -651,7 +652,7 @@ Read "Rules for deals" under "API".
 
 **Interfaces:**
 
-- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: string }[]; addLabel?: string; onAdd?(): void })`.
+- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: ReactNode }[] | undefined; error?: Error | null; addLabel?: string; onAdd?(): void })`.
 
 - [ ] **Step 1: Write the failing tests**
   - The organization page lists its contacts and deals only, each linking to its page. The contact page lists its deals. The deal page links to its organization and contact.

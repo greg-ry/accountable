@@ -1,39 +1,15 @@
-import os
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 
 import pytest
 import sqlalchemy as sa
+from conftest import ADA, DEAL, needs_row_locks, wait_until_blocked
 
-from backend.auth import User
-from backend.history import changes_between, history_of
+from backend.deals import DEALS
+from backend.history import changes_between, history_of, shortened
 from backend.organizations import ORGANIZATIONS
-from backend.records import Section, add_record, save_record, writing
+from backend.records import add_record, save_record, writing
 from backend.tables import contacts, deals, history
-
-ADA = User(id="user-1", email="ada@example.com", name="Ada Example")
-
-DEALS = Section(
-    kind="deal",
-    table=deals,
-    select=lambda: sa.select(deals),
-    to_record=dict,
-    fields=("name", "stage", "close_date"),
-)
-DEAL = {
-    "name": "Renewal",
-    "stage": "proposal",
-    "value": 100,
-    "probability": 50,
-    "close_date": date(2026, 4, 1),
-    "position": 0,
-}
-
-
-@pytest.fixture
-def sam(sign_in):
-    return sign_in("Sam Example", "user-2")
 
 
 @pytest.fixture
@@ -63,10 +39,7 @@ def test_an_edit_is_in_the_history(client, ada, sam, acme):
     assert record["changed_at"] == newest["at"] > oldest["at"]
 
 
-@pytest.mark.skipif(
-    "TEST_POSTGRES_URL" not in os.environ,
-    reason="SQLite lets only one person write at a time, so has no row locks",
-)
+@needs_row_locks
 def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, acme):
     retail = {"name": "Acme", "industry": "Retail"}
     with ThreadPoolExecutor() as pool:
@@ -75,7 +48,7 @@ def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, a
                 write, ORGANIZATIONS, int(acme.split("/")[-1]), {"industry": "Energy"}
             )
             sams_save = pool.submit(client.put, acme, json=retail, headers=sam)
-            wait_until_someone_is_blocked(database)
+            wait_until_blocked(database)
         assert sams_save.result(timeout=5).json()["industry"] == "Retail"
     entries = client.get(f"{acme}/history", headers=ada).json()
     assert [(entry["person"], entry["changes"]) for entry in entries] == [
@@ -83,19 +56,6 @@ def test_two_saves_at_once_are_both_in_the_history(client, database, ada, sam, a
         ("Ada Example", [{"field": "industry", "old": "Retail", "new": "Energy"}]),
         ("Ada Example", []),
     ]
-
-
-def wait_until_someone_is_blocked(database: sa.Engine) -> None:
-    waiting = sa.table("pg_stat_activity", sa.column("wait_event_type"))
-    blocked = sa.select(waiting).where(waiting.c.wait_event_type == "Lock")
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline:
-        # A new transaction each time, as Postgres keeps this view still within one.
-        with database.connect() as connection:
-            if connection.execute(blocked).first():
-                return
-        time.sleep(0.01)
-    raise AssertionError("The second save never waited for the first")
 
 
 def test_saving_without_a_change_adds_nothing(client, ada, sam, acme):
@@ -178,6 +138,12 @@ def test_a_linked_record_is_compared_by_id_and_written_by_name():
         ]
 
 
+def test_a_renamed_linked_record_is_not_a_change():
+    old = {"organization": {"id": 1, "name": "Acme"}}
+    new = {"organization": {"id": 1, "name": "Acme Inc"}}
+    assert changes_between(old, new, ("organization",)) == []
+
+
 def test_dates_are_written_as_iso_text():
     old = {"on": date(2026, 3, 1), "at": datetime(2026, 3, 1, 9, tzinfo=UTC)}
     assert changes_between(old, {"on": None, "at": None}, ("on", "at")) == [
@@ -205,3 +171,24 @@ def test_a_field_history_does_not_follow_is_saved_without_an_entry(database):
         id = add_record(write, DEALS, DEAL)["id"]
         assert save_record(write, DEALS, id, {"position": -5})["position"] == -5
         assert len(history_of(write.connection, "deal", id)) == 1
+
+
+def test_a_short_note_is_unchanged() -> None:
+    for text in ("Call: Agreed the price", "a" * 100, "word " * 19 + "ended"):
+        assert shortened(text) == text
+
+
+def test_a_long_note_is_cut_at_a_word() -> None:
+    assert shortened("word " * 30) == "word " * 19 + "word…"
+    assert shortened("first\n" + "word " * 30) == "first\n" + "word " * 17 + "word…"
+    # 99 characters end exactly at a word, and 100 would not fit the ellipsis.
+    assert (
+        shortened("a" * 60 + " " + "b" * 38 + " c") == "a" * 60 + " " + "b" * 38 + "…"
+    )
+    assert shortened("a" * 60 + " " + "b" * 39 + " c") == "a" * 60 + "…"
+    assert shortened("a" * 60 + "\n" + "b" * 60) == "a" * 60 + "…"
+
+
+def test_a_note_of_one_long_word_is_cut_inside_it() -> None:
+    assert shortened("a" * 200) == "a" * 99 + "…"
+    assert shortened("Call: " + "a" * 200) == "Call: " + "a" * 93 + "…"

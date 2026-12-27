@@ -47,7 +47,7 @@ function show(rows = ROWS) {
       addLabel="Add company"
       nameOf={(row) => row.name}
       emptyText="No companies yet."
-      filters={<span>Filter</span>}
+      filter={{ control: <span>Filter</span>, keeps: () => true }}
       {...actions}
     />,
   );
@@ -125,6 +125,34 @@ it("searches a column that is empty in every row by what its cells show", () => 
   expect(names()).toHaveLength(4);
 });
 
+it("searches a column's searchText instead of the value it sorts by", () => {
+  render(
+    <DataTable
+      label="Companies"
+      rows={ROWS}
+      columns={[
+        ...COLUMNS.slice(0, 1),
+        {
+          id: "size",
+          header: "Size",
+          value: (row) => row.value,
+          searchText: (row) => (row.value > 100 ? "Large" : "Small"),
+        },
+      ]}
+      addLabel="Add company"
+      nameOf={(row) => row.name}
+      emptyText=""
+      onAdd={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+    />,
+  );
+  search("large");
+  expect(names()).toEqual(["Cobalt", "Delta"]);
+  search("12500");
+  expect(names()).toEqual([]);
+});
+
 it("says when nothing matches, until the search is cleared", () => {
   show();
   search("zzz");
@@ -153,7 +181,7 @@ it("adds, and edits and deletes the row whose button was clicked", () => {
   expect(onDelete).toHaveBeenCalledExactlyOnceWith(ROWS[3]);
 });
 
-it("names the table and shows the filters", () => {
+it("names the table and shows the filter", () => {
   show();
   expect(screen.getByRole("table", { name: "Companies" })).toBeTruthy();
   expect(screen.getByText("Filter")).toBeTruthy();

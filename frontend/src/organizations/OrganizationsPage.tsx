@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { useOrganizations } from "../api/queries";
 import type { Organization } from "../api/types";
-import { DataTable, type Column } from "../ui/DataTable";
+import { Address } from "../ui/Address";
+import type { Column } from "../ui/DataTable";
 import { formatWebsite } from "../ui/format";
-import { PageState } from "../ui/PageState";
+import { TablePage } from "../ui/TablePage";
 import { DeleteOrganization } from "./DeleteOrganization";
 import { OrganizationDialog } from "./OrganizationDialog";
 
@@ -19,6 +19,8 @@ const COLUMNS: Column<Organization>[] = [
     id: "website",
     header: "Website",
     value: ({ website }) => website && formatWebsite(website),
+    cell: ({ website }) =>
+      website && <Address>{formatWebsite(website)}</Address>,
   },
   { id: "industry", header: "Industry", value: ({ industry }) => industry },
   {
@@ -30,46 +32,19 @@ const COLUMNS: Column<Organization>[] = [
 ];
 
 export function OrganizationsPage() {
-  const { data: organizations, error } = useOrganizations();
-  const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<Organization>();
-  const [deleting, setDeleting] = useState<Organization>();
-
   return (
-    <>
-      <h1>Organizations</h1>
-      <div className="panel">
-        {/* Also above a table that couldn't be reloaded, which may be out of date. */}
-        {(error || !organizations) && (
-          <PageState error={error} missingText="Page not found." />
-        )}
-        {organizations && (
-          <DataTable
-            label="Organizations"
-            rows={organizations}
-            columns={COLUMNS}
-            addLabel="Add organization"
-            onAdd={() => setAdding(true)}
-            onEdit={(row) => setEditing(row)}
-            onDelete={(row) => setDeleting(row)}
-            nameOf={({ name }) => name}
-            emptyText="No organizations yet. Add the first one."
-          />
-        )}
-      </div>
-      {adding && <OrganizationDialog onClose={() => setAdding(false)} />}
-      {editing && (
-        <OrganizationDialog
-          organization={editing}
-          onClose={() => setEditing(undefined)}
-        />
+    <TablePage
+      title="Organizations"
+      records={useOrganizations()}
+      columns={COLUMNS}
+      addLabel="Add organization"
+      emptyText="No organizations yet. Add the first one."
+      dialog={(organization, onClose) => (
+        <OrganizationDialog organization={organization} onClose={onClose} />
       )}
-      {deleting && (
-        <DeleteOrganization
-          organization={deleting}
-          onClose={() => setDeleting(undefined)}
-        />
+      deleteDialog={(organization, onClose) => (
+        <DeleteOrganization organization={organization} onClose={onClose} />
       )}
-    </>
+    />
   );
 }
