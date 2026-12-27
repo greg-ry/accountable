@@ -12,6 +12,8 @@ type RecordPageProps<T> = {
   section: "organizations" | "contacts" | "deals";
   /** The terms and values that are the record's own, for its list of details. */
   facts(record: T): ReactNode;
+  /** The lists of records linked to this one, above its history. */
+  linked?(record: T): ReactNode;
   dialog(record: T, onClose: () => void): ReactNode;
   deleteDialog(record: T, listPage: string, onClose: () => void): ReactNode;
 };
@@ -34,6 +36,7 @@ function RecordView<T extends { name: string } & Audit>({
   id,
   section,
   facts,
+  linked,
   dialog,
   deleteDialog,
 }: RecordPageProps<T> & { id: string }) {
@@ -86,7 +89,10 @@ function RecordView<T extends { name: string } & Audit>({
             <AddedBy record={record} />
           </dl>
         </section>
-        <History path={path} />
+        <div className="stack">
+          {linked?.(record)}
+          <History path={path} />
+        </div>
       </div>
       {editing && dialog(record, () => setEditing(false))}
       {deleting &&

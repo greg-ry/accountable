@@ -1,5 +1,6 @@
 import { statusLabels } from "../api/labels";
 import type { Contact } from "../api/types";
+import { LinkedDeals } from "../deals/LinkedDeals";
 import { NONE } from "../ui/none";
 import { RecordLink } from "../ui/RecordLink";
 import { RecordPage } from "../ui/RecordPage";
@@ -12,6 +13,13 @@ export function ContactPage() {
     <RecordPage<Contact>
       section="contacts"
       facts={(contact) => <Facts contact={contact} />}
+      linked={({ id, organization }) => (
+        <LinkedDeals
+          isLinked={({ contact }) => contact?.id === id}
+          contactId={id}
+          organizationId={organization?.id}
+        />
+      )}
       dialog={(contact, onClose) => (
         <ContactDialog contact={contact} onClose={onClose} />
       )}

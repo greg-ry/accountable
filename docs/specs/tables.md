@@ -25,7 +25,7 @@ When a dialog closes, the keyboard goes back to the button that opened it. After
 
 ## Messages
 
-A page that can't load tries once more by itself before it says so. If a table or a record's page can't be loaded again after a change, it stays as it was, with the message above it.
+A page that can't load tries once more by itself before it says so. If a table, a record's page or a list of linked records on it can't be loaded again after a change, it stays as it was, with the message above it.
 
 - While loading: "Loading…"
 - No connection: "Can't reach Accountable. Check your connection and try again."

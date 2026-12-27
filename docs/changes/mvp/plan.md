@@ -652,7 +652,7 @@ Read "Rules for deals" under "API".
 
 **Interfaces:**
 
-- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: string }[]; addLabel?: string; onAdd?(): void })`.
+- Produces: `LinkedList(props: { title: string; emptyText: string; items: { id: number; to: string; name: string; detail?: string }[] | undefined; error?: Error | null; addLabel?: string; onAdd?(): void })`.
 
 - [ ] **Step 1: Write the failing tests**
   - The organization page lists its contacts and deals only, each linking to its page. The contact page lists its deals. The deal page links to its organization and contact.

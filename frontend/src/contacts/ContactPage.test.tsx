@@ -1,15 +1,19 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ana, ben } from "../testing/contacts";
+import { fleet, training } from "../testing/deals";
 import { renderPage } from "../testing/renderPage";
 
 const factOf = (term: string) =>
   screen.getByText(term, { selector: "dt" }).nextElementSibling!;
 
+const DEALS = "GET /api/deals";
+
 async function show(contact = ana, answers: Record<string, unknown> = {}) {
   renderPage(`/contacts/${contact.id}`, {
     [`GET /api/contacts/${contact.id}`]: contact,
     [`GET /api/contacts/${contact.id}/history`]: [],
+    [DEALS]: [],
     ...answers,
   });
   await screen.findByRole("heading", { name: contact.name });
@@ -37,6 +41,32 @@ it("says which fields are empty", async () => {
   await show(ben);
   for (const term of ["Organization", "Job title", "Email", "Phone"])
     expect(factOf(term).textContent).toBe("none");
+});
+
+it("lists only the contact's own deals", async () => {
+  const other = { ...fleet, id: 9, name: "Ben's deal", contact: { id: 6 } };
+  await show(ana, { [DEALS]: [fleet, training, other] });
+  const deals = within(screen.getByRole("region", { name: "Deals" }));
+  const link = await deals.findByRole("link");
+  expect(link.textContent).toBe("Fleet tracking");
+  expect(link.getAttribute("href")).toBe("/deals/3");
+  expect(deals.getByText("Proposal, $124,000")).toBeTruthy();
+});
+
+it("starts a new deal with the contact and their organization", async () => {
+  await show(ana, {
+    "GET /api/organizations": [{ id: 7, name: "Acme" }],
+    "GET /api/contacts": [ana, ben],
+  });
+  expect(await screen.findByText("No deals yet.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add deal" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Add deal" }));
+  await dialog.findByRole("option", { name: "Acme" });
+  await dialog.findByRole("option", { name: "Ana Silva" });
+  const chosen = (name: string) =>
+    dialog.getByLabelText<HTMLSelectElement>(name).value;
+  expect(chosen("Contact")).toBe("5");
+  expect(chosen("Organization")).toBe("7");
 });
 
 it("deletes and goes to the list", async () => {

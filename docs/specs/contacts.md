@@ -16,7 +16,7 @@ Name, organization, job title, email, status and who added it. It works as `docs
 
 ## Page
 
-Details (organization as a link, job title, email as a link that starts an email, phone, status, who added it and who last changed it), their deals, their timeline and their history. "Add deal" starts a deal with this contact and their organization already chosen.
+Details (organization as a link, job title, email as a link that starts an email, phone, status, who added it and who last changed it), their deals, their timeline and their history. The deals are those where they are the main contact, in order of name, each linking to its page with its stage and value under it. With none, it says "No deals yet." "Add deal" starts a deal with this contact and their organization already chosen.
 
 The timeline includes the contact's own activities, and the activities and stage changes of the deals where they are the main contact.
 

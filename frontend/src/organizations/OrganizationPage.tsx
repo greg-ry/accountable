@@ -1,4 +1,6 @@
 import type { Organization } from "../api/types";
+import { LinkedContacts } from "../contacts/LinkedContacts";
+import { LinkedDeals } from "../deals/LinkedDeals";
 import { formatWebsite } from "../ui/format";
 import { NONE } from "../ui/none";
 import { RecordPage } from "../ui/RecordPage";
@@ -10,6 +12,15 @@ export function OrganizationPage() {
     <RecordPage<Organization>
       section="organizations"
       facts={(organization) => <Facts organization={organization} />}
+      linked={({ id }) => (
+        <>
+          <LinkedContacts organizationId={id} />
+          <LinkedDeals
+            isLinked={({ organization }) => organization?.id === id}
+            organizationId={id}
+          />
+        </>
+      )}
       dialog={(organization, onClose) => (
         <OrganizationDialog organization={organization} onClose={onClose} />
       )}
