@@ -12,7 +12,7 @@ Each organization, contact and deal page has a history, newest first:
 
 - Who added the record, and when.
 - Each change: who, when, and each field's old and new value, such as "Stage from Proposal to Negotiation". An empty value shows as "none". If either value is long or has line breaks, they show under the field's name on separate lines, "From:" and "To:".
-- Activities added, changed or deleted on that contact or deal, with the type and the start of the description, such as "Call: Agreed the price". Over 100 characters it is cut at a word, or inside a very long one, and ends with "…".
+- Activities added, changed or deleted on that contact or deal, with the type and the start of the description, such as "Call: Agreed the price". A change shows the description as it is afterwards, then each field's old and new value. Over 100 characters it is cut at a word, or inside a very long one, and ends with "…".
 
 Each entry says who did what, such as "Ada Example changed the organization" or "Sam Rowe added an activity", with the date and time.
 

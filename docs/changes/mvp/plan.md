@@ -159,7 +159,7 @@ The code empties links itself, so that it can record history. `SET NULL` is the 
 
 ## API
 
-All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
+All JSON, all under `/api`. `401` signed out, `404` no such record, `422` bad input, or a chosen organization or contact that is gone or is deleted during the save: `That organization no longer exists. Choose another.` (or contact). For an activity whose contact or deal is gone, `This contact no longer exists.` (or deal). `409` for any other link broken during the save, and for a deadlock. Times are ISO with an offset, dates are `YYYY-MM-DD`. Below, `Ref` is `{id, name}` and `?` means it can be null.
 
 Rules for all text: trim it; an empty optional value becomes null; a required one that is empty is refused. At most 200 characters, or 10,000 for `notes` and `description`.
 
@@ -673,7 +673,7 @@ Read "Rules for deals" under "API".
 
 **Interfaces:**
 
-- Consumes: `Write`, `writing`, `lock_record`, `linked_record`, `record_history`, `changes_between`, `get_record`, `CONTACTS`, `DEALS`.
+- Consumes: `Write`, `writing`, `lock_record`, `lock_to_link` (the lock in `linked_record`, without its message), `insert_record`, `record_history`, `activity_note`, `changes_between`, `get_record`.
 - Produces: `router`; `select_activities() -> sa.Select`, joined with names; `to_activity(row) -> dict[str, Any]`.
 
 - [ ] **Step 1: Write the failing tests**

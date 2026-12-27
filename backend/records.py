@@ -104,6 +104,14 @@ def get_record(
     return section.to_record(row)
 
 
+def lock_to_link(connection: sa.Connection, table: sa.Table, record_id: int) -> bool:
+    """Keeps a record from being deleted until the transaction ends. False if gone."""
+    this_record = sa.select(table.c.id).where(table.c.id == record_id)
+    # The lock a foreign key takes, so two saves with the same link don't wait.
+    keep = this_record.with_for_update(read=True, key_share=True)
+    return connection.scalar(keep) is not None
+
+
 def linked_record(
     connection: sa.Connection, table: sa.Table, record_id: int | None
 ) -> None:
@@ -112,12 +120,7 @@ def linked_record(
     Call it before locking the record that has the link: a delete locks organizations,
     then contacts, then deals, and another order could end one of the two saves.
     """
-    if record_id is None:
-        return
-    this_record = sa.select(table.c.id).where(table.c.id == record_id)
-    # The lock a foreign key takes, so two saves with the same link don't wait.
-    keep = this_record.with_for_update(read=True, key_share=True)
-    if connection.scalar(keep) is None:
+    if record_id is not None and not lock_to_link(connection, table, record_id):
         message = f"That {ONE_OF[table]} no longer exists. Choose another."
         raise HTTPException(422, message)
 
@@ -144,15 +147,17 @@ def lock_record(write: Write, table: sa.Table, record_id: int) -> None:
         raise gone(table)
 
 
+def insert_record(write: Write, table: sa.Table, values: dict[str, Any]) -> int:
+    added = {"added_by": write.person_id, "added_at": write.at}
+    return write.connection.execute(
+        table.insert().values(values | added | changed_now(write)).returning(table.c.id)
+    ).scalar_one()
+
+
 def add_record(
     write: Write, section: Section, values: dict[str, Any]
 ) -> dict[str, Any]:
-    added = {"added_by": write.person_id, "added_at": write.at}
-    new_id = write.connection.execute(
-        section.table.insert()
-        .values(values | added | changed_now(write))
-        .returning(section.table.c.id)
-    ).scalar_one()
+    new_id = insert_record(write, section.table, values)
     record_history(write, section.kind, new_id, "added")
     return get_record(write.connection, section, new_id)
 
