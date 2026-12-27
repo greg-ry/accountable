@@ -39,3 +39,16 @@ def test_unknown_api_path_is_an_api_error(built_client, path):
     response = built_client.get(path)
     assert response.status_code == 404
     assert response.json() == {"detail": "Not Found"}
+
+
+def test_a_page_address_opens_the_app(built_client):
+    response = built_client.get("/organizations/5", headers={"Accept": "text/html"})
+    assert response.status_code == 200
+    assert "Accountable" in response.text
+
+
+@pytest.mark.parametrize("path", ["/assets/gone.js", "/api/nothing"])
+def test_a_missing_file_or_route_is_not_the_app(built_client, path):
+    response = built_client.get(path, headers={"Accept": "*/*"})
+    assert response.status_code == 404
+    assert "Accountable" not in response.text

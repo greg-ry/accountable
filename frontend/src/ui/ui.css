@@ -83,10 +83,7 @@ button.outlined {
 }
 
 .data-table td a {
-  color: inherit;
   font-weight: 600;
-  text-decoration-color: var(--control-line);
-  text-underline-offset: 0.2em;
 }
 
 .data-table .row-actions {
@@ -141,6 +138,10 @@ button.outlined {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   font-weight: 500;
+}
+
+.fields textarea {
+  resize: vertical;
 }
 
 .fields .wide {

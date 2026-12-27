@@ -19,9 +19,11 @@ Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels
 
 Deleting always asks first, in a dialog that names the record and says what will happen to the records linked to it. The dialog's title is "Delete Acme?", with the record's name. Cancel is chosen to begin with, and Delete works once the dialog has loaded what will happen. If that fails to load, or the delete fails, a message says why and the dialog stays open. There is no undo.
 
-When a dialog closes, the keyboard goes back to the button that opened it.
+When a dialog closes, the keyboard goes back to the button that opened it. After a delete that button is gone, so the keyboard goes to the first control on the page. On a page with a table, that is its search box.
 
 ## Messages
+
+A page that can't load tries once more by itself before it says so. If a table can't be loaded again after a change, it stays as it was, with the message above it.
 
 - While loading: "Loading…"
 - No connection: "Can't reach Accountable. Check your connection and try again."
@@ -30,7 +32,7 @@ When a dialog closes, the keyboard goes back to the button that opened it.
 - A record that is gone: "This organization no longer exists.", or contact, or deal, with a link to the list.
 - A linked record deleted while saving: "Something this record links to has just been deleted. Reload and try again."
 - An organization or contact chosen in a form that is gone: "That organization no longer exists. Choose another.", or contact.
-- An address that isn't a page: "Page not found.", with a link home.
+- An address that isn't a page: "Page not found.", with the link "Go to the home page".
 
 ## Two people at once
 

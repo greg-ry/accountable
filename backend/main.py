@@ -6,7 +6,6 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
 from backend import organizations
@@ -47,11 +46,18 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 
 def create_app(dist: Path = FRONTEND_DIST) -> FastAPI:
-    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        redirect_slashes=False,
+    )
     app.include_router(api)
     app.exception_handler(IntegrityError)(linked_record_deleted)
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=dist, html=True))
+        # Gives index.html for an address inside the app, such as /organizations/5.
+        app.frontend("/", directory=dist)
     return app
 
 

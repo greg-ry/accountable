@@ -1,11 +1,13 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { sections } from "./sections";
 import { fakeDevice } from "./theme/fakeDevice";
 
 const state = vi.hoisted(() => ({
   configured: true,
   session: null as unknown,
+  changeSession: (() => {}) as (session: unknown) => void,
 }));
 vi.mock("./auth/supabase", () => ({
   get isConfigured() {
@@ -14,6 +16,10 @@ vi.mock("./auth/supabase", () => ({
   supabase: {
     auth: {
       onAuthStateChange: (callback: (e: string, s: unknown) => void) => {
+        state.changeSession = (session) => {
+          state.session = session;
+          callback("SIGNED_IN", session);
+        };
         if (state.session !== undefined) callback("INITIAL", state.session);
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
@@ -27,14 +33,21 @@ vi.mock("./auth/supabase", () => ({
 
 const fetchMock = vi.fn();
 
+const sessionOf = (person: string) => ({
+  access_token: person,
+  user: { id: person, email: `${person}@example.com`, user_metadata: {} },
+});
+
+function open(path: string) {
+  window.history.replaceState(null, "", path);
+  return render(<App />);
+}
+
 beforeEach(() => {
   state.configured = true;
-  state.session = {
-    access_token: "abc",
-    user: { email: "ada@example.com", user_metadata: {} },
-  };
+  state.session = sessionOf("ada");
   fetchMock.mockReset();
-  fetchMock.mockResolvedValue(Response.json({ status: "ok" }));
+  fetchMock.mockImplementation(async () => Response.json([]));
   vi.stubGlobal("fetch", fetchMock);
   fakeDevice();
 });
@@ -43,24 +56,56 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows the top bar and the connection when signed in", async () => {
-  render(<App />);
-  expect(await screen.findByText("Connected")).toBeTruthy();
-  expect(screen.getByRole("banner").textContent).toContain("Accountable");
-  expect(screen.getByRole("heading", { name: "Home" })).toBeTruthy();
+it("leads from the home address to the organizations", async () => {
+  open("/");
   expect(
-    screen.getByRole("button", { name: "User menu for ada@example.com" }),
+    await screen.findByRole("heading", { name: "Organizations" }),
   ).toBeTruthy();
-  expect(screen.queryByRole("heading", { name: "Sign in" })).toBeNull();
+  expect(window.location.pathname).toBe("/organizations");
+  await screen.findByText(/^No organizations yet/);
 });
 
-it.each([
-  ["cannot be reached", () => Promise.reject(new Error("offline"))],
-  ["answers with an error", async () => new Response("", { status: 503 })],
-])("says so when the backend %s", async (_case, answer) => {
-  fetchMock.mockImplementation(answer);
-  render(<App />);
-  expect(await screen.findByText(/^Can't reach Accountable/)).toBeTruthy();
+it("shows the top bar, with a link to each section that is built", async () => {
+  open("/organizations");
+  await screen.findByText(/^No organizations yet/);
+  const banner = within(screen.getByRole("banner"));
+  expect(banner.getByText("Accountable")).toBeTruthy();
+  expect(
+    banner.getByRole("button", { name: "User menu for ada@example.com" }),
+  ).toBeTruthy();
+  const links = banner.getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual(["Organizations"]);
+  expect(links[0].getAttribute("aria-current")).toBe("page");
+});
+
+it.each(sections)("has a page for $label", ({ path }) => {
+  open(path);
+  expect(screen.queryByText("Page not found.")).toBeNull();
+});
+
+it("says when an address isn't a page, and links home", () => {
+  open("/nothing-here");
+  expect(screen.getByText("Page not found.")).toBeTruthy();
+  const main = within(screen.getByRole("main"));
+  expect(main.getByRole("link").getAttribute("href")).toBe("/");
+  const nav = within(screen.getByRole("navigation"));
+  expect(nav.getByRole("link").hasAttribute("aria-current")).toBe(false);
+});
+
+it("never shows the last person's lists to the next one", async () => {
+  fetchMock.mockImplementation(async (_path, init) =>
+    init.headers.get("Authorization") === "Bearer ada"
+      ? Response.json([{ id: 1, name: "Seen by Ada" }])
+      : new Promise(() => {}),
+  );
+  open("/organizations");
+  await screen.findByText("Seen by Ada");
+  act(() => state.changeSession(sessionOf("sam")));
+  expect(
+    screen.getByRole("button", { name: "User menu for sam@example.com" }),
+  ).toBeTruthy();
+  expect(screen.queryByText("Seen by Ada")).toBeNull();
+  expect(screen.getByText("Loading…")).toBeTruthy();
 });
 
 it("shows only the sign-in screen when signed out", () => {

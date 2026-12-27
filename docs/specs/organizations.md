@@ -10,7 +10,11 @@ A website typed without `https://` gets it. Anything that isn't a web address is
 
 ## Table
 
-Name, website, industry and who added it. It works as `docs/specs/tables.md` says. With no organizations, it says "No organizations yet. Add the first one."
+Name, website, industry and who added it. The website is plain text here, and a link on the organization's page. The table works as `docs/specs/tables.md` says. With no organizations, it says "No organizations yet. Add the first one."
+
+## Adding and editing
+
+The dialog is titled "Add organization", or "Edit Acme" with the record's name. It has the four fields, with the notes in a larger box.
 
 ## Page
 

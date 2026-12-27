@@ -13,6 +13,8 @@ if (!process.env.TEST_WORKER_INDEX) rmSync(database, { force: true });
 
 export default defineConfig({
   testDir: "e2e",
+  // Every test shares one database.
+  workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: `http://localhost:${appPort}`, channel: "chrome" },
   webServer: [

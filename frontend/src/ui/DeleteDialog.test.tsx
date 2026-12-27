@@ -88,6 +88,22 @@ it("deletes once for two quick clicks, ignores Escape meanwhile, then closes", a
   expect(onClose).toHaveBeenCalledOnce();
 });
 
+it("doesn't close or move focus once its page has gone", async () => {
+  let finish = () => {};
+  onDelete.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+  await showLoaded();
+  fireEvent.click(button("Delete"));
+  cleanup();
+  render(
+    <main>
+      <input />
+    </main>,
+  );
+  await act(async () => finish());
+  expect(onClose).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(document.body);
+});
+
 it("stays open and says why when a delete fails", async () => {
   onDelete.mockRejectedValue(new ApiError(500, "Something went wrong."));
   await showLoaded();

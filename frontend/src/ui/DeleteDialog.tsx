@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { messageFor } from "../api/client";
 import { Dialog } from "./Dialog";
 import { useSaving } from "./useSaving";
@@ -15,14 +16,23 @@ export function DeleteDialog({
   onClose(): void;
 }) {
   const { text, loadError } = useConsequence(consequence);
-  const { saving, errorMessage, save } = useSaving(onClose);
+  const { saving, errorMessage, save } = useSaving(closeAfterDelete);
+  const buttons = useRef<HTMLDivElement>(null);
   const problem = loadError || errorMessage;
+
+  // The button that opened the dialog goes with its record, so it can't keep the keyboard.
+  function closeAfterDelete() {
+    const hasLeftThePage = !buttons.current;
+    if (hasLeftThePage) return;
+    flushSync(onClose);
+    focusFirstControl();
+  }
 
   return (
     <Dialog title={`Delete ${name}?`} onClose={() => !saving && onClose()}>
       {!loadError && <p role="status">{text ?? "Loading…"}</p>}
       {problem && <p role="alert">{problem}</p>}
-      <div className="dialog-buttons">
+      <div ref={buttons} className="dialog-buttons">
         {/* First, so that the dialog opens with it chosen. */}
         <button
           type="button"
@@ -44,6 +54,13 @@ export function DeleteDialog({
       </div>
     </Dialog>
   );
+}
+
+/** On a page with a table, this is its search box. */
+function focusFirstControl() {
+  document
+    .querySelector<HTMLElement>("main :is(input, button, a[href])")
+    ?.focus();
 }
 
 function useConsequence(consequence: () => Promise<string>) {
