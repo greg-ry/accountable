@@ -226,7 +226,7 @@ type ActivityInput = {
   description;
   happened_at;
   follow_up_on?;
-  done;
+  done?: boolean; // left out: false when added, unchanged in a PUT
 };
 type ActivityChange = Omit<ActivityInput, "contact_id" | "deal_id">;
 type HistoryEntry = {

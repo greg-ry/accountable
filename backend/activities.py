@@ -43,7 +43,7 @@ class ActivityChange(BaseModel):
     description: Annotated[Text, Field(min_length=1, max_length=10_000)]
     happened_at: Annotated[AwareDatetime, AfterValidator(utc_minute)]
     follow_up_on: date | None = None
-    done: bool
+    done: bool = False
 
 
 class ActivityInput(ActivityChange):
@@ -153,7 +153,8 @@ def add_activity(body: ActivityInput, user: CurrentUser) -> dict[str, Any]:
 def save_activity(
     id: RecordId, body: ActivityChange, user: CurrentUser
 ) -> dict[str, Any]:
-    return change_activity(user, id, body.model_dump())
+    # Without done it stays as it is, so that an older form can't undo a tick.
+    return change_activity(user, id, body.model_dump(exclude_unset=True))
 
 
 @router.put("/{id}/done")

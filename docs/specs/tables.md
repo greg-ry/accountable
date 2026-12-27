@@ -21,7 +21,7 @@ Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels
 
 Deleting always asks first, in a dialog that names the record and says what will happen to the records linked to it. The dialog's title is "Delete Acme?", with the record's name. Cancel is chosen to begin with, and Delete works once the dialog has loaded what will happen. If that fails to load, or the delete fails, a message says why and the dialog stays open. There is no undo. The button that confirms is filled with the error color, so it doesn't look like Save.
 
-When a dialog closes, the keyboard goes back to the button that opened it. After a delete that button is gone, so the keyboard goes to the first control on the page. On a page with a table, that is its search box. The same happens if the button is gone after a save, such as when an edited row no longer matches the search. Deleting from a record's own page goes to the list.
+When a dialog closes, the keyboard goes back to the button that opened it. After a delete that button is gone, so the keyboard goes to the first control on the page. On a page with a table, that is its search box. The same happens if the button is gone after a save, such as when an edited row no longer matches the search. Deleting from a record's own page goes to the list. After deleting an activity, the keyboard goes to the timeline's "Log activity" button.
 
 ## Messages
 

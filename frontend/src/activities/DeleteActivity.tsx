@@ -5,9 +5,12 @@ import { useDelete } from "../ui/useDelete";
 
 export function DeleteActivity({
   activity,
+  onDeleted,
   onClose,
 }: {
   activity: Activity;
+  /** Places the keyboard. */
+  onDeleted(): void;
   onClose(): void;
 }) {
   const remove = useDelete(`/api/activities/${activity.id}`);
@@ -16,6 +19,7 @@ export function DeleteActivity({
       name="this activity"
       consequence={async () => whatHappens(activity)}
       onDelete={remove}
+      onDeleted={onDeleted}
       onClose={onClose}
     />
   );

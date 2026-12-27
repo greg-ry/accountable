@@ -6,6 +6,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
+import { useState, type ReactElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "../api/client";
 import { DeleteDialog } from "./DeleteDialog";
@@ -131,4 +132,48 @@ it("keeps focus on Delete when a delete fails", async () => {
   await screen.findByRole("alert");
   expect(document.activeElement).toBe(button("Delete"));
   expect(button("Delete").getAttribute("aria-disabled")).toBe("false");
+});
+
+/** The dialog on a page whose Delete button stays, as when the list couldn't be loaded again. */
+function PageWithDialog({ onDeleted }: { onDeleted?(): void }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <main>
+      <input aria-label="Search" />
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Delete Acme
+      </button>
+      {isOpen && (
+        <DeleteDialog
+          name="Acme"
+          consequence={() => consequence()}
+          onDelete={onDelete}
+          onDeleted={onDeleted}
+          onClose={() => setIsOpen(false)}
+        />
+      )}
+    </main>
+  );
+}
+
+async function deleteFrom(page: ReactElement) {
+  render(page);
+  button("Delete Acme").focus();
+  fireEvent.click(button("Delete Acme"));
+  await screen.findByText("Its 2 contacts will stay.");
+  onDelete.mockResolvedValue();
+  await act(async () => fireEvent.click(button("Delete")));
+  expect(screen.queryByRole("dialog")).toBeNull();
+}
+
+it("moves the keyboard to the first control after a delete, though its button is still there", async () => {
+  await deleteFrom(<PageWithDialog />);
+  expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+});
+
+it("lets its parent place the keyboard instead", async () => {
+  const onDeleted = vi.fn();
+  await deleteFrom(<PageWithDialog onDeleted={onDeleted} />);
+  expect(onDeleted).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(button("Delete Acme"));
 });

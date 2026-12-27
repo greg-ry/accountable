@@ -8,6 +8,7 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 
 - The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu.
 - Everything fits a window 1280 pixels wide without scrolling sideways.
+- A record's page stops growing at 88rem (1,408 pixels), so that an entry's time stays near its text on a large screen. Tables use the full width.
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
 - The user menu uses the page color, so that its edge shows over black panels.
 
@@ -16,6 +17,8 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 - A date is "Mar 3, 2026".
 - A time shows by the person's own time zone. Today it is "Today, 10:42 AM", or "today, 10:42 AM" after other words, such as in "Last changed". On another day it is "Mar 3, 3:10 PM", with the year if that isn't the current one: "Dec 4, 2025, 8:00 AM". Timelines, histories and "Last changed" use this.
 - A follow-up's date also leaves out the current year.
+- "Today" and "days late" are as of when the page was last drawn. A refresh corrects them.
+- A time never breaks before AM or PM.
 
 ## Stage colors
 

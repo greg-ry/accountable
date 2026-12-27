@@ -88,6 +88,11 @@ it.each([
   expect(formatDateTime(at, now).replace(/\s/g, " ")).toBe(shown);
 });
 
+it("never breaks a time before AM or PM", () => {
+  const noon = new Date(2026, 2, 10, 12);
+  expect(formatDateTime(noon.toISOString(), noon)).toBe("Today, 12:00\u00a0PM");
+});
+
 it("writes today without a capital inside a sentence", () => {
   const now = new Date(2026, 2, 10, 12);
   expect(formatDateTimeInText(now.toISOString(), now)).toMatch(/^today, 12:00/);

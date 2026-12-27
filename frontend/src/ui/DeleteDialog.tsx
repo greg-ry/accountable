@@ -9,11 +9,14 @@ export function DeleteDialog({
   name,
   consequence,
   onDelete,
+  onDeleted = focusFirstControl,
   onClose,
 }: {
   name: string;
   consequence: () => Promise<string>;
   onDelete(): Promise<void>;
+  /** Places the keyboard, once the dialog has closed. */
+  onDeleted?(): void;
   onClose(): void;
 }) {
   const { text, loadError } = useConsequence(consequence);
@@ -26,7 +29,7 @@ export function DeleteDialog({
     const hasLeftThePage = !buttons.current;
     if (hasLeftThePage) return;
     flushSync(onClose);
-    focusFirstControl();
+    onDeleted();
   }
 
   return (

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { TimelineItem } from "../api/types";
+import type { Activity, TimelineItem } from "../api/types";
 import { call, itemOf, move, note } from "../testing/activities";
 import { ana } from "../testing/contacts";
 import { fleet } from "../testing/deals";
@@ -119,12 +119,37 @@ it("cuts a long description, and shows all of it when asked", async () => {
   expect(text().length).toBeLessThan(320);
   fireEvent.click(button("Show more"));
   expect(text()).toBe(`Call: ${long}`);
+  const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
   fireEvent.click(button("Show less"));
   expect(text()).toMatch(/word…$/);
+  expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
+  expect(scrolled.mock.contexts[0]).toBe(entries()[0].querySelector("p"));
+});
+
+it("names today without a capital in the hidden names of Edit and Delete", async () => {
+  const now = new Date().toISOString();
+  await showDeal([itemOf({ ...call, happened_at: now })]);
+  await timeline().findByRole("button", { name: /^Edit call, today, / });
+  expect(button(/^Delete call, today, /)).toBeTruthy();
 });
 
 it.each([
   ["one very long word", "a".repeat(301), "a".repeat(300)],
+  [
+    "a very long word after a short one",
+    `See ${"a".repeat(400)}`,
+    `See ${"a".repeat(296)}`,
+  ],
+  [
+    "at a word from 150 characters on",
+    `${"a".repeat(150)} ${"b".repeat(400)}`,
+    "a".repeat(150),
+  ],
+  [
+    "inside a word that starts before that",
+    `${"a".repeat(149)} ${"b".repeat(400)}`,
+    `${"a".repeat(149)} ${"b".repeat(150)}`,
+  ],
   ["many lines", "1\n2\n3\n4\n5\n6", "1\n2\n3\n4\n5"],
 ])("cuts %s", async (_case, description, start) => {
   await showDeal([itemOf({ ...call, description })]);
@@ -234,11 +259,12 @@ it("edits the activity it is asked to", async () => {
   await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
 });
 
-it("sends the done that was being saved when the form opened", async () => {
+/** A deal with a call whose tick is being saved, and its edit form open. */
+async function tickThenEdit(timelineAnswer: (saved: Activity) => unknown) {
   let saved = call;
   let answer: (() => void) | undefined;
   const put = vi.fn(() => saved);
-  await showDeal(() => [itemOf(saved)], {
+  await showDeal(() => timelineAnswer(saved), {
     "PUT /api/activities/1/done": () =>
       new Promise((resolve) => {
         answer = () => resolve((saved = { ...call, done: true }));
@@ -248,17 +274,38 @@ it("sends the done that was being saved when the form opened", async () => {
   fireEvent.click(await timeline().findByRole("checkbox"));
   fireEvent.click(button(/^Edit call/));
   await vi.waitFor(() => expect(answer).toBeDefined());
-  await act(async () => answer!());
-  const dialog = within(screen.getByRole("dialog"));
-  await vi.waitFor(() =>
-    expect(dialog.getByRole<HTMLInputElement>("checkbox").checked).toBe(true),
-  );
+  return { answer: answer!, put };
+}
+
+it("doesn't undo a tick that is still being saved when the form is saved", async () => {
+  const { put } = await tickThenEdit((saved) => [itemOf(saved)]);
   fireEvent.click(button("Save"));
-  await vi.waitFor(() =>
-    expect(put).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ done: true }),
-    ),
+  await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+  expect(put).toHaveBeenCalledWith(
+    expect.not.objectContaining({ done: expect.anything() }),
   );
+});
+
+it("doesn't undo a saved tick when the timeline couldn't be reloaded", async () => {
+  const { answer, put } = await tickThenEdit((saved) =>
+    saved.done ? new Response("{}", { status: 403 }) : [itemOf(saved)],
+  );
+  await act(async () => answer());
+  await timeline().findByRole("alert");
+  fireEvent.click(button("Save"));
+  await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+  expect(put).toHaveBeenCalledWith(
+    expect.not.objectContaining({ done: expect.anything() }),
+  );
+});
+
+it("shows a tick in the open form once it has loaded", async () => {
+  const { answer } = await tickThenEdit((saved) => [itemOf(saved)]);
+  const dialog = within(screen.getByRole("dialog"));
+  const box = () => dialog.getByRole<HTMLInputElement>("checkbox");
+  expect(box().checked).toBe(false);
+  await act(async () => answer());
+  await vi.waitFor(() => expect(box().checked).toBe(true));
 });
 
 it.each([
@@ -279,8 +326,7 @@ it.each([
   await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(timeline().getByText("Nothing logged yet.")).toBeTruthy();
   expect(window.location.pathname).toBe("/deals/3");
-  // The first control on the page, as the button that was used is gone.
-  expect(document.activeElement).toBe(button("Edit"));
+  expect(document.activeElement).toBe(button("Log activity"));
 });
 
 it("closes an open form when the page moves to another record", async () => {

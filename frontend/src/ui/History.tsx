@@ -8,6 +8,7 @@ import {
   formatDateTimeInText,
   formatMoney,
 } from "./format";
+import { LongText } from "./LongText";
 import { PageState } from "./PageState";
 import "./ui.css";
 
@@ -118,8 +119,8 @@ function Change({ field, old, new: next }: HistoryEntry["changes"][number]) {
   return (
     <>
       <p className="soft">{label}</p>
-      <p className="soft lines">From: {from}</p>
-      <p className="soft lines">To: {to}</p>
+      <LongText className="soft" label="From: " text={from} />
+      <LongText className="soft" label="To: " text={to} />
     </>
   );
 }

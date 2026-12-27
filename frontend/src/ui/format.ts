@@ -54,7 +54,9 @@ export function formatDateTime(at: string, now: Date): string {
   const day = localDate(time);
   const today = localDate(now);
   const dayText = day === today ? "Today" : formatShortDate(day, today);
-  return `${dayText}, ${time.toLocaleTimeString("en-US", { timeStyle: "short" })}`;
+  const clock = time.toLocaleTimeString("en-US", { timeStyle: "short" });
+  // Never breaks before AM or PM.
+  return `${dayText}, ${clock.replace(/\s/, "\u00a0")}`;
 }
 
 /** The same, for after other words. */

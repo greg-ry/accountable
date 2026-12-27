@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { HistoryEntry } from "../api/types";
 import { renderPage } from "../testing/renderPage";
@@ -84,6 +84,39 @@ it("puts long values, and ones with line breaks, on lines of their own", async (
     "From: Acme",
     `To: ${long}`,
   ]);
+});
+
+it("writes today without a capital inside a change, and with one on its own", async () => {
+  const before = new Date(2020, 2, 1, 12).toISOString();
+  const now = new Date().toISOString();
+  const history = await showHistory([
+    entry({
+      at: now,
+      changes: [{ field: "happened_at", old: before, new: now }],
+    }),
+  ]);
+  const item = within(history).getByRole("listitem");
+  expect(linesOf(item)[1]).toMatch(
+    /^When it happened from Mar 1, .* to today, /,
+  );
+  expect(item.querySelector("time")!.textContent).toMatch(/^Today, /);
+});
+
+it("cuts a long old and new value, each with its own Show more", async () => {
+  const [old, next] = ["a".repeat(301), "b".repeat(301)];
+  const history = await showHistory([
+    entry({ changes: [{ field: "notes", old, new: next }] }),
+  ]);
+  const lines = () => linesOf(within(history).getByRole("listitem")).slice(2);
+  const cut = [`From: ${"a".repeat(300)}…`, `To: ${"b".repeat(300)}…`];
+  expect(lines()).toEqual(cut);
+  const [, more] = within(history).getAllByRole("button", {
+    name: "Show more",
+  });
+  fireEvent.click(more);
+  expect(lines()).toEqual([cut[0], `To: ${next}`]);
+  fireEvent.click(within(history).getByRole("button", { name: "Show less" }));
+  expect(lines()).toEqual(cut);
 });
 
 it("can only be read", async () => {

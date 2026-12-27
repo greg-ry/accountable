@@ -4,7 +4,7 @@ import { activityLabels } from "../api/labels";
 import { useChange } from "../api/queries";
 import type { Activity, ActivityChange, ActivityType } from "../api/types";
 import { fromLocalInput, toLocalInput } from "../ui/format";
-import { REQUIRED_DESCRIPTION } from "../ui/inputProps";
+import { DATE_RANGE, REQUIRED_DESCRIPTION, TIME_RANGE } from "../ui/inputProps";
 import { RecordDialog } from "../ui/RecordDialog";
 
 /** Logs an activity on a contact or a deal, or edits the one it is given. */
@@ -23,8 +23,8 @@ export function ActivityDialog({
     () => activity?.happened_at ?? new Date().toISOString(),
   );
   const [followUpOn, setFollowUpOn] = useState(activity?.follow_up_on ?? "");
-  // Until it is chosen here, what the activity has, which may still be loading.
   const [chosenDone, setChosenDone] = useState<boolean>();
+  // Shows what the activity has, which may still be loading, until it is chosen.
   const done = chosenDone ?? activity?.done ?? false;
 
   const change = useChange((input: ActivityChange) =>
@@ -46,7 +46,8 @@ export function ActivityDialog({
       happened_at:
         time === toLocalInput(firstTime) ? firstTime : fromLocalInput(time),
       follow_up_on: followUpOn || null,
-      done: done && followUpOn !== "",
+      // Only if it was chosen here, or an older one could undo a tick on the page.
+      done: chosenDone,
     });
   }
 
@@ -69,6 +70,7 @@ export function ActivityDialog({
       <label>
         When it happened
         <input
+          {...TIME_RANGE}
           type="datetime-local"
           className="number"
           name="happened_at"
@@ -88,6 +90,7 @@ export function ActivityDialog({
       <label>
         Follow-up date
         <input
+          {...DATE_RANGE}
           type="date"
           className="number"
           value={followUpOn}

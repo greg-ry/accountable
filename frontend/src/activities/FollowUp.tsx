@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/client";
 import { useChange } from "../api/queries";
@@ -19,6 +20,7 @@ export function FollowUp({ activity }: { activity: Activity }) {
   const show = (next: Activity) =>
     setShown({ insteadOf: activity, activity: next });
 
+  const queryClient = useQueryClient();
   const change = useChange(async (done: boolean) =>
     // The answer can differ from what was asked, if a teammate removed the date.
     show(
@@ -36,9 +38,13 @@ export function FollowUp({ activity }: { activity: Activity }) {
         await change.mutateAsync(done);
       } catch (error) {
         show(current);
+        // It may have been saved, with only the answer lost.
+        void queryClient.invalidateQueries();
         throw error;
       }
     });
+
+  const isNotSaved = errorMessage && current.done !== change.variables;
 
   if (!current.follow_up_on) return null;
   return (
@@ -53,7 +59,7 @@ export function FollowUp({ activity }: { activity: Activity }) {
         />{" "}
         <FollowUpText activity={current} date={current.follow_up_on} />
       </label>
-      {errorMessage && (
+      {isNotSaved && (
         <p role="alert" className="page-error">
           {errorMessage}
         </p>
@@ -72,6 +78,7 @@ function FollowUpText({
   const now = today();
   const shortDate = formatShortDate(date, now);
   if (activity.done) return <span>Follow-up {shortDate}, done</span>;
+  if (date === now) return <span>Follow up today</span>;
   if (!isOverdue(activity, now)) return <span>Follow up {shortDate}</span>;
   const days = daysBetween(date, now);
   return (

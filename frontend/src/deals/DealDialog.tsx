@@ -4,7 +4,7 @@ import { stages } from "../api/labels";
 import { useChange } from "../api/queries";
 import type { Deal, DealInput, Stage } from "../api/types";
 import { addDays, today } from "../ui/format";
-import { REQUIRED_NAME } from "../ui/inputProps";
+import { DATE_RANGE, REQUIRED_NAME } from "../ui/inputProps";
 import { LinkField, linkIn } from "../ui/LinkField";
 import { RecordDialog } from "../ui/RecordDialog";
 import { detailsOf, isOpen } from "./stages";
@@ -107,6 +107,7 @@ export function DealDialog({
       <label>
         Close date
         <input
+          {...DATE_RANGE}
           type="date"
           className="number"
           required
@@ -145,7 +146,7 @@ function useClosing(deal: Deal | undefined, firstStage: Stage) {
     setDate(isOpen(next) ? dateIfOpen : (left[next]?.date ?? today()));
   }
 
-  const latestDate = isOpen(stage) ? undefined : latestClosed(stage, deal);
+  const latestDate = isOpen(stage) ? DATE_RANGE.max : latestClosed(stage, deal);
   return { stage, chooseStage, chance, setChance, date, setDate, latestDate };
 }
 

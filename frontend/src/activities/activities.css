@@ -2,23 +2,21 @@
   font-weight: 600;
 }
 
-.entries .show-more {
-  grid-column: 1;
-  justify-self: start;
-  margin-left: -0.5rem;
-  padding: 0.125rem 0.5rem;
-}
-
 .entries .entry-details {
   grid-column: 1;
   align-self: baseline;
 }
 
+/* The space above is for the ring around the button with the keyboard. */
 .entries .row-actions {
   grid-column: 2;
   justify-self: end;
   align-self: baseline;
-  margin-right: -0.5rem;
+  margin: 0.25rem -0.5rem 0 0;
+}
+
+.entries .row-actions button:not(:hover, :focus-visible) {
+  color: var(--ink-soft);
 }
 
 .follow-up {

@@ -84,6 +84,9 @@ test("log a call with a follow-up, edit it, mark it done, move the deal, reload 
   await expect(dialog).toBeHidden();
   await expect(entries).toHaveCount(2);
   await expect(newest).toContainText("Ada Example deleted an activity");
+  await expect(
+    page.getByRole("button", { name: "Log activity" }),
+  ).toBeFocused();
 });
 
 test("very long descriptions wrap, are cut, and leave ordinary text on one line", async ({
@@ -110,12 +113,39 @@ test("very long descriptions wrap, are cut, and leave ordinary text on one line"
       const box = await entries.nth(index).boundingBox();
       expect(box!.height, `entry ${index}`).toBeLessThan(250);
     }
+    // The end of the long text is far below its start.
     for (const label of ["Show more", "Show less"]) {
       await entries.nth(1).getByRole("button", { name: label }).click();
       const wide = await page.evaluate(
         () => document.documentElement.scrollWidth,
       );
       expect(wide).toBeLessThanOrEqual(width);
+      if (label === "Show less")
+        await expect(entries.nth(1).locator("p")).toBeInViewport();
     }
   }
+});
+
+test("a time can be typed straight through, and a wrong year isn't saved", async ({
+  page,
+}) => {
+  await signIn(page);
+  await openNewDeal(page, "Typed Time Deal");
+  await page.getByRole("button", { name: "Log activity" }).click();
+  const dialog = page.getByRole("dialog");
+  const time = dialog.getByLabel("When it happened");
+  await dialog.getByLabel("Description").fill("Typed");
+  await dialog.getByLabel("Type").focus();
+  await page.keyboard.press("Tab");
+  // The first of January, as some computers have the day before the month.
+  await page.keyboard.type("010120260230PM");
+  await expect(time).toHaveValue(/^2026-01-01T(02|14):30$/);
+
+  await time.fill("0026-01-01T10:00");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(time).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await time.fill("2026-01-01T10:00");
+  await save(page);
+  await expect(itemsOf(page, "Timeline").first()).toContainText("Jan 1");
 });

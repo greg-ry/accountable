@@ -79,7 +79,8 @@ export type ActivityInput = {
   description: string;
   happened_at: string;
   follow_up_on: string | null;
-  done: boolean;
+  /** Without it, a new activity is not done, and a saved one keeps what it has. */
+  done?: boolean;
 };
 export type ActivityChange = Omit<ActivityInput, "contact_id" | "deal_id">;
 

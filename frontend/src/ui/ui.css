@@ -200,3 +200,15 @@ button.danger {
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+.long-text {
+  /* The space above it in its entry. */
+  scroll-margin-top: 0.625rem;
+}
+
+.show-more {
+  grid-column: 1;
+  justify-self: start;
+  margin: 0.25rem 0 0.125rem -0.5rem;
+  padding: 0.125rem 0.5rem;
+}

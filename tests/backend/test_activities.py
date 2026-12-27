@@ -221,6 +221,26 @@ def test_done_needs_a_follow_up_date(add, deal, save, mark, history):
     ]
 
 
+@pytest.mark.parametrize("done", [True, False])
+def test_an_edit_without_done_keeps_it(client, ada, deal, call, mark, history, done):
+    mark(call, done)
+    body = {field: CALL[field] for field in CALL if field != "done"}
+    url = f"{ACTIVITIES}/{call['id']}"
+    edited = client.put(url, json=body | {"description": "New"}, headers=ada)
+    assert (edited.json()["description"], edited.json()["done"]) == ("New", done)
+    assert [change["field"] for change in history(deal)[0]["changes"]] == [
+        "description"
+    ]
+
+
+def test_an_edit_without_done_clears_it_with_the_date(client, ada, call, mark):
+    mark(call, True)
+    body = {field: CALL[field] for field in CALL if field != "done"}
+    url = f"{ACTIVITIES}/{call['id']}"
+    edited = client.put(url, json=body | {"follow_up_on": None}, headers=ada)
+    assert (edited.json()["follow_up_on"], edited.json()["done"]) == (None, False)
+
+
 def test_marking_done_changes_only_done(sam, deal, call, save, mark, history):
     edited = save(call, sam, description="Agreed the terms")
     for done in (True, False):

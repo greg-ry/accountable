@@ -53,7 +53,9 @@ it.each([
   ["2026-03-06", false, "Follow up Mar 6, 4 days late", "late"],
   ["2026-03-09", false, "Follow up Mar 9, 1 day late", "late"],
   ["2025-12-31", false, "Follow up Dec 31, 2025, 69 days late", "late"],
-  ["2026-03-10", false, "Follow up Mar 10", ""],
+  ["2026-03-10", false, "Follow up today", ""],
+  ["2026-03-10", true, "Follow-up Mar 10, done", ""],
+  ["2026-03-11", false, "Follow up Mar 11", ""],
   ["2027-01-02", false, "Follow up Jan 2, 2027", ""],
   ["2026-03-06", true, "Follow-up Mar 6, done", ""],
 ])(
@@ -145,6 +147,24 @@ it.each([
     expect(screen.queryByRole("alert")).toBeNull();
   },
 );
+
+it("shows a tick that was saved though its answer was lost, without a message", async () => {
+  let saved: Activity = call;
+  await show({
+    [LIST]: () => saved,
+    [DONE]: () => {
+      saved = { ...call, done: true };
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  fireEvent.click(box());
+  await screen.findByText("Follow-up Mar 6, done");
+  await vi.waitFor(() =>
+    expect(box().getAttribute("aria-disabled")).toBe("false"),
+  );
+  expect(box().checked).toBe(true);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
 
 it("goes by the answer when a teammate has removed the date, even if nothing reloads", async () => {
   let loads = 0;

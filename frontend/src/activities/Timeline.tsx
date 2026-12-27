@@ -1,8 +1,8 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { activityLabels } from "../api/labels";
 import { useRecord } from "../api/queries";
 import type { Activity, TimelineItem } from "../api/types";
-import { formatDateTime } from "../ui/format";
+import { formatDateTimeInText } from "../ui/format";
 import { PageState } from "../ui/PageState";
 import { ActivityDialog } from "./ActivityDialog";
 import { DeleteActivity } from "./DeleteActivity";
@@ -15,6 +15,7 @@ export function Timeline({ path }: { path: string }) {
   const [open, setOpen] = useState<
     { form: "log" } | { form: "edit" | "delete"; activity: Activity }
   >();
+  const logButton = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const [, , section, id] = path.split("/");
   const isContact = section === "contacts";
@@ -27,7 +28,11 @@ export function Timeline({ path }: { path: string }) {
       <section className="panel" aria-labelledby={headingId}>
         <div className="panel-head">
           <h2 id={headingId}>Timeline</h2>
-          <button type="button" onClick={() => setOpen({ form: "log" })}>
+          <button
+            ref={logButton}
+            type="button"
+            onClick={() => setOpen({ form: "log" })}
+          >
             Log activity
           </button>
         </div>
@@ -71,13 +76,17 @@ export function Timeline({ path }: { path: string }) {
         />
       )}
       {open?.form === "delete" && (
-        <DeleteActivity activity={open.activity} onClose={close} />
+        <DeleteActivity
+          activity={open.activity}
+          onDeleted={() => logButton.current!.focus()}
+          onClose={close}
+        />
       )}
     </>
   );
 }
 
-/** The activity as it last loaded, such as after a follow-up that was still being marked done. */
+/** The activity as it last loaded, so that an open form shows a tick that was still being saved. */
 function latest(activity: Activity, items: TimelineItem[] = []): Activity {
   const loaded = items
     .filter((item) => item.kind === "activity")
@@ -92,7 +101,7 @@ function Actions({
   activity: Activity;
   onChoose(form: "edit" | "delete"): void;
 }) {
-  const time = formatDateTime(happened_at, new Date());
+  const time = formatDateTimeInText(happened_at, new Date());
   const name = `${activityLabels[type].toLowerCase()}, ${time}`;
   return (
     <div className="row-actions">

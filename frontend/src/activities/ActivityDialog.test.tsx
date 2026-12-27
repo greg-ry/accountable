@@ -59,7 +59,6 @@ it("logs an activity on a deal, starting with the time now", async () => {
     description: "Agreed the price",
     happened_at: new Date(2026, 2, 9, 16, 30).toISOString(),
     follow_up_on: "2026-03-20",
-    done: false,
   });
   await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
 });
@@ -74,12 +73,11 @@ it("logs one on a contact, without a follow-up", async () => {
       contact_id: 5,
       deal_id: null,
       follow_up_on: null,
-      done: false,
     }),
   );
 });
 
-it("starts an edit with what the activity has, and sends it all", async () => {
+it("starts an edit with what the activity has, and sends it all but done", async () => {
   open({ activity: { ...call, done: true } });
   expect(screen.getByRole("dialog", { name: "Edit activity" })).toBeTruthy();
   expect(field("Type").value).toBe("call");
@@ -93,7 +91,6 @@ it("starts an edit with what the activity has, and sends it all", async () => {
     description: "Agreed the date",
     happened_at: call.happened_at,
     follow_up_on: "2026-03-06",
-    done: true,
   });
 });
 
@@ -130,15 +127,18 @@ it("offers done only with a follow-up date, and keeps it while the date is retyp
   fill("Follow-up date", "");
   expect(done()).toBeNull();
   await save();
+  // The server clears done with the date.
   expect(saved).toHaveBeenLastCalledWith(
-    expect.objectContaining({ follow_up_on: null, done: false }),
+    expect.objectContaining({ follow_up_on: null }),
   );
   fill("Follow-up date", "2026-03-12");
   expect(done()!.checked).toBe(true);
   await save();
+  // The server keeps the one it has.
   expect(saved).toHaveBeenLastCalledWith(
-    expect.objectContaining({ follow_up_on: "2026-03-12", done: true }),
+    expect.objectContaining({ follow_up_on: "2026-03-12" }),
   );
+  expect(saved.mock.calls.some(([sent]) => "done" in sent)).toBe(false);
 });
 
 it("offers done in a new activity once it has a date", async () => {
@@ -181,6 +181,22 @@ it("says to enter a description when it is empty or only spaces", async () => {
   await save();
   expect(message()).toBe("Enter a description.");
   fill("Description", "Agreed the price");
+  await save();
+  expect(saved).toHaveBeenCalledOnce();
+});
+
+it.each([
+  ["When it happened", "1999-12-31T23:59", "2000-01-01T00:00"],
+  ["When it happened", "2100-01-01T00:00", "2099-12-31T23:59"],
+  ["Follow-up date", "1999-12-31", "2000-01-01"],
+  ["Follow-up date", "2100-01-01", "2099-12-31"],
+])("refuses a %s of %s, and takes %s", async (name, wrong, right) => {
+  open({ activity: call });
+  fill(name, wrong);
+  await save();
+  expect(field(name).validity.valid).toBe(false);
+  expect(saved).not.toHaveBeenCalled();
+  fill(name, right);
   await save();
   expect(saved).toHaveBeenCalledOnce();
 });
