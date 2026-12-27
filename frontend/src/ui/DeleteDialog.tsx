@@ -1,0 +1,58 @@
+import { useEffect, useEffectEvent, useState } from "react";
+import { messageFor } from "../api/client";
+import { Dialog } from "./Dialog";
+import { useSaving } from "./useSaving";
+
+export function DeleteDialog({
+  name,
+  consequence,
+  onDelete,
+  onClose,
+}: {
+  name: string;
+  consequence: () => Promise<string>;
+  onDelete(): Promise<void>;
+  onClose(): void;
+}) {
+  const { text, loadError } = useConsequence(consequence);
+  const { saving, errorMessage, save } = useSaving(onClose);
+  const problem = loadError || errorMessage;
+
+  return (
+    <Dialog title={`Delete ${name}?`} onClose={() => !saving && onClose()}>
+      {!loadError && <p role="status">{text ?? "Loading…"}</p>}
+      {problem && <p role="alert">{problem}</p>}
+      <div className="dialog-buttons">
+        {/* First, so that the dialog opens with it chosen. */}
+        <button
+          type="button"
+          className="outlined"
+          disabled={saving}
+          onClick={onClose}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={saving || text === undefined}
+          onClick={() => save(onDelete)}
+        >
+          Delete
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function useConsequence(consequence: () => Promise<string>) {
+  const [text, setText] = useState<string>();
+  const [loadError, setLoadError] = useState("");
+  // Loads once, though a parent may pass a new function each time it renders.
+  const load = useEffectEvent(consequence);
+
+  useEffect(() => {
+    load().then(setText, (error) => setLoadError(messageFor(error)));
+  }, []);
+
+  return { text, loadError };
+}

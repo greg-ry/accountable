@@ -2,10 +2,14 @@
   --page: #f0f4f5;
   --panel: #ffffff;
   --ink: #073b4c;
+  --ink-soft: #456674;
+  --line: #d9e3e6;
+  --control-line: #6f8b96;
   --accent: #06d6a0;
   --accent-ink: #073b4c;
   --error: #c4244c;
   --shadow: rgb(7 59 76 / 20%);
+  --backdrop: rgb(4 35 46 / 55%);
   color-scheme: light;
 }
 
@@ -13,10 +17,14 @@
   --page: #04232e;
   --panel: #000000;
   --ink: #cdd8db;
+  --ink-soft: #92a8b0;
+  --line: #17323c;
+  --control-line: #68828c;
   --accent: #06d6a0;
   --accent-ink: #073b4c;
   --error: #ff7896;
   --shadow: rgb(0 0 0 / 60%);
+  --backdrop: rgb(4 35 46 / 55%);
   color-scheme: dark;
 }
 

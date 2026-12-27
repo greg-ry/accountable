@@ -9,15 +9,17 @@ Organizations, Contacts and Deals each have a table with:
 - A button to add a record, and edit and delete on each row.
 - The name as a link to the record's page.
 
-It starts sorted by name.
+It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column.
 
 ## Forms
 
-Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels. Pressing Save twice saves once. If a save fails, the dialog stays open with what was typed, and a message says why.
+Adding and editing happen in a dialog, with Save and Cancel. Escape also cancels. Pressing Save twice saves once. While it saves, Save, Cancel and Escape do nothing. If a save fails, the dialog stays open with what was typed, and a message says why.
 
 ## Deleting
 
-Deleting always asks first, in a dialog that names the record and says what will happen to the records linked to it. Cancel is chosen to begin with. There is no undo.
+Deleting always asks first, in a dialog that names the record and says what will happen to the records linked to it. The dialog's title is "Delete Acme?", with the record's name. Cancel is chosen to begin with, and Delete works once the dialog has loaded what will happen. If that fails to load, or the delete fails, a message says why and the dialog stays open. There is no undo.
+
+When a dialog closes, the keyboard goes back to the button that opened it.
 
 ## Messages
 

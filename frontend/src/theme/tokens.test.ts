@@ -40,10 +40,20 @@ it.each([
 ])("%s text meets WCAG AA on its surfaces", (_mode, t) => {
   expect(contrast(t["--ink"], t["--page"])).toBeGreaterThanOrEqual(4.5);
   expect(contrast(t["--ink"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--ink-soft"], t["--page"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--ink-soft"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(t["--error"], t["--page"])).toBeGreaterThanOrEqual(4.5);
   expect(contrast(t["--error"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
   expect(contrast(t["--accent-ink"], t["--accent"])).toBeGreaterThanOrEqual(
     4.5,
   );
+});
+
+it.each([
+  ["light", light],
+  ["dark", dark],
+])("%s outlines of controls stand out from their panel", (_mode, t) => {
+  expect(contrast(t["--control-line"], t["--panel"])).toBeGreaterThanOrEqual(3);
 });
 
 it("keeps color literals in tokens.css only", () => {

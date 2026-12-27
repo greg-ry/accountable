@@ -1,0 +1,54 @@
+// Dates are "2026-03-01" and belong to no time zone. Times are ISO with an offset.
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const twoDigits = (number: number) => String(number).padStart(2, "0");
+
+// Not toISOString, which would give the date in UTC.
+function localDate(at: Date): string {
+  return [
+    at.getFullYear(),
+    twoDigits(at.getMonth() + 1),
+    twoDigits(at.getDate()),
+  ].join("-");
+}
+
+export function today(): string {
+  return localDate(new Date());
+}
+
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10);
+}
+
+export function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+}
+
+export function formatDateTime(at: string): string {
+  return new Date(at).toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function formatMoney(dollars: number): string {
+  return dollars.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+}
+
+/** For the value of a datetime-local input, which has no time zone of its own. */
+export function toLocalInput(at: string): string {
+  const time = new Date(at);
+  return `${localDate(time)}T${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}`;
+}
+
+export function fromLocalInput(value: string): string {
+  return new Date(value).toISOString();
+}
