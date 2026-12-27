@@ -9,7 +9,7 @@ import { NotFoundPage } from "./NotFoundPage";
 import { PageState } from "./PageState";
 
 type RecordPageProps<T> = {
-  section: "organizations" | "contacts";
+  section: "organizations" | "contacts" | "deals";
   /** The terms and values that are the record's own, for its list of details. */
   facts(record: T): ReactNode;
   dialog(record: T, onClose: () => void): ReactNode;

@@ -77,6 +77,7 @@ it("shows the top bar, with a link to each section that is built", async () => {
   expect(links.map((link) => link.textContent)).toEqual([
     "Organizations",
     "Contacts",
+    "Deals",
   ]);
   expect(links[0].getAttribute("aria-current")).toBe("page");
 });

@@ -1,7 +1,7 @@
-import { Link } from "react-router";
 import { statusLabels } from "../api/labels";
 import type { Contact } from "../api/types";
 import { NONE } from "../ui/none";
+import { RecordLink } from "../ui/RecordLink";
 import { RecordPage } from "../ui/RecordPage";
 import { ContactDialog } from "./ContactDialog";
 import { DeleteContact } from "./DeleteContact";
@@ -32,13 +32,7 @@ function Facts({ contact }: { contact: Contact }) {
     <>
       <dt>Organization</dt>
       <dd>
-        {organization ? (
-          <Link to={`/organizations/${organization.id}`}>
-            {organization.name}
-          </Link>
-        ) : (
-          NONE
-        )}
+        <RecordLink section="organizations" record={organization} />
       </dd>
       <dt>Job title</dt>
       <dd>{job_title ?? NONE}</dd>

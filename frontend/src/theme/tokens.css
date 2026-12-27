@@ -9,6 +9,12 @@
   --accent-ink: #073b4c;
   --error: #c4244c;
   --error-ink: #ffffff;
+  --stage-new: #06d6a0;
+  --stage-qualified: #ffc145;
+  --stage-proposal: #f78c6b;
+  --stage-negotiation: #118ab2;
+  --stage-won: #073b4c;
+  --stage-lost: #9db1b8;
   --shadow: rgb(7 59 76 / 20%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: light;
@@ -25,6 +31,12 @@
   --accent-ink: #073b4c;
   --error: #ff7896;
   --error-ink: #04232e;
+  --stage-new: #06d6a0;
+  --stage-qualified: #ffc145;
+  --stage-proposal: #f78c6b;
+  --stage-negotiation: #118ab2;
+  --stage-won: #cdd8db;
+  --stage-lost: #56707a;
   --shadow: rgb(0 0 0 / 60%);
   --backdrop: rgb(4 35 46 / 55%);
   color-scheme: dark;

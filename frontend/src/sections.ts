@@ -2,4 +2,5 @@
 export const sections: { path: string; label: string }[] = [
   { path: "/organizations", label: "Organizations" },
   { path: "/contacts", label: "Contacts" },
+  { path: "/deals", label: "Deals" },
 ];

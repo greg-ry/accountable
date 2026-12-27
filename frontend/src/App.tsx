@@ -9,6 +9,8 @@ import { isConfigured } from "./auth/supabase";
 import { useSession } from "./auth/useSession";
 import { ContactPage } from "./contacts/ContactPage";
 import { ContactsPage } from "./contacts/ContactsPage";
+import { DealPage } from "./deals/DealPage";
+import { DealsPage } from "./deals/DealsPage";
 import { UserMenu } from "./menu/UserMenu";
 import { OrganizationPage } from "./organizations/OrganizationPage";
 import { OrganizationsPage } from "./organizations/OrganizationsPage";
@@ -67,6 +69,8 @@ function SignedIn({ user }: { user: User }) {
             <Route path="/organizations/:id" element={<OrganizationPage />} />
             <Route path="/contacts" element={<ContactsPage />} />
             <Route path="/contacts/:id" element={<ContactPage />} />
+            <Route path="/deals" element={<DealsPage />} />
+            <Route path="/deals/:id" element={<DealPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

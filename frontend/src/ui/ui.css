@@ -91,6 +91,15 @@ button.danger {
   max-width: min(20rem, 18vw);
 }
 
+/* Still less for the seven columns of the deals. */
+.data-table:has(th:nth-child(7)) .cell {
+  max-width: min(13rem, 11vw);
+}
+
+.data-table:has(th:nth-child(7)) td:first-child .cell {
+  max-width: min(20rem, 16vw);
+}
+
 .data-table th button {
   padding: 0.375rem 0;
   font-weight: 600;
@@ -165,6 +174,11 @@ button.danger {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   font-weight: 500;
+}
+
+.fields input:disabled {
+  background: var(--page);
+  color: var(--ink-soft);
 }
 
 .fields textarea {

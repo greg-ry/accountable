@@ -26,6 +26,8 @@ export type Column<T> = {
   /** Sorts the column, and is searched along with the text in the cell. */
   value(row: T): Value;
   cell?(row: T): ReactNode;
+  /** Searched instead, when `value` is only an order to sort by. */
+  searchText?(row: T): string;
   /** Right-aligned, in the font for numbers. */
   numeric?: boolean;
 };
@@ -80,7 +82,7 @@ export function DataTable<T extends { id: number }>({
     state: { globalFilter: search.trim().toLowerCase() },
     getColumnCanGlobalFilter: () => true,
     globalFilterFn: (row, columnId, wanted: string) =>
-      searchText(columnById.get(columnId)!, row.original).includes(wanted),
+      textOf(columnById.get(columnId)!, row.original).includes(wanted),
   });
   const shownRows = table.getRowModel().rows;
   const searchLabel = `Search ${label.toLowerCase()}`;
@@ -210,13 +212,15 @@ const classFor = <T,>(column: Column<T>) =>
 const contentOf = <T,>(column: Column<T>, row: T): ReactNode =>
   column.cell ? column.cell(row) : column.value(row);
 
-function searchText<T>(column: Column<T>, row: T): string {
-  const texts = [column.value(row) ?? "", textIn(contentOf(column, row))];
+function textOf<T>(column: Column<T>, row: T): string {
+  const texts = column.searchText
+    ? [column.searchText(row)]
+    : [column.value(row) ?? "", textIn(contentOf(column, row))];
   return texts.join("\n").toLowerCase();
 }
 
 // shortcut: sees text passed as children, not text a component makes from other
-// props. Such a column's `value` has to be the text shown.
+// props. Such a column's `value` or `searchText` has to be the text shown.
 function textIn(node: ReactNode): string {
   if (Array.isArray(node)) return node.map(textIn).join("");
   if (isValidElement<{ children?: ReactNode }>(node))

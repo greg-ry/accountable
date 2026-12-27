@@ -21,11 +21,11 @@ The potential sales.
 
 ## Late deals
 
-An open deal is late from the day after its close date, by the person's own date. It stands out in the table, on its page and on its pipeline card, in words as well as color.
+An open deal is late from the day after its close date, by the person's own date. It stands out in the table, on its page and on its pipeline card, in words as well as color, such as "Mar 3, 2026, late" in red.
 
 ## Table
 
-Name, organization, stage, value, chance, close date and who added it. It works as `docs/specs/tables.md` says. Stage sorts in the order of the stages. With no deals, it says "No deals yet. Add the first one."
+Name, organization, stage, value, chance, close date and who added it. It works as `docs/specs/tables.md` says. Stage sorts in the order of the stages, and shows its color beside its name. With no deals, it says "No deals yet. Add the first one."
 
 ## Page
 
@@ -33,8 +33,14 @@ Details (every field, with the organization and contact as links, who added it a
 
 ## Form
 
-A new deal starts at New, 10%, closing 30 days from today. Choosing a stage fills in its usual chance. For Won and Lost the chance can't be changed, and the date starts as today and can't be in the future.
+The dialog is titled "Add deal", or "Edit Fleet tracking" with the record's name. Its fields are Name, Organization, Contact, Stage, "Value in US dollars", "Chance of closing, %" and Close date.
+
+A new deal starts at New, $0, 10%, closing 30 days from today, by the person's own date. Choosing a stage fills in its usual chance. For Won and Lost the chance is grayed out and can't be changed, and the date starts as today and can't be in the future. A deal that was already won or lost keeps its date, even one that is tomorrow here because a teammate further east closed it.
+
+Organization and contact are lists by name, with None. Every contact is offered, whatever the organization, and choosing one doesn't change the other. While a list loads, the form says "Loading organizations…" or "Loading contacts…" in its place, and if it can't be loaded, "Organizations can't be loaded, so this deal's organization stays as it is.", or the same for contacts. Saving then keeps what the deal had.
+
+A value, chance or date that is empty or out of range isn't saved. The browser says why, in its own words, beside the field.
 
 ## Deleting
 
-Its activities are deleted with it. Its organization and contact stay. The dialog gives the number, such as "Its 2 activities will be deleted."
+Its activities are deleted with it. Its organization and contact stay. The dialog gives the number, such as "Its 2 activities will be deleted." With none, it says "Nothing else is linked to it."
