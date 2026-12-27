@@ -22,3 +22,7 @@ One line per mistake: the change, then what went wrong.
 - mvp, Plan: several planned tests would have passed with the bug in place (second time, now in `docs/REVIEW.md`).
 - mvp, Plan: a race between two people saving at once, which SQLite hides and Postgres shows. The plan now locks the row and runs the backend tests on Postgres too.
 - mvp, Plan: tasks used names that a later task makes, or didn't say which parts of the plan to read, though each builder sees only its own task.
+- mvp, foundation: tests that passed with the bug in place, now in the build too: a stub kinder than a real browser, and a request without the header a browser sends (now in `AGENTS.md`, for whoever writes the test).
+- mvp, foundation: a page kept its open form when the address changed to another record, so it could save to the wrong one. Give a record's page a `key` with its id.
+- mvp, foundation: `docs/STATUS.md` had stale lines in two reviews, though AGENTS.md covers it.
+- mvp, foundation: port 5173 was taken by another project, so ui-check couldn't start the app. Serve the built app with the fake Supabase on spare ports and give ui-check the address.
