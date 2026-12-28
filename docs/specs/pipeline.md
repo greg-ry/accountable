@@ -18,10 +18,10 @@ The deals as cards on a board, one column per stage. See the pipeline mockup in 
 - A card can be dropped anywhere in a column, and stays there, including after a refresh. If the card below that place has just been deleted, or moved to another column by a teammate, it goes to the end of the column.
 - Two people can move cards at the same moment. Both moves are kept, one after the other, and the history shows the stage each deal really left.
 - A card in hand is tilted, with a shadow, and the others make room for it. The page scrolls when it is held near the edge of the window. The whole space below a column's heading takes a card, also below its last one. Dropped anywhere else, or where it was, it goes back.
-- By keyboard: Space picks up the card in focus, the arrow keys move it, Space drops it and Escape puts it back. The keyboard stays on the card.
+- By keyboard: Space picks up the card in focus, the arrow keys move it, Space drops it and Escape puts it back. The keyboard stays on the card, also when a move is refused and the card goes back, unless the person has gone on to something else. It works from the link inside a card too, and after the drop the keyboard is on the card.
 - Screen readers hear how to move a card when it is in focus, and then each step: "Picked up Fleet tracking, at place 1 in Proposal.", "Fleet tracking is at place 2 in Negotiation.", "Fleet tracking is outside the columns.", "Dropped Fleet tracking at place 2 in Negotiation." and "Fleet tracking is back at place 1 in Proposal."
 - All the figures change as soon as the card lands.
-- If a move can't be saved, that card goes back and a message beside the totals says why, until the next move. Other moves stay. For a deal that a teammate has deleted, it says "This deal no longer exists.", and its card goes away.
+- If a move can't be saved, that card goes back and a message beside the totals says why, until the next move. Someone who has gone to another page meanwhile sees it when they come back. It is gone after a refresh or signing out. Other moves stay. For a deal that a teammate has deleted, it says "This deal no longer exists.", and its card goes away.
 - After the last move is saved or refused, the board loads again and shows what teammates have changed. During a drag that waits until the card is dropped.
 - A move is refused if the computer's date is more than a day from the date in UTC, as it would give a won or lost deal the wrong close date. It says "Your computer's date looks wrong. Correct it, then try again."
 

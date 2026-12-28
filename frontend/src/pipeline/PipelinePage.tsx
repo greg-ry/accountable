@@ -6,7 +6,7 @@ import {
   type DropResult,
   type ResponderProvided,
 } from "@hello-pangea/dnd";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { stages } from "../api/labels";
 import { useDeals } from "../api/queries";
 import type { Deal, Stage } from "../api/types";
@@ -21,7 +21,7 @@ import { useMoveDeal } from "./useMoveDeal";
 
 export function PipelinePage() {
   const loaded = useDeals();
-  const { deals, move, error: moveError } = useMoveDeal(loaded.data);
+  const { deals, move, isSaving, error: moveError } = useMoveDeal(loaded.data);
   // During a drag the cards stay as they were when it began, as the library can't
   // follow one that a reload adds, moves or takes away.
   const [heldDeals, setHeldDeals] = useState<Deal[]>();
@@ -29,6 +29,17 @@ export function PipelinePage() {
   const shown = heldDeals ?? deals;
   // If the reload fails as well, why the card went back is what matters.
   const error = moveError ?? loaded.error;
+
+  // A card is drawn anew in another column, by its drop or by a refusal, and the
+  // keyboard falls off it.
+  const cardWithKeyboard = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    const id = cardWithKeyboard.current;
+    if (!id) return;
+    // Not if the person has moved on to something else.
+    if (document.activeElement === document.body) handleOf(id)?.focus();
+    if (!isSaving && !heldDeals) cardWithKeyboard.current = undefined;
+  });
 
   const nameOf = (id: string) =>
     shown!.find((deal) => deal.id === Number(id))!.name;
@@ -59,6 +70,8 @@ export function PipelinePage() {
       return;
     }
     announce(`Dropped ${name} ${placeOf(destination)}.`);
+    if (handleOf(draggableId)?.contains(document.activeElement))
+      cardWithKeyboard.current = draggableId;
     const id = Number(draggableId);
     const stage = destination.droppableId as Stage;
     const beforeId = cardBelow(shown!, id, stage, destination.index);
@@ -100,6 +113,12 @@ export function PipelinePage() {
     </>
   );
 }
+
+/** A card as the drag and drop library marks it. */
+const handleOf = (id: string) =>
+  document.querySelector<HTMLElement>(
+    `[data-rfd-drag-handle-draggable-id="${id}"]`,
+  );
 
 /** For screen readers, such as "at place 2 in Negotiation". */
 const placeOf = ({ droppableId, index }: DraggableLocation) =>

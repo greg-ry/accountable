@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
-import { useEffect } from "react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { useEffect, useState } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useDeals } from "../api/queries";
 import type { Deal, Stage } from "../api/types";
 import { expectedRevenue } from "../deals/stages";
@@ -35,6 +35,15 @@ function Board() {
   return <p>{current.deals ? "Loaded" : "Loading"}</p>;
 }
 
+let setIsOpen: (isOpen: boolean) => void;
+function Visits() {
+  const [isOpen, setOpen] = useState(true);
+  useEffect(() => {
+    setIsOpen = setOpen;
+  }, []);
+  return isOpen ? <Board /> : <p>Elsewhere</p>;
+}
+
 const moveRoute = (id: number) => (body: object) => {
   server.sent.push({ id, ...body });
   return new Promise((resolve) => server.answers.push(resolve));
@@ -42,7 +51,7 @@ const moveRoute = (id: number) => (body: object) => {
 
 beforeEach(async () => {
   Object.assign(server, { deals: start, loads: 0, sent: [], answers: [] });
-  renderPiece(<Board />, {
+  renderPiece(<Visits />, {
     "GET /api/deals": () => {
       server.loads += 1;
       return server.deals;
@@ -51,6 +60,10 @@ beforeEach(async () => {
     "POST /api/deals/2/move": moveRoute(2),
   });
   await screen.findByText("Loaded");
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const settle = () =>
@@ -174,4 +187,44 @@ it("shows what a teammate changed once the last move is saved", async () => {
   await succeed(0, 1, "proposal");
   await vi.waitFor(() => expect(names("proposal")).toEqual(["A 2"]));
   expect(names("new")).toEqual(["B 2"]);
+});
+
+async function leave() {
+  act(() => setIsOpen(false));
+  await screen.findByText("Elsewhere");
+}
+
+async function comeBack() {
+  act(() => setIsOpen(true));
+  await screen.findByText("Loaded");
+}
+
+it("says on the way back that a move failed while the person was elsewhere", async () => {
+  await move(1, "proposal");
+  await leave();
+  await refuse(0, 409, BUSY);
+  await comeBack();
+  expect(names("new")).toEqual(["A", "B"]);
+  expect(board.error?.message).toBe(BUSY);
+});
+
+it("says so however long the person was elsewhere", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  await move(1, "proposal");
+  await leave();
+  await refuse(0, 409, BUSY);
+  await act(() => vi.advanceTimersByTimeAsync(60 * 60 * 1000));
+  await comeBack();
+  expect(board.error?.message).toBe(BUSY);
+});
+
+it("says so when the move fails after the person has come back", async () => {
+  await move(1, "proposal");
+  await leave();
+  await comeBack();
+  expect(names("proposal")).toEqual(["A"]);
+  expect(board.error).toBeNull();
+  await refuse(0, 409, BUSY);
+  expect(names("new")).toEqual(["A", "B"]);
+  expect(board.error?.message).toBe(BUSY);
 });

@@ -3,7 +3,6 @@ import {
   useMutationState,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useState } from "react";
 import { api } from "../api/client";
 import type { Deal, Stage } from "../api/types";
 import { moveCard } from "./board";
@@ -28,15 +27,21 @@ const applyMove = (deals: Deal[], { id, stage, beforeId, today }: Move) =>
  */
 export function useMoveDeal(loaded: Deal[] | undefined) {
   const queryClient = useQueryClient();
-  const [error, setError] = useState<Error | null>(null);
   const waiting = useMutationState({
     filters: { mutationKey: MOVE, status: "pending" },
     select: (mutation) => mutation.state.variables as Move,
+  });
+  // Not in the page's own state, as the person may be elsewhere when a move fails.
+  const errors = useMutationState({
+    filters: { mutationKey: MOVE, status: "error" },
+    select: (mutation) => mutation.state.error,
   });
 
   const { mutate } = useMutation({
     mutationKey: MOVE,
     scope: { id: "board" },
+    // Until the next move, however long that takes.
+    gcTime: Infinity,
     mutationFn: ({ id, stage, beforeId, today }: Move) =>
       api<Deal>("POST", `/api/deals/${id}/move`, {
         stage,
@@ -51,7 +56,6 @@ export function useMoveDeal(loaded: Deal[] | undefined) {
         (deals) => deals && applyMove(deals, move),
       );
     },
-    onError: setError,
     onSettled: () => {
       const isLast = queryClient.isMutating({ mutationKey: MOVE }) === 1;
       if (!isLast) return;
@@ -62,9 +66,16 @@ export function useMoveDeal(loaded: Deal[] | undefined) {
   });
 
   function move(next: Move) {
-    setError(null);
+    const moves = queryClient.getMutationCache();
+    for (const past of moves.findAll({ mutationKey: MOVE }))
+      if (past.state.status !== "pending") moves.remove(past);
     mutate(next);
   }
 
-  return { deals: loaded && waiting.reduce(applyMove, loaded), move, error };
+  return {
+    deals: loaded && waiting.reduce(applyMove, loaded),
+    move,
+    isSaving: waiting.length > 0,
+    error: errors.at(-1) ?? null,
+  };
 }

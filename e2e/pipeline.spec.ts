@@ -1,5 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, signIn, test } from "./sign-in.ts";
+import { sam } from "./people.ts";
+import {
+  expect,
+  fillSignIn,
+  openUserMenu,
+  signIn,
+  signOut,
+  test,
+} from "./sign-in.ts";
 
 // Every test shares one database, so each uses names of its own.
 const column = (page: Page, name: string) =>
@@ -89,6 +97,10 @@ test("a card dragged to another stage changes the totals at once, and every page
     "Board Stage Test",
   );
   await expect(card(page, "Board Stage Test")).toContainText("75%");
+  // Darker than the stage's own color, so that its text is easy to read.
+  await expect(
+    page.locator(".stage-head", { hasText: "Negotiation" }),
+  ).toHaveCSS("background-color", "rgb(13, 112, 147)");
   // From 50% to 75% of $4,000, before the server has answered.
   expect(dollars(await expected.textContent())).toBe(before + 1000);
   const reloaded = page.waitForResponse(
@@ -206,6 +218,25 @@ test("a card moves by keyboard, Escape puts it back, and each step is read out",
   ).toBeVisible();
 });
 
+test("a card picked up from the link inside it has the keyboard after the drop", async ({
+  page,
+}) => {
+  await signIn(page);
+  await openBoard(page);
+  await addDeal(page, "New", "Board Link Test");
+  const heard = page.locator("[aria-live=assertive]");
+  await card(page, "Board Link Test").focus();
+  await page.keyboard.press("Tab");
+  await expect(card(page, "Board Link Test").getByRole("link")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(heard).toHaveText(/^Picked up/);
+  await page.keyboard.press("ArrowRight");
+  await expect(heard).toHaveText(/ in Qualified\.$/);
+  await page.keyboard.press("Space");
+  await expect(heard).toHaveText(/^Dropped/);
+  await expect(card(page, "Board Link Test")).toBeFocused();
+});
+
 test("a move sends the date at the drop, not when the page opened", async ({
   page,
 }) => {
@@ -249,6 +280,92 @@ test.describe("when a move fails", () => {
     await expect(cardNames(page, "Qualified").first()).toHaveText(
       "Board Fail Test",
     );
+  });
+
+  /** Moves a new card to Qualified by keyboard. The function it gives back refuses the move. */
+  async function moveThatWaits(page: Page, name: string) {
+    await signIn(page);
+    await openBoard(page);
+    await addDeal(page, "New", name);
+    let refuse = () => {};
+    const refused = new Promise<void>((resolve) => (refuse = resolve));
+    await page.route("**/api/deals/*/move", async (route) => {
+      await refused;
+      await route.fulfill({ status: 409, json: { detail: "Try again." } });
+    });
+    const heard = page.locator("[aria-live=assertive]");
+    await card(page, name).focus();
+    await page.keyboard.press("Space");
+    await expect(heard).toHaveText(/^Picked up/);
+    await page.keyboard.press("ArrowRight");
+    await expect(heard).toHaveText(/ in Qualified\.$/);
+    await page.keyboard.press("Space");
+    await expect(
+      column(page, "Qualified").getByRole("group", { name }),
+    ).toBeFocused();
+    // The library gives focus once more in the next frame.
+    await page.evaluate(
+      () =>
+        new Promise((drawn) =>
+          requestAnimationFrame(() => requestAnimationFrame(drawn)),
+        ),
+    );
+    return refuse;
+  }
+
+  test("the keyboard goes back with the card", async ({ page }) => {
+    const refuse = await moveThatWaits(page, "Board Back Test");
+    refuse();
+    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(
+      column(page, "New").getByRole("group", { name: "Board Back Test" }),
+    ).toBeFocused();
+  });
+
+  test("the keyboard goes back with the card after a drag that held it up", async ({
+    page,
+  }) => {
+    const refuse = await moveThatWaits(page, "Board Later Test");
+    const dragged = await firstCard(page, "Lost").getAttribute("aria-label");
+    await pickUp(page, dragged!);
+    refuse();
+    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(
+      column(page, "New").getByRole("group", { name: "Board Later Test" }),
+    ).toBeFocused();
+  });
+
+  test("the keyboard stays where the person has gone since", async ({
+    page,
+  }) => {
+    const refuse = await moveThatWaits(page, "Board Gone On Test");
+    const add = column(page, "Lost").getByRole("button", { name: "Add deal" });
+    await add.focus();
+    refuse();
+    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(add).toBeFocused();
+  });
+
+  test("the message waits for the person to come back, but not for the next one", async ({
+    page,
+  }) => {
+    const refuse = await moveThatWaits(page, "Board Away Test");
+    await page.getByRole("link", { name: "Contacts" }).click();
+    await expect(page.getByLabel("Search contacts")).toBeVisible();
+    const answered = page.waitForResponse("**/move");
+    refuse();
+    await answered;
+    await openBoard(page);
+    await expect(page.getByRole("alert")).toHaveText("Try again.");
+
+    await openUserMenu(page);
+    await signOut(page);
+    // In the same page, as a new one would have forgotten it anyway.
+    await fillSignIn(page, sam.email, sam.password);
+    await expect(card(page, "Board Away Test")).toBeVisible();
+    await expect(page.getByRole("alert")).toBeHidden();
   });
 
   test("the card of a deal that a teammate deleted goes away", async ({
