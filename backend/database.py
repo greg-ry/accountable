@@ -34,9 +34,13 @@ def lower(value: object) -> object:
     return value.lower() if isinstance(value, str) else value
 
 
-def upgrade_database(url: str) -> None:
+def alembic_config(url: str) -> Config:
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS))
     # Not a main option: those treat the % in an encoded password as a placeholder.
     config.attributes["database_url"] = url
-    command.upgrade(config, "head")
+    return config
+
+
+def upgrade_database(url: str) -> None:
+    command.upgrade(alembic_config(url), "head")

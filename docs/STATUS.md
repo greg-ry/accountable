@@ -18,7 +18,7 @@ Added the Instrument Sans font, bundled through `@fontsource-variable/instrument
 
 Added sign-in and the user menu (`docs/changes/multi-user/`). The tables show who added each record.
 
-- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "describe the change"` makes the next migration.
+- **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "describe the change"` makes the next migration. A migration that adds a table also turns on row-level security for it on Postgres, as `0003_row_level_security.py` does; `tests/backend/test_row_level_security.py` fails without it.
 - **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (which sends the token) and `signOut`. `frontend/src/sections.ts` lists the sections in the top bar, and the pages are routes in `App.tsx`. `frontend/src/api/` has `api` (use it for every API call), the queries (`useRecord` to load, `useChange` to change something and reload what is on screen) and the types. `frontend/src/organizations/`, `contacts/` and `deals/` have the pages and dialogs of each section. `frontend/src/ui/` has the table, dialogs, and date and money formats that every section uses. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
 - **Tests:** the end-to-end tests run the built app against a fake Supabase, `e2e/fake-supabase.ts`. Import `test` from `e2e/sign-in.ts`: it fails a test whose page reaches any other host or logs an error. A test that causes an error on purpose lists it in `expectedErrors`.
 
@@ -73,7 +73,7 @@ Starting the backend runs any new migrations on the database it uses, and fills 
 
 1. Put `DATABASE_URL` (the Session pooler string, as Render can't reach the direct one), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env`. `uv run course/check_supabase.py` checks them.
 2. In Authentication, turn off "Allow new users to sign up". Otherwise anyone could make an account.
-3. Turn off the Data API. The app doesn't use it, and it lets anyone with the publishable key reach tables that have no row-level security, including Alembic's `alembic_version`.
+3. Turn off the Data API. The app doesn't use it. It answers anyone with the publishable key, which is in the page every visitor downloads. The migrations turn on row-level security for every table, including Alembic's `alembic_version`, so it would show them nothing, but keep it off: a table made without that would be open.
 4. Add people in Authentication, Users. A person shows by `display_name` in their user metadata, or by their email.
 
 ## Deploying to Render

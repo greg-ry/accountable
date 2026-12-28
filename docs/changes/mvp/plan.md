@@ -16,7 +16,7 @@ Every task includes this section.
 
 - In `docs/changes/mvp/plan.md`, read "Data model", "API" and "Postgres and SQLite" in full, and any other task yours mentions. Read `AGENTS.md`, `docs/STANDARDS.md`, `docs/BRAND.md` for UI work, and the files in `docs/specs/` for your area.
 - Never run anything against the live database. Never run `npm run dev`, `npm start` or `npm run seed`, as they use `.env`. Never read `.env`. To see the app, use `npm run dev:fake`, and to reset its data, `npm run seed:fake` (from Task 3).
-- No raw SQL in `backend/`. Use SQLAlchemy Core, for check constraints and the Postgres lock too. The one exception is `PRAGMA foreign_keys=ON` on SQLite.
+- No raw SQL in `backend/`. Use SQLAlchemy Core, for check constraints and the Postgres lock too. There are two exceptions: `PRAGMA foreign_keys=ON` on SQLite, and `ALTER TABLE … ENABLE ROW LEVEL SECURITY` through `sa.DDL` in a migration, as neither SQLAlchemy nor Alembic has a function for it.
 - Everything works the same on SQLite and Postgres. Follow "Postgres and SQLite" below.
 - Every API route goes on the `api` router in `backend/main.py`, which refuses anyone signed out. Who did something comes from `current_user`, never from the request.
 - Commit the transaction before the route returns: use `with writing(user) as write:` inside the route, not a FastAPI dependency.
@@ -907,7 +907,7 @@ It is a labelled search input with a list of ordinary links under it, grouped by
 
 - **The live database changes when this is merged and deployed,** or when someone runs `npm run dev` on one of these branches: the new tables are made and the sample data is added. No agent does that. The owner decides when.
 - **`npm run seed` can wipe the team's data.** It names the database, needs `yes` typed in a terminal, and replaces everything in one transaction, so a failure changes nothing.
-- **Supabase's Data API must stay off,** as `docs/STATUS.md` says. The new tables have no row-level security, so with it on, anyone with the publishable key could reach them. Only the owner can check this, and should before deploying.
+- **Supabase's Data API must stay off,** as `docs/STATUS.md` says. Migration 0003 also turns on row-level security for every table, with no policies, so with the Data API on, someone with the publishable key would still read and change nothing. That is the second lock, not a reason to leave the first one open. A new table needs it in its own migration; a test on Postgres fails without it. Only the owner can check the Data API, and should before deploying.
 - **Names come from the sign-in token,** which can be up to an hour old, and people can change their own display name in Supabase. A name is refreshed when that person next changes something. The id behind it can't be faked.
 - **Two processes migrating a SQLite file at once can fail.** Only tests and `dev:fake` use SQLite, with one process. Postgres is locked.
 - **Lists load whole.** This is fine for a few thousand records on one small instance. After that, tables need paging.
