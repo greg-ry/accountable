@@ -9,3 +9,4 @@
 - For a form that edits something the page can also change directly, such as a checkbox, check what is saved when the form is sent before the page has reloaded, and when that reload fails.
 - For anything saved in the background, check that a person who has scrolled away, or left the page and come back, still learns that it failed, and what it was.
 - When a control or an item in focus can move or go away, check where the keyboard goes, also when two go at once or the save is refused.
+- For a field that takes a number, a date or an amount, check what is saved for each way a person could type it, and in a browser set to a region with a decimal comma. The app refuses what it can't be sure of and never guesses.

@@ -37,3 +37,7 @@ One line per mistake: the change, then what went wrong.
 - mvp, pipeline and dashboard: tests checked the color tokens, not the colors the charts and headings use, so a wrong color would have passed.
 - mvp, pipeline and dashboard: a review reported a bug that a setting in our own code already prevented. The builder tried to see it fail first, and found out.
 - mvp, pipeline and dashboard: two moves at once locked the same rows in different orders, as the plan had asked. Tests on Postgres with two people at once caught it.
+- mvp, search: a deal's value typed as "45,000" was saved as $45 where a comma marks the decimals. Four reviews and all tests missed it, as they typed digits only and ran in US English. A walk by hand found it (now in `docs/REVIEW.md`).
+- mvp, search: a link in an open form was dropped without a word when a teammate deleted the record. The spec had the right message, and no test for this case.
+- mvp, search: a test for one layer lying over another could not fail, as the browser's `elementFromPoint` skips what lets clicks through.
+- mvp, search: each section was right on its own, and the walk through the whole app still found five defects between sections. Keep that walk as the last step of a change with more than one slice.
