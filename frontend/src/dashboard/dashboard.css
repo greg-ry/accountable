@@ -31,32 +31,39 @@
 
 .dashboard .sales {
   display: grid;
-  /* A longer amount than usual takes its room from the funnel. */
+  /* A longer amount than usual takes its room from the funnel, up to a point. */
   grid-template-columns: minmax(15rem, auto) minmax(0, 1fr);
   gap: 2rem;
 }
 
+/* As tall as the funnel, so that its last line is level with the last one there. */
 .figures {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 1.25rem;
-  align-content: start;
 }
 
-.dashboard .figures .number {
-  margin: 0;
+/* A digit is 0.6 of the font size wide, less the letter spacing. */
+.amount {
+  font-size: min(var(--size), var(--room) / (var(--length) * 0.585));
   font-weight: 600;
-  line-height: 1.15;
   white-space: nowrap;
 }
 
-.figures .open-value {
-  font-size: 2.125rem;
+.dashboard .figures .amount {
+  --room: 26vw;
+  margin: 0.125rem 0;
+  line-height: 1.15;
   letter-spacing: -0.05em;
 }
 
+.figures .open-value {
+  --size: 4rem;
+}
+
 .figures .expected-value {
-  font-size: 1.375rem;
-  letter-spacing: -0.04em;
+  --size: 2.5rem;
 }
 
 .funnel {
@@ -71,10 +78,15 @@
   font-size: inherit;
 }
 
-.funnel .number {
-  padding-right: 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
+.funnel li {
+  container-type: inline-size;
+}
+
+.funnel .amount {
+  --size: 1.0625rem;
+  --room: (100cqi - 0.5rem);
+  /* The same for a smaller amount, so that the lines below stay level. */
+  line-height: 1.5625rem;
 }
 
 .funnel-shape {
@@ -113,13 +125,19 @@
 }
 
 .chart {
-  height: 13rem;
-  margin-top: 0.75rem;
+  height: 14.375rem;
+  margin-top: 1rem;
 }
 
 /* This month's figure can reach into the panel's edge. */
 .chart svg {
   overflow: visible;
+}
+
+/* Clear of the amounts beside the chart. */
+.chart svg:focus-visible {
+  border-radius: 0.25rem;
+  outline-offset: 0.5rem;
 }
 
 .chart text {

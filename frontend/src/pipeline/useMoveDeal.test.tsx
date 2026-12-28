@@ -72,7 +72,7 @@ const settle = () =>
   });
 
 async function move(id: number, stage: Stage, beforeId: number | null = null) {
-  board.move({ id, stage, beforeId, today: TODAY });
+  board.move({ id, name: `Deal ${id}`, stage, beforeId, today: TODAY });
   await settle();
 }
 
@@ -117,7 +117,7 @@ it("sends two quick moves in turn, and the first answer keeps the second", async
   await succeed(1, 2, "negotiation");
   expect(server.loads).toBe(2);
   expect([names("proposal"), names("negotiation")]).toEqual([["A"], ["B"]]);
-  expect(board.error).toBeNull();
+  expect(board.failed).toBeUndefined();
 });
 
 it("puts back only the card whose move failed while another waits, and says why", async () => {
@@ -127,11 +127,21 @@ it("puts back only the card whose move failed while another waits, and says why"
   expect(server.loads).toBe(1);
   expect([names("new"), names("negotiation")]).toEqual([["A"], ["B"]]);
   expect(expectedRevenue(board.deals!)).toBe(160);
-  expect(board.error?.message).toBe(BUSY);
+  expect(board.failed?.error.message).toBe(BUSY);
 
   await succeed(1, 2, "negotiation");
   expect([names("new"), names("negotiation")]).toEqual([["A"], ["B"]]);
-  expect(board.error?.message).toBe(BUSY);
+  expect(board.failed?.error.message).toBe(BUSY);
+});
+
+it("names the deal of the latest move that failed", async () => {
+  await move(1, "proposal");
+  await move(2, "negotiation");
+  await refuse(0, 409, BUSY);
+  expect(board.failed?.name).toBe("Deal 1");
+  await refuse(1, 404, GONE);
+  expect(board.failed?.name).toBe("Deal 2");
+  expect(board.failed?.error.message).toBe(GONE);
 });
 
 it("keeps a saved move when the next one fails, before the reload has come", async () => {
@@ -170,15 +180,15 @@ it("reloads after a failed move, so a deleted deal's card goes away", async () =
   server.deals = [start[1]];
   await refuse(0, 404, GONE);
   expect(board.deals!.map(({ name }) => name)).toEqual(["B"]);
-  expect(board.error?.message).toBe(GONE);
+  expect(board.failed?.error.message).toBe(GONE);
 });
 
 it("takes the message away at the next move", async () => {
   await move(1, "proposal");
   await refuse(0, 409, BUSY);
-  expect(board.error).toBeTruthy();
+  expect(board.failed).toBeTruthy();
   await move(1, "proposal");
-  expect(board.error).toBeNull();
+  expect(board.failed).toBeUndefined();
 });
 
 it("shows what a teammate changed once the last move is saved", async () => {
@@ -205,7 +215,7 @@ it("says on the way back that a move failed while the person was elsewhere", asy
   await refuse(0, 409, BUSY);
   await comeBack();
   expect(names("new")).toEqual(["A", "B"]);
-  expect(board.error?.message).toBe(BUSY);
+  expect(board.failed?.error.message).toBe(BUSY);
 });
 
 it("says so however long the person was elsewhere", async () => {
@@ -215,7 +225,7 @@ it("says so however long the person was elsewhere", async () => {
   await refuse(0, 409, BUSY);
   await act(() => vi.advanceTimersByTimeAsync(60 * 60 * 1000));
   await comeBack();
-  expect(board.error?.message).toBe(BUSY);
+  expect(board.failed?.error.message).toBe(BUSY);
 });
 
 it("says so when the move fails after the person has come back", async () => {
@@ -223,8 +233,8 @@ it("says so when the move fails after the person has come back", async () => {
   await leave();
   await comeBack();
   expect(names("proposal")).toEqual(["A"]);
-  expect(board.error).toBeNull();
+  expect(board.failed).toBeUndefined();
   await refuse(0, 409, BUSY);
   expect(names("new")).toEqual(["A", "B"]);
-  expect(board.error?.message).toBe(BUSY);
+  expect(board.failed?.error.message).toBe(BUSY);
 });

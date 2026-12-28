@@ -6,7 +6,8 @@ import {
   type DropResult,
   type ResponderProvided,
 } from "@hello-pangea/dnd";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { messageFor } from "../api/client";
 import { stages } from "../api/labels";
 import { useDeals } from "../api/queries";
 import type { Deal, Stage } from "../api/types";
@@ -21,14 +22,14 @@ import { useMoveDeal } from "./useMoveDeal";
 
 export function PipelinePage() {
   const loaded = useDeals();
-  const { deals, move, isSaving, error: moveError } = useMoveDeal(loaded.data);
+  const { deals, move, isSaving, failed } = useMoveDeal(loaded.data);
   // During a drag the cards stay as they were when it began, as the library can't
   // follow one that a reload adds, moves or takes away.
   const [heldDeals, setHeldDeals] = useState<Deal[]>();
   const [addingAt, setAddingAt] = useState<Stage>();
   const shown = heldDeals ?? deals;
   // If the reload fails as well, why the card went back is what matters.
-  const error = moveError ?? loaded.error;
+  const error = failed?.error ?? loaded.error;
 
   // A card is drawn anew in another column, by its drop or by a refusal, and the
   // keyboard falls off it.
@@ -41,6 +42,15 @@ export function PipelinePage() {
       handleOf(id)?.focus();
     if (!isSaving && !heldDeals) cardWithKeyboard.current = undefined;
   });
+
+  // The message lies over the page, so a card in focus may have to move out from
+  // under it. Not during a drag, which has a scroll of its own.
+  useEffect(() => {
+    if (error && !heldDeals)
+      document
+        .querySelector(".board :focus")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [error, heldDeals]);
 
   const nameOf = (id: string) =>
     shown!.find((deal) => deal.id === Number(id))!.name;
@@ -76,7 +86,7 @@ export function PipelinePage() {
     const id = Number(draggableId);
     const stage = destination.droppableId as Stage;
     const beforeId = cardBelow(shown!, id, stage, destination.index);
-    move({ id, stage, beforeId, today: today() });
+    move({ id, name, stage, beforeId, today: today() });
   }
 
   return (
@@ -84,10 +94,7 @@ export function PipelinePage() {
       <div className="page-head pipeline-head">
         <h1>Pipeline</h1>
         {shown && <Totals deals={shown.filter(({ stage }) => isOpen(stage))} />}
-        {/* Beside the totals, so that a message never moves the board during a drag. */}
-        {(error || !shown) && (
-          <PageState error={error} missingText="This deal no longer exists." />
-        )}
+        {!shown && <PageState error={error} missingText="Page not found." />}
       </div>
       {shown && (
         <DragDropContext
@@ -107,6 +114,17 @@ export function PipelinePage() {
             ))}
           </div>
         </DragDropContext>
+      )}
+      {shown && error && (
+        <p role="alert" className="page-error board-message">
+          {failed && (
+            <>
+              <span className="failed-name">{failed.name}</span>
+              {" wasn't moved. "}
+            </>
+          )}
+          {messageFor(error)}
+        </p>
       )}
       {addingAt && (
         <DealDialog stage={addingAt} onClose={() => setAddingAt(undefined)} />

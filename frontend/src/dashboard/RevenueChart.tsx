@@ -12,6 +12,8 @@ import {
   ChartFigure,
   MonthTick,
   MonthTooltip,
+  TOOLTIP_PLACE,
+  TOP,
   type Month,
 } from "./ChartFigure";
 
@@ -31,7 +33,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
       <AreaChart
         data={months}
         aria-label={TITLE}
-        margin={{ top: 28, right, bottom: 0, left: 0 }}
+        margin={{ top: TOP, right, bottom: 0, left: 0 }}
       >
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis
@@ -54,6 +56,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
           tickFormatter={formatShortMoney}
         />
         <Tooltip
+          position={TOOLTIP_PLACE}
           content={(props) => <MonthTooltip {...props} figureOf={revenueOf} />}
           cursor={{ stroke: "var(--control-line)" }}
         />

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Dashboard } from "../api/types";
 import { detailsOf } from "../deals/stages";
-import { formatMoney } from "../ui/format";
+import { Amount } from "./Figures";
 
 /** How much of the value of all deals got as far as each stage. */
 export function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
@@ -30,7 +30,7 @@ export function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
                   )}
                 </div>
                 <h3>{detailsOf(stage).label}</h3>
-                <p className="number">{formatMoney(value)}</p>
+                <Amount dollars={value} />
                 <p className="soft">
                   {place === 0
                     ? "All deals"

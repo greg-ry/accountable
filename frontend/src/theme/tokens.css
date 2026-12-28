@@ -1,6 +1,7 @@
 :root {
   --page: #f0f4f5;
   --panel: #ffffff;
+  --lifted: #ffffff;
   --ink: #073b4c;
   --ink-soft: #456674;
   --line: #d9e3e6;
@@ -33,6 +34,7 @@
 [data-theme="dark"] {
   --page: #04232e;
   --panel: #000000;
+  --lifted: #1a3843;
   --ink: #cdd8db;
   --ink-soft: #92a8b0;
   --line: #17323c;

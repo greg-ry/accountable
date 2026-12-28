@@ -10,11 +10,15 @@ import {
   ChartFigure,
   MonthTick,
   MonthTooltip,
+  TOOLTIP_PLACE,
+  TOP,
   type Month,
 } from "./ChartFigure";
 
 const TITLE = "Deals won by month";
 const dealsOf = ({ deals_won }: Month) => String(deals_won);
+const dealsInWords = ({ deals_won }: Month) =>
+  `${deals_won} ${deals_won === 1 ? "deal" : "deals"}`;
 
 export function DealsWonChart({ months }: { months: Month[] }) {
   return (
@@ -27,7 +31,7 @@ export function DealsWonChart({ months }: { months: Month[] }) {
       <BarChart
         data={months}
         aria-label={TITLE}
-        margin={{ top: 28, right: 0, bottom: 0, left: 0 }}
+        margin={{ top: TOP, right: 0, bottom: 0, left: 0 }}
       >
         <XAxis
           dataKey="month"
@@ -38,7 +42,10 @@ export function DealsWonChart({ months }: { months: Month[] }) {
         />
         <YAxis hide domain={[0, "dataMax"]} />
         <Tooltip
-          content={(props) => <MonthTooltip {...props} figureOf={dealsOf} />}
+          position={TOOLTIP_PLACE}
+          content={(props) => (
+            <MonthTooltip {...props} figureOf={dealsInWords} />
+          )}
           cursor={{ fill: "var(--chart-area)", stroke: "none" }}
         />
         <Bar

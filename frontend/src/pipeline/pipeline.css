@@ -4,6 +4,10 @@
   max-width: none;
 }
 
+.pipeline-head h1 {
+  flex-shrink: 0;
+}
+
 .pipeline-head p {
   margin: 0;
 }
@@ -47,8 +51,9 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: -0.5rem 0;
-  padding: 0.5rem 0;
+  /* Less below, as the focus ring of "Add deal" is there. */
+  margin: -0.5rem 0 -0.25rem;
+  padding: 0.5rem 0 0.25rem;
   background: var(--page);
 }
 
@@ -100,10 +105,11 @@
   outline-offset: 2px;
 }
 
-/* Clear of the heading when the keyboard scrolls one into sight. */
+/* Clear of the heading and the message when the keyboard scrolls one into sight. */
+.column > button,
 .card-place,
 .card a {
-  scroll-margin-top: 7.5rem;
+  scroll-margin: 7.5rem 0 3.5rem;
 }
 
 .card {
@@ -114,6 +120,7 @@
 }
 
 .card.lifted {
+  background: var(--lifted);
   rotate: -2deg;
   box-shadow: 0 0.75rem 1.5rem var(--shadow);
 }
@@ -140,4 +147,31 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
   font-size: 0.875rem;
+}
+
+/* Always in sight. At the end of the page it lies in the space below the board. */
+.board-message {
+  position: fixed;
+  z-index: 1;
+  bottom: 0.375rem;
+  left: 2rem;
+  max-width: calc(100vw - 4rem);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--lifted);
+  box-shadow: 0 0.25rem 1rem var(--shadow);
+  /* What is under it can still be clicked, and takes a card. */
+  pointer-events: none;
+}
+
+/* Cut short, so that the message stays on one line. */
+.failed-name {
+  display: inline-block;
+  max-width: min(20rem, 25vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }

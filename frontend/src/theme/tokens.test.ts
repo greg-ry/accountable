@@ -54,6 +54,20 @@ it.each([
 it.each([
   ["light", light],
   ["dark", dark],
+])("%s text on a card in hand meets WCAG AA", (_mode, t) => {
+  for (const text of ["--ink", "--ink-soft", "--error"])
+    expect(contrast(t[text], t["--lifted"]), text).toBeGreaterThanOrEqual(4.5);
+});
+
+it("makes a card in hand lighter than the others in dark", () => {
+  expect(luminance(dark["--lifted"])).toBeGreaterThan(
+    luminance(dark["--page"]),
+  );
+});
+
+it.each([
+  ["light", light],
+  ["dark", dark],
 ])("%s outlines of controls stand out from their panel", (_mode, t) => {
   expect(contrast(t["--control-line"], t["--panel"])).toBeGreaterThanOrEqual(3);
 });

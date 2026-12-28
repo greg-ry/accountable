@@ -128,24 +128,56 @@ test("a chart shows a month's figures by pointing and with the arrow keys", asyn
   await expect(heard).toBeEmpty();
   await expect(tip).toHaveAttribute("aria-hidden", "true");
   const firstStatus = (await heard.elementHandle())!;
-  const textOf = async () => {
-    const shown = await tip.textContent();
-    expect(await firstStatus.textContent()).toBe(shown);
-    return shown!.replace(" $", "$");
-  };
+  const texts = async () =>
+    [await tip.textContent(), await firstStatus.textContent()].map((text) =>
+      text!.replace(" $", "$"),
+    );
 
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width - 60, box.y + box.height / 2);
-  await expect.poll(textOf).toBe(rows[12]);
+  await expect.poll(texts).toEqual([rows[12], rows[12]]);
   await page.mouse.move(0, 0);
   await expect(tip).toBeHidden();
   await expect(heard).toBeEmpty();
 
   await chart.focus();
   await page.keyboard.press("ArrowRight");
-  await expect.poll(textOf).toBe(rows[2]);
+  await expect.poll(texts).toEqual([rows[2], rows[2]]);
   await page.keyboard.press("ArrowLeft");
-  await expect.poll(textOf).toBe(rows[1]);
+  await expect.poll(texts).toEqual([rows[1], rows[1]]);
+});
+
+test("the box with a month's figure is above the bars, and says deals", async ({
+  page,
+}) => {
+  await page.route("**/api/dashboard?*", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const months = data.months.map((month: object, place: number) => ({
+      ...month,
+      deals_won: place === 1 ? 2 : 1,
+    }));
+    await route.fulfill({ response, json: { ...data, months } });
+  });
+  await signIn(page);
+  const deals = part(page, "Deals won by month");
+  const tip = deals.locator(".chart-tooltip");
+  await deals.getByRole("application").focus();
+  await expect(tip).toHaveText(/ 1 deal$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(tip).toHaveText(/ 2 deals$/);
+  const number = deals.locator(".chart svg text", { hasText: /^2$/ });
+  const bottomOf = async (box: Locator) => {
+    const { y, height } = (await box.boundingBox())!;
+    return y + height;
+  };
+  const top = (await number.boundingBox())!.y;
+  await expect.poll(() => bottomOf(tip)).toBeLessThanOrEqual(top);
+  // Below the chart's name.
+  const name = deals.getByRole("heading");
+  expect((await tip.boundingBox())!.y).toBeGreaterThanOrEqual(
+    await bottomOf(name),
+  );
 });
 
 for (const [motion, moves] of [
@@ -245,7 +277,7 @@ for (const [name, from] of [
   });
 }
 
-for (const width of [1280, 1920]) {
+for (const width of [1024, 1280, 1920]) {
   test(`very long text and amounts fit a window ${width} pixels wide`, async ({
     page,
   }) => {
@@ -259,7 +291,7 @@ for (const width of [1280, 1920]) {
         contact: null,
         deal: { id: 1, name: "b".repeat(200) },
       };
-      const billion = { deals: 1, value: 99_000_000_000 };
+      const billion = { deals: 1, value: 1_234_567_890_123 };
       await route.fulfill({
         response,
         json: {
@@ -286,6 +318,19 @@ for (const width of [1280, 1920]) {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(beyond).toBeLessThanOrEqual(0);
+    // An amount never breaks inside, however long.
+    for (const amount of await page.locator(".sales .number").all()) {
+      const { lines, isCut } = await amount.evaluate((p) => {
+        const text = document.createRange();
+        text.selectNodeContents(p);
+        return {
+          lines: text.getClientRects().length,
+          isCut: p.scrollWidth > p.clientWidth,
+        };
+      });
+      expect(lines).toBe(1);
+      expect(isCut).toBe(false);
+    }
     const revenue = part(page, "Revenue won by month");
     const panel = (await revenue.boundingBox())!;
     const figure = (await revenue
@@ -293,11 +338,6 @@ for (const width of [1280, 1920]) {
       .getByText("$990,000,000")
       .boundingBox())!;
     expect(figure.x + figure.width).toBeLessThan(panel.x + panel.width);
-    const amounts = page.locator(".funnel .number");
-    for (const amount of await amounts.all()) {
-      const isCut = await amount.evaluate((p) => p.scrollWidth > p.clientWidth);
-      expect(isCut).toBe(false);
-    }
   });
 }
 

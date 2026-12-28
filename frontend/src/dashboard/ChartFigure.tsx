@@ -76,6 +76,10 @@ export function ChartFigure({
   );
 }
 
+/** Leaves room for the month's box above the highest point. */
+export const TOP = 50;
+export const TOOLTIP_PLACE = { y: -6 };
+
 /** The month and its exact figure, for pointing and the arrow keys. */
 export function MonthTooltip({
   active,

@@ -269,7 +269,9 @@ test.describe("when a move fails", () => {
     const top = (await column(page, "New").boundingBox())!.y;
     await pickUp(page, "Board Fail Test");
     await dropAtTopOf(page, firstCard(page, "Qualified"));
-    await expect(page.getByRole("alert")).toHaveText(detail);
+    await expect(page.getByRole("alert")).toHaveText(
+      `Board Fail Test wasn't moved. ${detail}`,
+    );
     await expect(cardNames(page, "New").first()).toHaveText("Board Fail Test");
     expect((await column(page, "New").boundingBox())!.y).toBe(top);
 
@@ -316,10 +318,85 @@ test.describe("when a move fails", () => {
   test("the keyboard goes back with the card", async ({ page }) => {
     const refuse = await moveThatWaits(page, "Board Back Test");
     refuse();
-    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Board Back Test wasn't moved. Try again.",
+    );
     await expect(
       column(page, "New").getByRole("group", { name: "Board Back Test" }),
     ).toBeFocused();
+  });
+
+  test("the message is in sight down a long column, and hides nothing for good", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await openBoard(page);
+    await page.route("**/api/deals/*/move", (route) =>
+      route.fulfill({ status: 409, json: { detail: "Try again." } }),
+    );
+    const heard = page.locator("[aria-live=assertive]");
+    const cards = column(page, "Won").getByRole("group");
+    const moved = cards.nth(-3);
+    await moved.focus();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(400);
+    await page.keyboard.press("Space");
+    await expect(heard).toHaveText(/^Picked up/);
+    await page.keyboard.press("ArrowUp");
+    await expect(heard).toHaveText(/ is at place/);
+    await page.keyboard.press("Space");
+    const message = page.getByRole("alert");
+    await expect(message).toBeInViewport({ ratio: 1 });
+
+    const overlap = async (part: Locator) => {
+      const [box, over] = [
+        (await part.boundingBox())!,
+        (await message.boundingBox())!,
+      ];
+      return box.y + box.height - over.y;
+    };
+    // Each card in turn, down to the last one.
+    for (const place of [-6, -5, -4, -3, -2, -1]) {
+      await cards.nth(place).focus();
+      await expect.poll(() => overlap(cards.nth(place))).toBeLessThan(0);
+    }
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => overlap(page.locator(".board"))).toBeLessThan(0);
+  });
+
+  test("the message makes room for the card in focus", async ({ page }) => {
+    const refuse = await moveThatWaits(page, "Board Cover Test");
+    const focused = column(page, "Won").getByRole("group").nth(4);
+    await focused.focus();
+    // To the bottom edge of the window, where the message will be.
+    await focused.evaluate((card) =>
+      scrollBy(0, card.getBoundingClientRect().bottom - innerHeight + 5),
+    );
+    refuse();
+    const message = page.getByRole("alert");
+    await expect(message).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = (await focused.boundingBox())!;
+        return box.y + box.height - (await message.boundingBox())!.y;
+      })
+      .toBeLessThan(0);
+  });
+
+  test("the title stays whole beside a message in a narrow window", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.route("**/api/deals", (route) =>
+      route.fulfill({
+        status: 409,
+        json: { detail: "Try again. ".repeat(30) },
+      }),
+    );
+    await signIn(page);
+    await page.getByRole("link", { name: "Pipeline" }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    const title = page.getByRole("heading", { name: "Pipeline" });
+    expect((await title.boundingBox())!.height).toBeLessThan(40);
   });
 
   test("the keyboard goes back with the card after a drag that held it up", async ({
@@ -329,7 +406,9 @@ test.describe("when a move fails", () => {
     const dragged = await firstCard(page, "Lost").getAttribute("aria-label");
     await pickUp(page, dragged!);
     refuse();
-    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Board Later Test wasn't moved. Try again.",
+    );
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect(
@@ -348,7 +427,9 @@ test.describe("when a move fails", () => {
     await pickUp(page, dragged!);
     await expect(moved).not.toBeFocused();
     refuse();
-    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Board Mid Drag Test wasn't moved. Try again.",
+    );
     await expect(moved).not.toBeFocused();
     await page.keyboard.press("Escape");
     await page.mouse.up();
@@ -361,7 +442,9 @@ test.describe("when a move fails", () => {
     const add = column(page, "Lost").getByRole("button", { name: "Add deal" });
     await add.focus();
     refuse();
-    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Board Gone On Test wasn't moved. Try again.",
+    );
     await expect(add).toBeFocused();
   });
 
@@ -375,7 +458,9 @@ test.describe("when a move fails", () => {
     refuse();
     await answered;
     await openBoard(page);
-    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(page.getByRole("alert")).toHaveText(
+      "Board Away Test wasn't moved. Try again.",
+    );
 
     await openUserMenu(page);
     await signOut(page);
@@ -403,7 +488,7 @@ test.describe("when a move fails", () => {
     await pickUp(page, "Board Gone Test");
     await dropAtTopOf(page, firstCard(page, "Qualified"));
     await expect(page.getByRole("alert")).toHaveText(
-      "This deal no longer exists.",
+      "Board Gone Test wasn't moved. This deal no longer exists.",
     );
     await expect(card(page, "Board Gone Test")).toBeHidden();
   });
@@ -490,6 +575,26 @@ test("the headings stay in sight down a long column", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: stage, exact: true }),
     ).toBeInViewport();
+});
+
+test("the focus ring of Add deal shows whole, also when the page is scrolled", async ({
+  page,
+}) => {
+  await signIn(page);
+  await openBoard(page);
+  const add = column(page, "Won").getByRole("button", { name: "Add deal" });
+  const heading = column(page, "Won").locator(".stage-top");
+  for (const scrolled of [0, 600]) {
+    await page.evaluate((y) => scrollTo(0, y), scrolled);
+    await page.keyboard.press("Tab");
+    await add.focus();
+    await expect(add).toHaveCSS("outline-width", "2px");
+    const covered = (await heading.boundingBox())!;
+    // The ring is 2 pixels wide, 2 pixels away.
+    const ringTop = (await add.boundingBox())!.y - 4;
+    expect(ringTop).toBeGreaterThanOrEqual(covered.y + covered.height);
+    await add.blur();
+  }
 });
 
 test.describe("with no connection", () => {

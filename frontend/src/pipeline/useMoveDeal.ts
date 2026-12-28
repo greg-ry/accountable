@@ -9,6 +9,8 @@ import { moveCard } from "./board";
 
 type Move = {
   id: number;
+  /** For the message if it fails, as the deal may be gone by then. */
+  name: string;
   stage: Stage;
   beforeId: number | null;
   /** The person's own date at the drop. */
@@ -32,9 +34,12 @@ export function useMoveDeal(loaded: Deal[] | undefined) {
     select: (mutation) => mutation.state.variables as Move,
   });
   // Not in the page's own state, as the person may be elsewhere when a move fails.
-  const errors = useMutationState({
+  const failures = useMutationState({
     filters: { mutationKey: MOVE, status: "error" },
-    select: (mutation) => mutation.state.error,
+    select: ({ state }) => ({
+      name: (state.variables as Move).name,
+      error: state.error!,
+    }),
   });
 
   const { mutate } = useMutation({
@@ -76,6 +81,6 @@ export function useMoveDeal(loaded: Deal[] | undefined) {
     deals: loaded && waiting.reduce(applyMove, loaded),
     move,
     isSaving: waiting.length > 0,
-    error: errors.at(-1) ?? null,
+    failed: failures.at(-1),
   };
 }
