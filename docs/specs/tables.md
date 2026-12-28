@@ -31,9 +31,9 @@ A page that can't load tries once more by itself before it says so. If a table, 
 - No connection: "Can't reach Accountable. Check your connection and try again."
 - Something wrong in the app: "Something went wrong. Try again."
 - A field the app refuses, with no message of its own: "Check the fields and try again."
-- A record that is gone: "This organization no longer exists.", or contact, or deal, with a link to the list, such as "Go to organizations".
+- A record that is gone: "This organization no longer exists.", or contact, or deal, with a link to the list, such as "Go to organizations". If its page was already open, the page stays as it was, with that message above it, and a form open on it stays open with what was typed.
 - Two people changing the same records at the same moment, so that only one could be saved: "Someone else was changing the same records. Try again."
-- An organization or contact chosen in a form that is gone, or is deleted while saving: "That organization no longer exists. Choose another.", or contact.
+- An organization or contact chosen in a form that is gone: the list shows "Deleted organization" as the choice, and Save says "That organization no longer exists. Choose another." beside it, until another or None is chosen. The same for a contact, and when it goes while the form is open. If it is deleted while saving, the message is above the buttons. The form never changes the choice by itself.
 - Any other link to a record that was deleted while saving: "Something this record links to has just been deleted. Reload and try again."
 - A computer whose date is more than a day from the date in UTC, when moving a card on the pipeline or opening the dashboard: "Your computer's date looks wrong. Correct it, then try again."
 - An address that isn't a page: "Page not found.", with the link "Go to the home page".

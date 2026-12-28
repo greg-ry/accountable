@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { itemOf, note } from "../testing/activities";
 import { ana, ben } from "../testing/contacts";
 import { fleet, training } from "../testing/deals";
 import { renderPage } from "../testing/renderPage";
@@ -9,14 +10,18 @@ const factOf = (term: string) =>
 
 const DEALS = "GET /api/deals";
 
+// What the page was given, which a test can change while it is open.
+let served: Record<string, unknown>;
+
 async function show(contact = ana, answers: Record<string, unknown> = {}) {
-  renderPage(`/contacts/${contact.id}`, {
+  served = {
     [`GET /api/contacts/${contact.id}`]: contact,
     [`GET /api/contacts/${contact.id}/history`]: [],
     [`GET /api/contacts/${contact.id}/timeline`]: [],
     [DEALS]: [],
     ...answers,
-  });
+  };
+  renderPage(`/contacts/${contact.id}`, served);
   await screen.findByRole("heading", { name: contact.name });
 }
 
@@ -88,6 +93,35 @@ it("deletes and goes to the list", async () => {
   );
   await screen.findByText(/^No contacts yet/);
   expect(window.location.pathname).toBe("/contacts");
+});
+
+it("keeps an open form with what was typed when the contact turns out to be gone", async () => {
+  const follow = { ...note, follow_up_on: "2026-03-06" };
+  let answerTick!: () => void;
+  await show(ana, {
+    "GET /api/contacts/5/timeline": [itemOf(follow)],
+    "GET /api/contacts": [ana],
+    "GET /api/organizations": [{ id: 7, name: "Acme" }],
+    "PUT /api/activities/2/done": () =>
+      new Promise((resolve) => {
+        answerTick = () => resolve({ ...follow, done: true });
+      }),
+  });
+  // The page loads again once the tick is saved, which is after the form opens.
+  fireEvent.click(await screen.findByRole("checkbox"));
+  await vi.waitFor(() => expect(answerTick).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Add deal" }));
+  fireEvent.change(screen.getByLabelText("Name"), {
+    target: { value: "Typed before" },
+  });
+  served["GET /api/contacts/5"] = new Response("{}", { status: 404 });
+  await act(async () => answerTick());
+  expect(
+    await screen.findByRole("link", { name: "Go to contacts" }),
+  ).toBeTruthy();
+  expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe(
+    "Typed before",
+  );
 });
 
 it("says a deleted contact no longer exists and links to the list", async () => {

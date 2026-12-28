@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
-import { ApiError } from "../api/client";
 import { useRecord } from "../api/queries";
 import type { Audit } from "../api/types";
 import { AddedBy } from "./AddedBy";
@@ -44,7 +43,6 @@ function RecordView<T extends { name: string } & Audit>({
   const { data: record, error } = useRecord<T>(path);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const isGone = error instanceof ApiError && error.status === 404;
   const problem = (
     <PageState
       error={error}
@@ -56,7 +54,7 @@ function RecordView<T extends { name: string } & Audit>({
       }
     />
   );
-  if (!record || isGone) return problem;
+  if (!record) return problem;
 
   return (
     <>
@@ -79,7 +77,7 @@ function RecordView<T extends { name: string } & Audit>({
           </button>
         </div>
       </div>
-      {/* Above what couldn't be reloaded, which may be out of date. */}
+      {/* Above what couldn't be reloaded, also if it is gone, or an open form would go with it. */}
       {error && problem}
       <div className="record">
         <section className="panel" aria-labelledby="details">

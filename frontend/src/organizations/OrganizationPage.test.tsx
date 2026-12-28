@@ -304,13 +304,13 @@ async function saveThenReloadWith(reload: Response) {
   await act(() => vi.advanceTimersByTimeAsync(10_000));
 }
 
-it("says so when the record disappears after it was shown", async () => {
+it("says so above the details when the record disappears after it was shown", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   await saveThenReloadWith(new Response("{}", { status: 404 }));
   expect(screen.getByRole("alert").textContent).toContain(
     "This organization no longer exists.",
   );
-  expect(screen.queryByRole("heading", { name: "Acme" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Acme" })).toBeTruthy();
 });
 
 it("keeps the old details, with a message above, when a reload fails", async () => {

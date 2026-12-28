@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useRecord } from "../api/queries";
 import type { Ref } from "../api/types";
 
@@ -7,21 +8,23 @@ const LABELS = { organization: "Organization", contact: "Contact" };
 export function LinkField({
   kind,
   owner,
-  chosen,
+  chosen: chosenAtFirst,
   className,
 }: {
   kind: "organization" | "contact";
   /** What the form saves. */
   owner: "contact" | "deal";
+  /** Only to begin with, as it can go from the record while the form is open. */
   chosen?: number;
   className?: string;
 }) {
+  const [chosen, setChosen] = useState(chosenAtFirst);
   const {
     data: records,
     error,
     isFetching,
   } = useRecord<Ref[]>(`/api/${kind}s`);
-  // A list loaded earlier can lack the chosen one, and the select would then say none.
+  // Deleted, or added after the list was loaded.
   const isMissing =
     chosen !== undefined && !records?.some(({ id }) => id === chosen);
 
@@ -44,8 +47,20 @@ export function LinkField({
   return (
     <label className={className}>
       {LABELS[kind]}
-      <select name={`${kind}_id`} defaultValue={chosen ?? ""}>
+      <select
+        name={`${kind}_id`}
+        value={chosen ?? ""}
+        onChange={({ target }) => setChosen(Number(target.value) || undefined)}
+        // On every render, as the list can change too.
+        ref={(select) =>
+          select?.setCustomValidity(
+            isMissing ? `That ${kind} no longer exists. Choose another.` : "",
+          )
+        }
+      >
         <option value="">None</option>
+        {/* Without it the select would say None, and save that. */}
+        {isMissing && <option value={chosen}>Deleted {kind}</option>}
         {[...records]
           .sort((a, b) => a.name.localeCompare(b.name, "en"))
           .map(({ id, name }) => (
