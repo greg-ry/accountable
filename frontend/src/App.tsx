@@ -1,7 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router";
+import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import { newQueryClient } from "./api/queries";
 import { SignIn } from "./auth/SignIn";
 import { signOut } from "./auth/signOut";
@@ -19,14 +19,24 @@ import { watchSystemTheme } from "./theme/theme";
 import { NotFoundPage } from "./ui/NotFoundPage";
 import { PageState } from "./ui/PageState";
 
-// By itself, as its drag and drop library is large.
+// By themselves, as their libraries for charts and for drag and drop are large.
+const DashboardPage = lazy(() =>
+  import("./dashboard/DashboardPage").then(
+    ({ DashboardPage }) => ({ default: DashboardPage }),
+    notLoaded,
+  ),
+);
 const PipelinePage = lazy(() =>
   import("./pipeline/PipelinePage").then(
     ({ PipelinePage }) => ({ default: PipelinePage }),
-    // Such as with no connection. Without this the whole app would go blank.
-    () => ({ default: PageNotLoaded }),
+    notLoaded,
   ),
 );
+
+// Such as with no connection. Without this the whole app would go blank.
+function notLoaded() {
+  return { default: PageNotLoaded };
+}
 
 function PageNotLoaded() {
   return (
@@ -78,27 +88,19 @@ function SignedIn({ user }: { user: User }) {
           <UserMenu user={user} onSignOut={signOut} />
         </header>
         <main>
-          <Routes>
-            <Route
-              path="/"
-              element={<Navigate to="/organizations" replace />}
-            />
-            <Route path="/organizations" element={<OrganizationsPage />} />
-            <Route path="/organizations/:id" element={<OrganizationPage />} />
-            <Route path="/contacts" element={<ContactsPage />} />
-            <Route path="/contacts/:id" element={<ContactPage />} />
-            <Route path="/deals" element={<DealsPage />} />
-            <Route path="/deals/:id" element={<DealPage />} />
-            <Route
-              path="/pipeline"
-              element={
-                <Suspense fallback={<PageState error={null} missingText="" />}>
-                  <PipelinePage />
-                </Suspense>
-              }
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Suspense fallback={<PageState error={null} missingText="" />}>
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/organizations" element={<OrganizationsPage />} />
+              <Route path="/organizations/:id" element={<OrganizationPage />} />
+              <Route path="/contacts" element={<ContactsPage />} />
+              <Route path="/contacts/:id" element={<ContactPage />} />
+              <Route path="/deals" element={<DealsPage />} />
+              <Route path="/deals/:id" element={<DealPage />} />
+              <Route path="/pipeline" element={<PipelinePage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </main>
       </BrowserRouter>
     </QueryClientProvider>

@@ -10,7 +10,7 @@ Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitle
 
 Added `docs/IMPROVE.md`, the harness improvement step that AGENTS.md says to follow at the end of every stage and slice, after the review fixes and before the merge.
 
-Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors) and `theme.ts` (saves the choice in localStorage). The choice is made in the user menu. An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, following the device, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, chosen in the menu, remembered after reload, set before the body is drawn). Still to do, once the sections exist: use the tokens in every section, dark chart colors, and the e2e tests for every page, dialogs, charts and console errors.
+Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors) and `theme.ts` (saves the choice in localStorage). The choice is made in the user menu. An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, following the device, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, chosen in the menu, remembered after reload, set before the body is drawn). Still to do: the e2e tests of dark mode for every page and dialog.
 
 Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `docs/REVIEW.md` and ponytail-review; `.claude/hooks/reviewer-bash.mjs` limits its shell to commands that read) and `ui-check` (checks the running app in the browser). The ponytail-review skill is copied into `.claude/skills/` (MIT), and the project settings turn on the Playwright plugin. `ui-check` also uses `ui-design-kit`, a personal skill that is not in the repo.
 
@@ -24,7 +24,7 @@ Added sign-in and the user menu (`docs/changes/multi-user/`). The tables show wh
 
 Added the sample data (`backend/sample_data.py`), which a new database gets once, when the app first starts on it, and the commands that put it back (`backend/seed.py`).
 
-Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history. There is no Home page any more: `/` goes to Organizations.
+Added the CRM foundation and its first section, Organizations (slice 1 of `docs/changes/mvp/plan.md`): the tables, the API with who added and changed each record and its history, the table with add, edit and delete, and a page for each organization with its details and history.
 
 Added Contacts and Deals (slice 2 of `docs/changes/mvp/plan.md`): each has its API, its table with add, edit and delete, and a page for each record with its details and history. An organization's page lists its contacts and deals, and a contact's page lists their deals, each with a button to add one.
 
@@ -36,10 +36,10 @@ Added activities, timelines and follow-ups (slice 3 of `docs/changes/mvp/plan.md
 - **Frontend:** `frontend/src/activities/` has `Timeline` (the part of a record's page), `TimelineEntry` (one activity or change of stage, which can link to its record), `FollowUp` (the date, how late it is, and the box to mark it done), `ActivityDialog` and `DeleteActivity`. `formatDateTime` in `frontend/src/ui/format.ts` shows "Today, 10:42 AM" and leaves out the current year.
 - **Tests:** `e2e/activities.spec.ts` follows a call from logging to deleting it, and checks very long descriptions.
 
-Added the pipeline board, and the API of the dashboard, whose page is still to come (slice 4 of `docs/changes/mvp/plan.md`). `POST /api/deals/{id}/move` in `backend/deals.py` moves a card on the board. `save_record` in `backend/records.py` updates a record once only: its comment says why, and a new route should do the same. `GET /api/dashboard?today=` in `backend/dashboard.py` gives all the figures and lists of the dashboard.
+Added the pipeline board and the dashboard, which is the landing page at `/` (slice 4 of `docs/changes/mvp/plan.md`). `POST /api/deals/{id}/move` in `backend/deals.py` moves a card on the board. `save_record` in `backend/records.py` updates a record once only: its comment says why, and a new route should do the same. `GET /api/dashboard?today=` in `backend/dashboard.py` gives all the figures and lists of the dashboard.
 
-- **Frontend:** `frontend/src/pipeline/` has the board. `moveCard` in `board.ts` must give the same result as the move route, so change the two together. `useMoveDeal` shows a move before it is saved, sends moves one after the other, and reloads after the last one. `App.tsx` loads the page with `lazy`, as `@hello-pangea/dnd` is large.
-- **Tests:** `e2e/pipeline.spec.ts` drags cards by mouse and by keyboard, and makes moves fail.
+- **Frontend:** `frontend/src/pipeline/` has the board. `moveCard` in `board.ts` must give the same result as the move route, so change the two together. `useMoveDeal` shows a move before it is saved, sends moves one after the other, and reloads after the last one. `App.tsx` loads the page with `lazy`, as `@hello-pangea/dnd` is large. `frontend/src/dashboard/` has the dashboard, loaded the same way, as Recharts is large. `ChartFigure` gives a chart its heading, its table for screen readers, its tooltip and its months. The funnel is CSS, not Recharts. `FollowUps` keeps the keyboard's place when a follow-up leaves the list, and shares `useFollowUp` with the timeline.
+- **Tests:** `e2e/pipeline.spec.ts` drags cards by mouse and by keyboard, and makes moves fail. `e2e/dashboard.spec.ts` wins a deal and follows its value to the dashboard, and reads the charts by mouse and keyboard.
 
 ## Running the app
 

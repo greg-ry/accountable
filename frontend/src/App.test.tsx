@@ -1,7 +1,10 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
+// The app loads it lazily. Loaded here first, so that no test waits for it.
+import "./dashboard/DashboardPage";
 import { sections } from "./sections";
+import { noSales } from "./testing/dashboard";
 import { fakeDevice } from "./theme/fakeDevice";
 
 const state = vi.hoisted(() => ({
@@ -56,13 +59,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("leads from the home address to the organizations", async () => {
+it("shows the dashboard at the home address", async () => {
+  fetchMock.mockImplementation(async () => Response.json(noSales));
   open("/");
   expect(
-    await screen.findByRole("heading", { name: "Organizations" }),
+    await screen.findByRole("heading", { name: "Dashboard" }),
   ).toBeTruthy();
-  expect(window.location.pathname).toBe("/organizations");
-  await screen.findByText(/^No organizations yet/);
+  expect(window.location.pathname).toBe("/");
+  await screen.findByText("No deals yet.");
+  const nav = within(screen.getByRole("navigation"));
+  const current = nav
+    .getAllByRole("link")
+    .filter((link) => link.hasAttribute("aria-current"));
+  expect(current.map((link) => link.textContent)).toEqual(["Dashboard"]);
 });
 
 it("shows the top bar, with a link to each section that is built", async () => {
@@ -75,12 +84,14 @@ it("shows the top bar, with a link to each section that is built", async () => {
   ).toBeTruthy();
   const links = banner.getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
+    "Dashboard",
     "Organizations",
     "Contacts",
     "Deals",
     "Pipeline",
   ]);
-  expect(links[0].getAttribute("aria-current")).toBe("page");
+  expect(links[0].getAttribute("aria-current")).toBeNull();
+  expect(links[1].getAttribute("aria-current")).toBe("page");
 });
 
 it.each(sections)("has a page for $label", ({ path }) => {

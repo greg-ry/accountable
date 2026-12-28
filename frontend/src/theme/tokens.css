@@ -24,6 +24,9 @@
   --stage-lost-ink: #073b4c;
   --shadow: rgb(7 59 76 / 20%);
   --backdrop: rgb(4 35 46 / 55%);
+  --chart: #073b4c;
+  --chart-past: #6f8b96;
+  --chart-area: #e3ebee;
   color-scheme: light;
 }
 
@@ -53,6 +56,9 @@
   --stage-lost-ink: #ffffff;
   --shadow: rgb(0 0 0 / 60%);
   --backdrop: rgb(4 35 46 / 55%);
+  --chart: #cdd8db;
+  --chart-past: #68828c;
+  --chart-area: #0d2028;
   color-scheme: dark;
 }
 

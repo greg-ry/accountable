@@ -2,6 +2,11 @@ import type { Page } from "@playwright/test";
 import { expect, signIn, test } from "./sign-in.ts";
 
 // Every test shares one database, so each uses a name of its own.
+async function openOrganizations(page: Page) {
+  await signIn(page);
+  await page.getByRole("link", { name: "Organizations" }).click();
+}
+
 async function addOrganization(page: Page, name: string, industry: string) {
   await page.getByRole("button", { name: "Add organization" }).click();
   await page.getByLabel("Name").fill(name);
@@ -17,7 +22,7 @@ const rowOf = (page: Page, name: string) =>
 const names = (page: Page) => page.locator("tbody").getByRole("link");
 
 test("add, find, sort, edit, reload and delete", async ({ page }) => {
-  await signIn(page);
+  await openOrganizations(page);
   await addOrganization(page, "Zebra Table Test", "Alpha industry");
   await addOrganization(page, "Aardvark Table Test", "Beta industry");
   const zebra = rowOf(page, "Zebra Table Test");
@@ -68,7 +73,7 @@ test("add, find, sort, edit, reload and delete", async ({ page }) => {
 });
 
 async function openOrganization(page: Page, name: string) {
-  await signIn(page);
+  await openOrganizations(page);
   await addOrganization(page, name, "Alpha industry");
   await page.getByRole("link", { name }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
@@ -149,7 +154,7 @@ test("a very long name wraps without squeezing the other columns", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await signIn(page);
+  await openOrganizations(page);
   const name = `Kite ${"a".repeat(195)}`;
   await addOrganization(page, name, "Kite industry");
   const nameBox = await page.getByRole("link", { name }).boundingBox();
@@ -167,7 +172,7 @@ test("the content is as wide as the top bar on a large screen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
-  await signIn(page);
+  await openOrganizations(page);
   const panel = await page.locator(".panel").boundingBox();
   const userMenu = await page
     .getByRole("button", { name: /^User menu/ })

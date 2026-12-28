@@ -5,6 +5,8 @@ import {
   formatDateTime,
   formatDay,
   formatDateTimeInText,
+  formatMonth,
+  formatShortMoney,
   formatShortDate,
   formatWebsite,
   formatMoney,
@@ -27,6 +29,7 @@ describe.each([
   it("shows a date as written", () => {
     vi.stubEnv("TZ", zone);
     expect(formatDate("2026-03-01")).toBe("Mar 1, 2026");
+    expect(formatMonth("2026-03")).toBe("Mar 2026");
   });
 
   it("takes today from the person's own clock", () => {
@@ -110,4 +113,15 @@ it("can show a year typed with two digits, so that it can be put right", () => {
   const at = fromLocalInput("0026-03-01T10:00");
   expect(toLocalInput(at)).toBe("0026-03-01T10:00");
   expect(formatDateTime(at, new Date())).toMatch(/^Mar 1, 26, 10:00/);
+});
+
+it.each([
+  [0, "$0"],
+  [400, "$400"],
+  [1250, "$1.25k"],
+  [75_000, "$75k"],
+  [1_200_000, "$1.2M"],
+  [3_000_000_000, "$3B"],
+])("shortens %d dollars to %s", (dollars, shown) => {
+  expect(formatShortMoney(dollars)).toBe(shown);
 });

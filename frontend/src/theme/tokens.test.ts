@@ -70,6 +70,17 @@ it.each([
   }
 });
 
+it.each([
+  ["light", light],
+  ["dark", dark],
+])("%s charts stand out from their panel, with readable text", (_mode, t) => {
+  for (const mark of ["--chart", "--chart-past"])
+    expect(contrast(t[mark], t["--panel"]), mark).toBeGreaterThanOrEqual(3);
+  // The line, and this month's figure, can be over the area under the line.
+  expect(contrast(t["--chart"], t["--chart-area"])).toBeGreaterThanOrEqual(3);
+  expect(contrast(t["--ink"], t["--chart-area"])).toBeGreaterThanOrEqual(4.5);
+});
+
 it("has a color of its own for every stage in both modes", () => {
   for (const tokensOf of [light, dark]) {
     const colors = stages.map(({ id }) => tokensOf[`--stage-${id}`]);
