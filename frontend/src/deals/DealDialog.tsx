@@ -7,6 +7,7 @@ import { addDays, today } from "../ui/format";
 import { DATE_RANGE, REQUIRED_NAME } from "../ui/inputProps";
 import { LinkField, linkIn } from "../ui/LinkField";
 import { RecordDialog } from "../ui/RecordDialog";
+import { problemWithDollars, readChance, readDollars } from "./numbers";
 import { detailsOf, isOpen } from "./stages";
 
 type DealDialogProps = {
@@ -38,10 +39,10 @@ export function DealDialog({
       name: String(form.get("name")),
       organization_id: linkIn(form, "organization"),
       contact_id: linkIn(form, "contact"),
-      value: Number(form.get("value")),
+      value: readDollars(String(form.get("value")))!,
       stage: closing.stage,
       // Not from the form, which leaves out an input that is turned off.
-      probability: Number(closing.chance),
+      probability: readChance(closing.chance)!,
       close_date: closing.date,
     });
   }
@@ -82,23 +83,32 @@ export function DealDialog({
       <label>
         Value in US dollars
         <input
-          type="number"
+          inputMode="numeric"
+          autoComplete="off"
           className="number"
           name="value"
-          required
-          min={0}
-          max={1_000_000_000}
-          defaultValue={deal?.value ?? 0}
+          defaultValue={(deal?.value ?? 0).toLocaleString("en-US")}
+          // So that typing replaces the 0 instead of adding to it.
+          onFocus={({ target }) => target.value === "0" && target.select()}
+          onChange={({ target }) =>
+            target.setCustomValidity(problemWithDollars(target.value))
+          }
         />
       </label>
       <label>
         Chance of closing, %
         <input
-          type="number"
+          // On every render, as choosing a stage changes the chance too.
+          ref={(input) =>
+            input?.setCustomValidity(
+              readChance(closing.chance) === null
+                ? "Enter a whole number from 0 to 100."
+                : "",
+            )
+          }
+          inputMode="numeric"
+          autoComplete="off"
           className="number"
-          required
-          min={0}
-          max={100}
           disabled={!isOpen(closing.stage)}
           value={closing.chance}
           onChange={(event) => closing.setChance(event.target.value)}

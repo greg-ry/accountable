@@ -39,7 +39,11 @@ A new deal starts at New, $0, 10%, closing 30 days from today, by the person's o
 
 Organization and contact are lists by name, with None. Every contact is offered, whatever the organization, and choosing one doesn't change the other. While a list loads, the form says "Loading organizations…" or "Loading contacts…" in its place, and if it can't be loaded, "Organizations can't be loaded, so this deal's organization stays as it is.", or the same for contacts. Saving then keeps what the deal had.
 
-A value, chance or date that is empty or out of range isn't saved. The close date can be in the years 2000 to 2099. The browser says why, in its own words, beside the field.
+The value is typed as `45000`, `45,000`, `$45,000`, `45 000` or `1,250,000`, and an editing form shows it as `45,000`. Anything else, such as `45.000`, `45.50`, `4,5000` or a value below 0, isn't saved, as the app never guesses. A message beside the field says "Enter whole dollars, such as 45,000." Above the limit it says "Enter $1,000,000,000 at most." This is the same in every browser and region. A value of 0, as in a new deal, is selected when the field gets the keyboard, so typing replaces it.
+
+A chance that isn't a whole number from 0 to 100 isn't saved either: "Enter a whole number from 0 to 100."
+
+A close date that is empty, or outside the years 2000 to 2099, isn't saved. The browser says why, in its own words, beside the field.
 
 ## Deleting
 
