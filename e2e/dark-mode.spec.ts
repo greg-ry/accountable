@@ -87,3 +87,58 @@ test("system on a dark device is dark before the body is drawn", async ({
   await saveChoice(page, "system");
   expect(await themeWhenBodyAppears(page)).toBe("dark");
 });
+
+for (const [theme, panel, border] of [
+  ["Light", "rgb(255, 255, 255)", "rgb(111, 139, 150)"],
+  ["Dark", "rgb(0, 0, 0)", "rgb(104, 130, 140)"],
+] as const)
+  test(`a box to tick has the panel's color and a border that shows in ${theme}`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await openUserMenu(page);
+    await chooseTheme(page, theme);
+    await page.keyboard.press("Escape");
+    const boxStyle = (name: RegExp) =>
+      page
+        .getByRole("checkbox", { name })
+        .first()
+        .evaluate((box) => {
+          const { appearance, backgroundColor, borderTopColor } =
+            getComputedStyle(box);
+          const { width, height } = box.getBoundingClientRect();
+          return { appearance, backgroundColor, borderTopColor, width, height };
+        });
+    const unticked = {
+      // Without this the browser paints its own gray over the color.
+      appearance: "none",
+      backgroundColor: panel,
+      borderTopColor: border,
+    };
+    // On the dashboard, in a timeline and in a form.
+    const done = page.getByRole("checkbox", { name: /^Done: / }).first();
+    await done.waitFor();
+    expect(await boxStyle(/^Done: /)).toEqual({
+      ...unticked,
+      width: 18,
+      height: 18,
+    });
+    const record = page.locator(".follow-ups li p a").first();
+    await record.click();
+    const small = { ...unticked, width: 16, height: 16 };
+    await page
+      .getByRole("checkbox", { name: /^Follow up/ })
+      .first()
+      .waitFor();
+    expect(await boxStyle(/^Follow up/)).toEqual(small);
+    await page.getByRole("button", { name: "Log activity" }).click();
+    await page.getByLabel("Follow-up date").fill("2026-03-06");
+    expect(await boxStyle(/^Follow-up done/)).toEqual(small);
+    await page.getByLabel("Follow-up done").check();
+    // Ticked, it is the browser's own, with a tick, at the same size.
+    expect(await boxStyle(/^Follow-up done/)).toMatchObject({
+      appearance: "auto",
+      width: 16,
+      height: 16,
+    });
+  });

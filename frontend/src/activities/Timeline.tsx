@@ -3,6 +3,7 @@ import { activityLabels } from "../api/labels";
 import { useRecord } from "../api/queries";
 import type { Activity, TimelineItem } from "../api/types";
 import { formatDateTimeInText } from "../ui/format";
+import { AfterReload } from "../ui/AfterReload";
 import { PageState } from "../ui/PageState";
 import { ActivityDialog } from "./ActivityDialog";
 import { DeleteActivity } from "./DeleteActivity";
@@ -70,10 +71,16 @@ export function Timeline({ path }: { path: string }) {
       </section>
       {open?.form === "log" && <ActivityDialog {...parent} onClose={close} />}
       {open?.form === "edit" && (
-        <ActivityDialog
-          activity={latest(open.activity, items)}
+        <AfterReload
+          title="Edit activity"
+          path={`${path}/timeline`}
           onClose={close}
-        />
+        >
+          <ActivityDialog
+            activity={latest(open.activity, items)}
+            onClose={close}
+          />
+        </AfterReload>
       )}
       {open?.form === "delete" && (
         <DeleteActivity

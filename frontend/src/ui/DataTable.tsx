@@ -2,21 +2,23 @@ import {
   columnFilteringFeature,
   createFilteredRowModel,
   createSortedRowModel,
+  functionalUpdate,
   globalFilteringFeature,
   rowSortingFeature,
   tableFeatures,
   useTable,
   type ColumnDef,
   type Header,
+  type SortingState,
 } from "@tanstack/react-table";
 import {
   isValidElement,
   useMemo,
-  useState,
   type ReactNode,
   type ThHTMLAttributes,
 } from "react";
 import "./ui.css";
+import { useInAddress } from "./useInAddress";
 
 type Value = string | number | null;
 
@@ -69,7 +71,8 @@ export function DataTable<T extends { id: number }>({
   emptyText,
   filter,
 }: DataTableProps<T>) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useInAddress("search");
+  const [sorting, setSorting] = useSorting(columns);
   const columnDefs = useMemo(() => columns.map(toColumnDef), [columns]);
   const columnById = new Map(columns.map((column) => [column.id, column]));
   const table = useTable<Features, T>({
@@ -77,9 +80,9 @@ export function DataTable<T extends { id: number }>({
     columns: columnDefs,
     data: filter ? rows.filter(filter.keeps) : rows,
     getRowId: (row) => String(row.id),
-    initialState: { sorting: [{ id: columns[0].id, desc: false }] },
     enableSortingRemoval: false,
-    state: { globalFilter: search.trim().toLowerCase() },
+    state: { globalFilter: search.trim().toLowerCase(), sorting },
+    onSortingChange: (next) => setSorting(functionalUpdate(next, sorting)),
     getColumnCanGlobalFilter: () => true,
     globalFilterFn: (row, columnId, wanted: string) =>
       textOf(columnById.get(columnId)!, row.original).includes(wanted),
@@ -124,7 +127,7 @@ export function DataTable<T extends { id: number }>({
                     {column.numeric ? (
                       contentOf(column, row)
                     ) : (
-                      <div className="cell">{contentOf(column, row)}</div>
+                      <TextCell>{contentOf(column, row)}</TextCell>
                     )}
                   </td>
                 ))}
@@ -159,6 +162,27 @@ export function DataTable<T extends { id: number }>({
       </p>
     </>
   );
+}
+
+function TextCell({ children }: { children: ReactNode }) {
+  const hasLongWord = /\S{21}/.test(textIn(children));
+  return (
+    <div className={hasLongWord ? "cell long-word" : "cell"}>{children}</div>
+  );
+}
+
+/** In the address as "value", or "-value" for down. By the first column if it isn't there. */
+function useSorting<T>(
+  columns: Column<T>[],
+): [SortingState, (next: SortingState) => void] {
+  const [inAddress, setInAddress] = useInAddress("sort");
+  const desc = inAddress.startsWith("-");
+  const id = inAddress.slice(desc ? 1 : 0);
+  const isKnown = columns.some((column) => column.id === id);
+  return [
+    [isKnown ? { id, desc } : { id: columns[0].id, desc: false }],
+    ([{ id, desc }]) => setInAddress(desc ? `-${id}` : id),
+  ];
 }
 
 const SORT_ARROWS = { asc: "↑", desc: "↓" };

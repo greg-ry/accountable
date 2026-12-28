@@ -254,8 +254,81 @@ it.each([
   expect(closeDate().max).toBe(today);
 });
 
+const VALUE = "Value in US dollars";
+const NOT_DOLLARS = "Enter whole dollars, such as 45,000.";
+const NOT_A_CHANCE = "Enter a whole number from 0 to 100.";
+
 it.each([
-  ["Value in US dollars", ["", "-1", "10.5", "1000000001"]],
+  ["45000", 45000],
+  ["45,000", 45000],
+  ["$45,000", 45000],
+  ["45 000", 45000],
+])("saves a value typed as %s as %i", async (typed, value) => {
+  await openLoaded({ deal: fleet });
+  fill(VALUE, typed);
+  await save();
+  expect(saved).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ value }),
+  );
+});
+
+it("shows a saved value as 124,000, and saves it unchanged", async () => {
+  await openLoaded({ deal: fleet });
+  expect(field(VALUE).value).toBe("124,000");
+  await save();
+  expect(saved).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ value: 124000 }),
+  );
+});
+
+it.each([
+  [VALUE, "", NOT_DOLLARS],
+  [VALUE, "45.000", NOT_DOLLARS],
+  [VALUE, "-5", NOT_DOLLARS],
+  [VALUE, "1,000,000,001", "Enter $1,000,000,000 at most."],
+  [CHANCE, "", NOT_A_CHANCE],
+  [CHANCE, "7,5", NOT_A_CHANCE],
+  [CHANCE, "101", NOT_A_CHANCE],
+])("says what is wrong with a %s of %j", async (name, typed, message) => {
+  await openLoaded({ deal: fleet });
+  fill(name, typed);
+  await save();
+  expect(field(name).validationMessage).toBe(message);
+  expect(saved).not.toHaveBeenCalled();
+  fill(name, "50");
+  await save();
+  expect(saved).toHaveBeenCalledOnce();
+});
+
+it("forgets a wrong chance when a stage fills in another, and brings it back with its stage", async () => {
+  await openLoaded({ deal: fleet });
+  fill(CHANCE, "7,5");
+  expect(chance().validationMessage).toBe(NOT_A_CHANCE);
+  fill("Stage", "negotiation");
+  expect(chance().value).toBe("75");
+  expect(chance().validationMessage).toBe("");
+  fill("Stage", "proposal");
+  expect(chance().value).toBe("7,5");
+  expect(chance().validationMessage).toBe(NOT_A_CHANCE);
+});
+
+it("selects a new deal's 0 when its field gets the keyboard, but not a value", async () => {
+  await openLoaded();
+  const input = field(VALUE);
+  const selected = () =>
+    input.value.slice(input.selectionStart!, input.selectionEnd!);
+  act(() => input.focus());
+  expect(input.value).toBe("0");
+  expect(selected()).toBe("0");
+  act(() => input.blur());
+  fill(VALUE, "45,000");
+  input.setSelectionRange(2, 2);
+  act(() => input.focus());
+  expect(selected()).toBe("");
+});
+
+it.each([
+  [VALUE, ["", "-1", "10.5", "1000000001"]],
   [CHANCE, ["", "-1", "10.5", "101"]],
   ["Close date", ["", "1999-12-31", "2100-01-01"]],
 ])("doesn't save a wrong %s", async (name, wrongValues) => {

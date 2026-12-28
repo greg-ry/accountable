@@ -1,4 +1,6 @@
-.stage-name {
+/* On one line in a full table. */
+.stage-name,
+.close-date {
   white-space: nowrap;
 }
 

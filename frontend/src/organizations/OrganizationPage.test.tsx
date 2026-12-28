@@ -155,7 +155,7 @@ it("edits in the dialog, then shows the saved values", async () => {
   expect(screen.getByRole("dialog", { name: "Edit Acme" })).toBeTruthy();
   await act(async () => click("Save"));
   expect(await screen.findByRole("heading", { name: "Acme Ltd" })).toBeTruthy();
-  expect(screen.queryByRole("dialog")).toBeNull();
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it("deletes, goes to the list and never asks for the record again", async () => {
@@ -304,13 +304,13 @@ async function saveThenReloadWith(reload: Response) {
   await act(() => vi.advanceTimersByTimeAsync(10_000));
 }
 
-it("says so when the record disappears after it was shown", async () => {
+it("says so above the details when the record disappears after it was shown", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   await saveThenReloadWith(new Response("{}", { status: 404 }));
   expect(screen.getByRole("alert").textContent).toContain(
     "This organization no longer exists.",
   );
-  expect(screen.queryByRole("heading", { name: "Acme" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Acme" })).toBeTruthy();
 });
 
 it("keeps the old details, with a message above, when a reload fails", async () => {

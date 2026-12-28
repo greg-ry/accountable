@@ -10,6 +10,10 @@ main {
   padding: 1.5rem 2rem 3rem;
 }
 
+main:focus {
+  outline: none;
+}
+
 h1 {
   margin: 0 0 1.25rem;
   font-size: 1.75rem;
@@ -21,6 +25,14 @@ a {
   color: inherit;
   text-decoration-color: var(--control-line);
   text-underline-offset: 0.2em;
+}
+
+.for-screen-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .panel {

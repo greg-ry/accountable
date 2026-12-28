@@ -4,7 +4,7 @@
 
 **Goal:** Build the sales CRM: organizations, contacts, deals, activities, a pipeline board, a dashboard, search and history, shared by a signed-in team.
 
-**Architecture:** FastAPI routes under `/api` read and write Postgres through SQLAlchemy Core. Every write goes through one small module that also records who did it and the history. The React app loads each list once with TanStack Query, sorts and searches it in the browser, and reloads after each change.
+**Architecture:** FastAPI routes under `/api` read and write Postgres through SQLAlchemy Core. Every write goes through one small module that also records who did it and the history. The React app loads each list once with TanStack Query, sorts and searches it in the browser, and reloads after each change and when the person comes back to the window.
 
 **Tech Stack:** FastAPI, SQLAlchemy Core, Alembic, Postgres (SQLite in tests); React 19, Vite, React Router, TanStack Query and Table, Recharts, @hello-pangea/dnd; pytest, Vitest, Playwright.
 
@@ -16,7 +16,7 @@ Every task includes this section.
 
 - In `docs/changes/mvp/plan.md`, read "Data model", "API" and "Postgres and SQLite" in full, and any other task yours mentions. Read `AGENTS.md`, `docs/STANDARDS.md`, `docs/BRAND.md` for UI work, and the files in `docs/specs/` for your area.
 - Never run anything against the live database. Never run `npm run dev`, `npm start` or `npm run seed`, as they use `.env`. Never read `.env`. To see the app, use `npm run dev:fake`, and to reset its data, `npm run seed:fake` (from Task 3).
-- No raw SQL in `backend/`. Use SQLAlchemy Core, for check constraints and the Postgres lock too. The one exception is `PRAGMA foreign_keys=ON` on SQLite.
+- No raw SQL in `backend/`. Use SQLAlchemy Core, for check constraints and the Postgres lock too. There are two exceptions: `PRAGMA foreign_keys=ON` on SQLite, and `ALTER TABLE … ENABLE ROW LEVEL SECURITY` through `sa.DDL` in a migration, as neither SQLAlchemy nor Alembic has a function for it.
 - Everything works the same on SQLite and Postgres. Follow "Postgres and SQLite" below.
 - Every API route goes on the `api` router in `backend/main.py`, which refuses anyone signed out. Who did something comes from `current_user`, never from the request.
 - Commit the transaction before the route returns: use `with writing(user) as write:` inside the route, not a FastAPI dependency.
@@ -24,7 +24,7 @@ Every task includes this section.
 - Every test runs in under a second, and passes on any date and in any time zone. Pass `today` or `now` in. Don't read the clock in a function that calculates.
 - `npm run check` must pass at the end of every task: at least 80% coverage, complexity at most 15. Don't weaken a check.
 - Colors live only in `frontend/src/theme/tokens.css`, in light and dark. Text meets WCAG AA (4.5:1, or 3:1 for large text, icons and chart marks). Add each new color pair to `tokens.test.ts`.
-- Use the exact words in `docs/specs/`. On screen, probability is called "Chance of closing". Numbers and money use JetBrains Mono. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
+- Use the exact words in `docs/specs/`. On screen, probability is called "Chance of closing". Numbers and money use JetBrains Mono, except amounts within a sentence of the History. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
 - Don't use a native `alert` or `confirm`. Every control works by keyboard.
 - Add only the dependencies listed under "New dependencies". Look up current docs with Context7 before using React Router 8, TanStack Table 9, TanStack Query 5, Recharts 3 or @hello-pangea/dnd 18. Table 9 differs a lot from version 8.
 - Write the tests first and watch them fail. Name a test for exactly what it checks.
@@ -519,7 +519,7 @@ PageState(props: { error: Error | null; missingText: string })  // loading when 
   - `test_health.py`: with `Accept: text/html`, `/organizations/5` gives `index.html`; with `Accept: */*`, `/assets/gone.js` and `/api/nothing` give 404; `/api/health/` is still a 404.
   - `e2e/organizations.spec.ts`: add, find by searching, sort, edit, reload and still there, delete after the dialog asks. Sample rows show `Sample data`; the new one shows `Ada Example`. Cancel in the delete dialog keeps the record.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement the shell.** Use `BrowserRouter` inside `App`, below `SessionGate`, so that a link opened signed out leads to its page after signing in. Make one `QueryClient` per signed-in person, keyed by user id, with `refetchOnWindowFocus: false`, and one retry for a failed load unless the answer was a 4xx. Remove the Home page and `useConnection`; keep `/api/health`, which Playwright and ui-check use. In `backend/main.py` replace the static mount with `app.frontend("/", directory=dist)`, FastAPI's own way to serve a single-page app, and create the app with `redirect_slashes=False`.
+- [ ] **Step 3: Implement the shell.** Use `BrowserRouter` inside `App`, below `SessionGate`, so that a link opened signed out leads to its page after signing in. Make one `QueryClient` per signed-in person, keyed by user id, which reloads what is on screen when the person comes back to the window, and one retry for a failed load unless the answer was a 4xx. Remove the Home page and `useConnection`; keep `/api/health`, which Playwright and ui-check use. In `backend/main.py` replace the static mount with `app.frontend("/", directory=dist)`, FastAPI's own way to serve a single-page app, and create the app with `redirect_slashes=False`.
 - [ ] **Step 4: Update the end-to-end helpers.** `signIn` waits for the user menu button, not `Connected`. Set `workers: 1` in `playwright.config.ts`, as every test shares one database. Add to the shared `test` a check that fails on any console error or page error, with an option `expectedErrors: RegExp[]` for tests that cause a 400 or 401 on purpose. Put this check and the one for other hosts in one function, `watch(context: BrowserContext, expectedErrors: RegExp[])`, so that a test with two people can use it for both. In `user-menu.spec.ts`, tab until the menu button has focus, as links now come before it, block `**/api/**` in the 401 test so that it works on any page, and put the tabbing test's extra button at the start of `main`, not the end.
 - [ ] **Step 5: Implement the Organizations table and dialog.** Clicking a name opens `/organizations/:id`, which Task 6 builds; until then it shows the not found page.
 - [ ] **Step 6: Run** `npm run check`. Expected: PASS. **Commit** `Build: navigation and the Organizations table`.
@@ -819,7 +819,7 @@ Read "Rules for deals" under "API".
 **Interfaces:**
 
 - Consumes: the dashboard route, `TimelineEntry` with `showRecord`, `FollowUp`, `isOverdue`.
-- Produces: `useDashboard()`; `ChartFigure(props: { title: string; columns: string[]; rows: string[][]; children: ReactNode })`, a heading and a chart, with the same figures as a table for screen readers.
+- Produces: `useDashboard()`; `ChartFigure(props: { title: string; unit: string; months: Month[]; figureOf(month: Month): string; children: ReactElement })`, a heading and a chart, with the same figures as a table for screen readers.
 
 The approved mockup decides the layout and which chart shows what. There must be a line chart, a bar chart and a visual of the pipeline. By default, revenue by month is the line, deals won by month the bars, and the funnel the pipeline visual. If the mockup differs, change the components, not the API.
 
@@ -907,7 +907,7 @@ It is a labelled search input with a list of ordinary links under it, grouped by
 
 - **The live database changes when this is merged and deployed,** or when someone runs `npm run dev` on one of these branches: the new tables are made and the sample data is added. No agent does that. The owner decides when.
 - **`npm run seed` can wipe the team's data.** It names the database, needs `yes` typed in a terminal, and replaces everything in one transaction, so a failure changes nothing.
-- **Supabase's Data API must stay off,** as `docs/STATUS.md` says. The new tables have no row-level security, so with it on, anyone with the publishable key could reach them. Only the owner can check this, and should before deploying.
+- **Supabase's Data API must stay off,** as `docs/STATUS.md` says. Migration 0003 also turns on row-level security for every table, with no policies, so with the Data API on, someone with the publishable key would still read and change nothing. That is the second lock, not a reason to leave the first one open. A new table needs it in its own migration; a test on Postgres fails without it. Only the owner can check the Data API, and should before deploying.
 - **Names come from the sign-in token,** which can be up to an hour old, and people can change their own display name in Supabase. A name is refreshed when that person next changes something. The id behind it can't be faked.
 - **Two processes migrating a SQLite file at once can fail.** Only tests and `dev:fake` use SQLite, with one process. Postgres is locked.
 - **Lists load whole.** This is fine for a few thousand records on one small instance. After that, tables need paging.

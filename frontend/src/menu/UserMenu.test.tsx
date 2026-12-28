@@ -27,7 +27,7 @@ const radio = (name: string) =>
 it("shows the initials, name and email", () => {
   render(<UserMenu user={ada} onSignOut={() => {}} />);
   const button = screen.getByRole("button", {
-    name: "User menu for Ada Lovelace",
+    name: "User menu for Ada Lovelace, AL",
   });
   expect(button.textContent).toBe("AL");
   expect(screen.getByText("Ada Lovelace")).toBeTruthy();

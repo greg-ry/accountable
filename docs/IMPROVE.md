@@ -37,3 +37,12 @@ One line per mistake: the change, then what went wrong.
 - mvp, pipeline and dashboard: tests checked the color tokens, not the colors the charts and headings use, so a wrong color would have passed.
 - mvp, pipeline and dashboard: a review reported a bug that a setting in our own code already prevented. The builder tried to see it fail first, and found out.
 - mvp, pipeline and dashboard: two moves at once locked the same rows in different orders, as the plan had asked. Tests on Postgres with two people at once caught it.
+- mvp, search: a deal's value typed as "45,000" was saved as $45 where a comma marks the decimals. Four reviews and all tests missed it, as they typed digits only and ran in US English. A walk by hand found it (now in `docs/REVIEW.md`).
+- mvp, search: a link in an open form was dropped without a word when a teammate deleted the record. The spec had the right message, and no test for this case.
+- mvp, search: a test for one layer lying over another could not fail, as the browser's `elementFromPoint` skips what lets clicks through.
+- mvp, search: each section was right on its own, and the walk through the whole app still found five defects between sections. Keep that walk as the last step of a change with more than one slice.
+- mvp, final review: no table had row-level security, so one switch in Supabase was all that protected customer data. Four slice reviews missed it, though the plan named the risk. A test now reads every table from Postgres's catalog, so a new table without it fails.
+- mvp, final review: the Postgres tests connected as a superuser, whom Postgres lets past its access rules, so they couldn't have shown a fault in them. They now use an ordinary role.
+- mvp, final review: a page left open could undo a teammate's work from hours before. The same kind of mistake as the edit form in the activities slice, but the rule in `docs/REVIEW.md` covered only changes on the same page (now widened).
+- mvp, final review: two tests expected a dialog to be gone at once, and failed only on a busy computer. Wait for whatever closes after a save.
+- mvp, final review: a test measured the scrollbar, which macOS gives no width without a mouse, so it failed once the mouse was unplugged. A test sets what it needs from the computer itself.

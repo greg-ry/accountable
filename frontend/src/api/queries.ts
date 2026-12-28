@@ -1,4 +1,5 @@
 import {
+  focusManager,
   QueryClient,
   useMutation,
   useQuery,
@@ -6,6 +7,17 @@ import {
 } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
 import type { Contact, Deal, Organization } from "./types";
+
+// TanStack only hears a tab being shown again. A window beside another one is never
+// hidden, and what it shows can be just as old.
+focusManager.setEventListener((comeBack) => {
+  const reload = () => comeBack();
+  const events = ["visibilitychange", "focus"];
+  for (const event of events) window.addEventListener(event, reload);
+  return () => {
+    for (const event of events) window.removeEventListener(event, reload);
+  };
+});
 
 const isRefusal = (error: Error) =>
   error instanceof ApiError && error.status >= 400 && error.status < 500;
@@ -17,7 +29,6 @@ export function newQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         networkMode,
-        refetchOnWindowFocus: false,
         retry: (failures, error) => failures < 1 && !isRefusal(error),
       },
       mutations: { networkMode },

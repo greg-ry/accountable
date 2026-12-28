@@ -4,7 +4,7 @@ import type { Activity, Dashboard } from "../api/types";
 import { call, note } from "../testing/activities";
 import { noSales, sales } from "../testing/dashboard";
 import { fleet } from "../testing/deals";
-import { renderPage } from "../testing/renderPage";
+import { comeBack, renderPage } from "../testing/renderPage";
 // The app loads it lazily. Loaded here first, so that no test waits for it.
 import "./DashboardPage";
 
@@ -69,10 +69,10 @@ it("shows each stage's value and its share of New", async () => {
   const stages = inPart("Value reaching each stage").getAllByRole("listitem");
   expect(stages.map((stage) => stage.textContent)).toEqual([
     "New$918,000All deals",
-    "Qualified$742,00081% of New",
-    "Proposal$561,00061% of New",
-    "Negotiation$338,00037% of New",
-    "Won$1,000under 1% of New",
+    "Qualified$742,00081% of\u00a0New",
+    "Proposal$561,00061% of\u00a0New",
+    "Negotiation$338,00037% of\u00a0New",
+    "Won$1,000under 1% of\u00a0New",
   ]);
 });
 
@@ -80,7 +80,7 @@ it("shows a share of nothing as 0%, when every deal is worth $0", async () => {
   const funnel = sales.funnel.map((stage) => ({ ...stage, value: 0 }));
   await show({ ...sales, funnel });
   const stages = inPart("Value reaching each stage").getAllByRole("listitem");
-  expect(stages[1].textContent).toBe("Qualified$00% of New");
+  expect(stages[1].textContent).toBe("Qualified$00% of\u00a0New");
   expect(stages[4].outerHTML).not.toContain("NaN");
 });
 
@@ -244,6 +244,18 @@ it("doesn't skip a follow-up when an earlier one leaves at the same time", async
   await tick(1);
   expect(names()).toEqual(["Done: Task 3", "Done: Task 4"]);
   expect(document.activeElement).toBe(boxes()[0]);
+});
+
+it("keeps the keyboard's place when a teammate finished that follow-up while the person was away", async () => {
+  let left = [1, 2, 3].map((id) => toDo(id));
+  await show(() => withFollowUps(left));
+  boxes()[1].focus();
+  left = [left[0], left[2]];
+  await comeBack();
+  await vi.waitFor(() =>
+    expect(names()).toEqual(["Done: Task 1", "Done: Task 3"]),
+  );
+  expect(document.activeElement).toBe(boxes()[1]);
 });
 
 it("moves the keyboard to the one before when the last is marked done", async () => {

@@ -20,3 +20,4 @@ HTMLDialogElement.prototype.close = function () {
 
 // jsdom draws nothing, so it has nowhere to scroll to.
 Element.prototype.scrollIntoView = () => {};
+window.scrollTo = () => {};

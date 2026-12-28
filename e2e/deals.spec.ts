@@ -62,6 +62,57 @@ test("add, search, sort by value, change stage, reload, history and delete", asy
   await expect(zelda).toBeHidden();
 });
 
+// The browser of a person in Poland marks decimals with a comma, not thousands.
+for (const locale of ["en-US", "pl-PL"])
+  test.describe(`in a ${locale} browser`, () => {
+    test.use({ locale });
+
+    test("a deal's value and chance are saved as they were typed, or not at all", async ({
+      page,
+    }) => {
+      await signIn(page);
+      await page.getByRole("link", { name: "Deals" }).click();
+      await page.getByRole("button", { name: "Add deal" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Name").fill(`Typed Value ${locale}`);
+      const value = dialog.getByLabel("Value in US dollars");
+      const chance = dialog.getByLabel("Chance of closing, %");
+      const save = dialog.getByRole("button", { name: "Save" });
+
+      // Typed over the 0, which a click selects.
+      await value.click();
+      await page.keyboard.type("45.000");
+      await expect(value).toHaveValue("45.000");
+      await save.click();
+      await expect(value).toBeFocused();
+      const message = value.evaluate(
+        (input: HTMLInputElement) => input.validationMessage,
+      );
+      expect(await message).toBe("Enter whole dollars, such as 45,000.");
+
+      await value.press("ControlOrMeta+a");
+      await page.keyboard.type("45,000");
+      await chance.press("ControlOrMeta+a");
+      await page.keyboard.type("7,5");
+      await save.click();
+      await expect(chance).toBeFocused();
+      await expect(dialog).toBeVisible();
+      await chance.press("ControlOrMeta+a");
+      await page.keyboard.type("75");
+      await save.click();
+      await expect(dialog).toBeHidden();
+
+      const deal = rowOf(page, `Typed Value ${locale}`);
+      await expect(deal).toContainText("$45,000");
+      await expect(deal).toContainText("75%");
+      await deal.getByRole("button", { name: /^Edit/ }).click();
+      await expect(value).toHaveValue("45,000");
+      await save.click();
+      await expect(dialog).toBeHidden();
+      await expect(deal).toContainText("$45,000");
+    });
+  });
+
 test("a deal won in the form is at 100% and can't close in the future", async ({
   page,
 }) => {

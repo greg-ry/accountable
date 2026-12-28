@@ -42,13 +42,20 @@ try {
     ...["-e", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:17"],
   );
   await waitUntilItAnswers();
+  // The app's tables belong to an ordinary user, as row-level security never
+  // stops a superuser. The rights it gets are for tests that play someone else,
+  // or that make two saves wait for each other.
+  const psql = ["exec", name, "psql", "-h", "127.0.0.1", "-U", "postgres"];
+  docker(...psql, "-c", "CREATE ROLE owner LOGIN CREATEROLE");
+  docker(...psql, "-c", "GRANT SET ON PARAMETER deadlock_timeout TO owner");
+  docker(...psql, "-c", "CREATE DATABASE accountable OWNER owner");
   const address = docker("port", name, "5432/tcp");
   const tests = spawnSync("uv", ["run", "pytest", "--no-cov"], {
     cwd: `${import.meta.dirname}/..`,
     stdio: "inherit",
     env: {
       ...process.env,
-      TEST_POSTGRES_URL: `postgresql+psycopg://postgres@${address}/postgres`,
+      TEST_POSTGRES_URL: `postgresql+psycopg://owner@${address}/accountable`,
     },
   });
   process.exitCode = tests.status ?? 1;
