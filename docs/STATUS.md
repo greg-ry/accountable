@@ -10,7 +10,7 @@ Added `.github/workflows/ci.yml`: one job, `check`, on every push. It runs gitle
 
 Added `docs/IMPROVE.md`, the harness improvement step that AGENTS.md says to follow at the end of every stage and slice, after the review fixes and before the merge.
 
-Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors) and `theme.ts` (saves the choice in localStorage). The choice is made in the user menu. An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, following the device, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, chosen in the menu, remembered after reload, set before the body is drawn). Still to do: the e2e tests of dark mode for every page and dialog.
+Started dark mode (`docs/changes/dark-mode/`): `frontend/src/theme/` has `tokens.css` (the light and dark colors) and `theme.ts` (saves the choice in localStorage). The choice is made in the user menu. An inline script in `frontend/index.html` sets dark before first paint. Tests: unit tests in `frontend/src/theme/` (storage, following the device, WCAG AA contrast, no color outside `tokens.css`) and `e2e/dark-mode.spec.ts` (default light, chosen in the menu, remembered after reload, set before the body is drawn). `e2e/every-page.spec.ts` checks the pages and dialogs in both modes.
 
 Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `docs/REVIEW.md` and ponytail-review; `.claude/hooks/reviewer-bash.mjs` limits its shell to commands that read) and `ui-check` (checks the running app in the browser). The ponytail-review skill is copied into `.claude/skills/` (MIT), and the project settings turn on the Playwright plugin. `ui-check` also uses `ui-design-kit`, a personal skill that is not in the repo.
 
@@ -45,6 +45,12 @@ Added the search box in the top bar (tasks 19 and 20 of `docs/changes/mvp/plan.m
 
 - **Frontend:** `frontend/src/search/SearchBox.tsx` is in the top bar in `App.tsx`. It keeps no results once its list closes, so they are never out of date. Choosing a result gives focus to `<main>`.
 - **Tests:** `SearchBox.test.tsx` checks slow answers, the keys and input methods with a fake clock. `e2e/search.spec.ts` checks real focus, what lies over what, and the top bar at three widths.
+
+Added the whole-app checks (task 21 of `docs/changes/mvp/plan.md`), which are end-to-end tests.
+
+- `e2e/every-page.spec.ts` opens every section, a page of each kind of record, the add, delete and log activity dialogs, the search results and the sign-in screen, each in light and in dark. It checks them with axe (`@axe-core/playwright`, WCAG 2.1 A and AA), for scrolling sideways at 1280 pixels, and for console errors. A new section is included by itself; add a new kind of page or dialog to its list. axe can't judge the text in the charts, whose colors `tokens.test.ts` and `e2e/dashboard.spec.ts` check.
+- `e2e/two-people.spec.ts` has Ada and Sam work at the same time, each in a browser context of their own.
+- `e2e/sign-in.spec.ts` opens every address signed out, and a link to a record.
 
 ## Running the app
 
