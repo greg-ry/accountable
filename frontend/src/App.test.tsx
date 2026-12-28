@@ -87,7 +87,7 @@ it("shows the top bar, with a link to each section that is built", async () => {
   const banner = within(screen.getByRole("banner"));
   expect(banner.getByText("Accountable")).toBeTruthy();
   expect(
-    banner.getByRole("button", { name: "User menu for ada@example.com" }),
+    banner.getByRole("button", { name: "User menu for ada@example.com, A" }),
   ).toBeTruthy();
   const links = banner.getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
@@ -127,7 +127,7 @@ it("never shows the last person's lists to the next one", async () => {
   await screen.findByText("Seen by Ada");
   act(() => state.changeSession(sessionOf("sam")));
   expect(
-    screen.getByRole("button", { name: "User menu for sam@example.com" }),
+    screen.getByRole("button", { name: "User menu for sam@example.com, S" }),
   ).toBeTruthy();
   expect(screen.queryByText("Seen by Ada")).toBeNull();
   expect(screen.getByText("Loading…")).toBeTruthy();

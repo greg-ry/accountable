@@ -31,7 +31,8 @@ export function UserMenu({
       <button
         type="button"
         className="menu-button"
-        aria-label={`User menu for ${name}`}
+        // With the initials, for people who say what they see to click it.
+        aria-label={`User menu for ${name}, ${initials(name)}`}
         popoverTarget="user-menu"
         onKeyDown={(event) => closeOnTabOut(event, true)}
       >

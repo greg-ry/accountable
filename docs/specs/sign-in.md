@@ -13,7 +13,7 @@ Everyone signs in with an email and password.
 
 ## User menu
 
-A menu under your initials, in the top bar of every page, holds:
+A menu under your initials, in the top bar of every page. A screen reader calls its button "User menu for Ada Example, AE", and it can be opened by voice with the initials. It holds:
 
 - The person's name, and their email if it differs.
 - The theme: light, dark or system. See `docs/specs/look-and-feel.md`.
