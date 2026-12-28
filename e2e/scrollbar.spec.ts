@@ -9,6 +9,8 @@ test("the scrollbar of the search results stays inside their rounded corners", a
   await page.setViewportSize({ width: 1280, height: 500 });
   await signIn(page);
   await page.getByRole("searchbox", { name: "Search" }).fill("ar");
+  // Without a mouse, macOS gives scrollbars no width.
+  await page.addStyleTag({ content: "::-webkit-scrollbar { width: 15px; }" });
   const list = page.locator(".search-results");
   await expect(list.getByRole("link").first()).toBeVisible();
   const { scrollbar, corners } = await list.evaluate((part: HTMLElement) => {
