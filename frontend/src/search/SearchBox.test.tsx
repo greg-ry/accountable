@@ -152,11 +152,117 @@ it("never shows a slow answer to an earlier text, before or after the later one"
   expect(results()).toEqual(["/contacts/5"]);
 });
 
-it("takes old results away as soon as the text changes", async () => {
+const list = () => screen.getByRole("search").querySelector("[aria-busy]");
+
+it("keeps the results before, marked as busy, until the new ones are there", async () => {
+  const send = slowAnswer("ana", [ana]);
   await searchFor("acme");
-  type("acme x");
+  expect(list()?.getAttribute("aria-busy")).toBe("false");
+  expect(count().textContent).toBe("3 results");
+  type("ana");
+  // At once, then while the answer is on its way.
+  for (const wait of [0, 200]) {
+    await pass(wait);
+    expect(results()).toEqual(everything);
+    expect(list()?.getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText("Loading…")).toBeNull();
+    expect(count().textContent).toBe("");
+  }
+  await send();
+  expect(results()).toEqual(["/contacts/5"]);
+  expect(list()?.getAttribute("aria-busy")).toBe("false");
+  expect(count().textContent).toBe("1 result");
+});
+
+it("doesn't say that nothing is found for a text it hasn't asked for", async () => {
+  answer("zz", []);
+  await searchFor("zz");
+  type("zza");
+  expect(screen.queryByText("Nothing found.")).toBeNull();
+  expect(screen.getByText("Loading…")).toBeTruthy();
+});
+
+it.each([
+  ["emptied", () => type("")],
+  ["emptied with spaces", () => type(" ")],
+  ["closed", () => press("Escape")],
+  ["used to open a result", () => press("Enter")],
+])("shows nothing from the search before once it was %s", async (_how, end) => {
+  firstPageLoads();
+  slowAnswer("ana", [ana]);
+  await searchFor("acme");
+  end();
+  await pass(0);
+  await searchFor("ana");
   expect(results()).toEqual([]);
-  expect(count().textContent).toBe("");
+  const search = within(screen.getByRole("search"));
+  expect(search.getByText("Loading…")).toBeTruthy();
+});
+
+it.each([
+  ["on Enter", "bad", () => press("Enter")],
+  ["for the next text", "ana", () => type("ana")],
+])(
+  "shows an error in place of the results before, which don't come back %s",
+  async (_when, next, goOn) => {
+    answer("bad", new Response(null, { status: 422 }));
+    await searchFor("acme");
+    await searchFor("bad");
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(results()).toEqual([]);
+    slowAnswer(next, [acme]);
+    goOn();
+    for (const wait of [0, 200]) {
+      await pass(wait);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(results()).toEqual([]);
+      expect(screen.getByText("Loading…")).toBeTruthy();
+    }
+  },
+);
+
+it("asks again for an earlier text while the list stays open", async () => {
+  answer("ana", [ana]);
+  await searchFor("acme");
+  await searchFor("ana");
+  const send = slowAnswer("acme", [renewal]);
+  await searchFor("acme");
+  expect(results()).toEqual(["/contacts/5"]);
+  expect(list()?.getAttribute("aria-busy")).toBe("true");
+  await send();
+  expect(results()).toEqual(["/deals/9"]);
+});
+
+it("keeps the keyboard's place when the new results come", async () => {
+  // Now after one that wasn't there.
+  const bolt: SearchResult = { ...renewal, id: 1, name: "Acme bolts" };
+  const sendNew = slowAnswer("acme r", [bolt, renewal]);
+  await searchFor("acme");
+  type("acme r");
+  for (let time = 0; time < 3; time++) press("ArrowDown");
+  const link = screen.getByRole("link", { name: /^Acme renewal/ });
+  expect(document.activeElement).toBe(link);
+  await pass(200);
+  await sendNew();
+  expect(results()).toEqual(["/deals/1", "/deals/9"]);
+  expect(document.activeElement).toBe(link);
+});
+
+it("opens no result of an earlier text with Enter, on that result either", async () => {
+  slowAnswer("acme x", [acme]);
+  await searchFor("acme");
+  const enterOn = (target: Element) => {
+    const enter = createEvent.keyDown(target, { key: "Enter" });
+    fireEvent(target, enter);
+    return enter.defaultPrevented;
+  };
+  press("ArrowDown");
+  // A browser follows the link in focus, unless it is told not to.
+  expect(enterOn(document.activeElement!)).toBe(false);
+  type("acme x");
+  await pass(200);
+  expect(enterOn(document.activeElement!)).toBe(true);
+  expect(window.location.pathname).toBe("/contacts");
 });
 
 it.each([
@@ -320,6 +426,42 @@ it("closes when the keyboard or a click goes elsewhere, but not within it", asyn
   act(() => screen.getByRole("link", { name: "Deals" }).focus());
   expect(results()).toEqual([]);
   expect(box().value).toBe("acme");
+});
+
+it("stays open, with the keyboard where it is, when another window is opened", async () => {
+  await searchFor("acme");
+  press("ArrowDown");
+  const result = document.activeElement!;
+  // As a browser does it: the page still says that the result has the focus.
+  fireEvent.blur(result);
+  expect(results()).toEqual(everything);
+  expect(document.activeElement).toBe(result);
+});
+
+it.each(["metaKey", "ctrlKey", "shiftKey", "altKey"])(
+  "leaves the search as it is after a click with %s, which opens no page here",
+  async (key) => {
+    await searchFor("acme");
+    const link = screen.getByRole("link", { name: /^Acme renewal/ });
+    // jsdom can't open it, and says so.
+    link.addEventListener("click", (event) => event.preventDefault());
+    act(() => link.focus());
+    fireEvent.click(link, { [key]: true });
+    await pass(200);
+    expect(window.location.pathname).toBe("/contacts");
+    expect(box().value).toBe("acme");
+    expect(results()).toEqual(everything);
+    expect(document.activeElement).toBe(link);
+  },
+);
+
+it("leaves the up arrow alone while the list is closed", async () => {
+  await searchFor("acme");
+  press("Escape");
+  const up = createEvent.keyDown(box(), { key: "ArrowUp" });
+  fireEvent(box(), up);
+  expect(up.defaultPrevented).toBe(false);
+  expect(list()).toBeNull();
 });
 
 it("says when nothing is found, and how many are", async () => {

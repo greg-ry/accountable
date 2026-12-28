@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import type { SearchResult } from "../api/types";
@@ -19,18 +25,23 @@ export function SearchBox() {
   // The text to ask for. Empty until the person has stopped typing.
   const [wanted, setWanted] = useState("");
   const [open, setOpen] = useState(false);
+  // Goes up when results from before must not be seen again.
+  const [round, setRound] = useState(0);
   const box = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
   // Nothing while it is closed, so that opening it asks again.
   const asked = open ? wanted : "";
   const path = `/api/search?q=${encodeURIComponent(asked)}`;
-  const { data, error, refetch } = useQuery({
-    queryKey: [path],
+  const { data, error, isPlaceholderData } = useQuery({
+    queryKey: [path, round],
     queryFn: () => api<SearchResult[]>("GET", path),
     enabled: asked !== "",
     // Never shows results from before, which may have been renamed or deleted.
     gcTime: 0,
+    // Until the next ones are there, so that the list doesn't jump while typing.
+    placeholderData: (before, query) =>
+      before?.length && query?.queryKey[1] === round ? before : undefined,
   });
   const isShown = open && text.trim() !== "";
 
@@ -45,10 +56,17 @@ export function SearchBox() {
       box.current?.focus();
   }, [isShown, data]);
 
+  const startAgain = () => setRound(round + 1);
+
+  function openList() {
+    if (!isShown || error) startAgain();
+    setOpen(true);
+  }
+
   function change(next: string) {
     setText(next);
     setWanted("");
-    setOpen(true);
+    openList();
   }
 
   function leaveForPage() {
@@ -68,17 +86,25 @@ export function SearchBox() {
   function openFirst() {
     const [first] = links();
     if (first) first.click();
-    else if (error) void refetch();
+    else if (error) startAgain();
   }
 
   function onKeyDown(event: KeyboardEvent) {
     // The key belongs to an input method. Safari tells only by the code 229.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (event.key === "Enter" && event.target === box.current) openFirst();
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    if (event.key === "Enter") {
+      // Also keeps the browser from following the result in focus.
+      if (isPlaceholderData) event.preventDefault();
+      else if (event.target === box.current) openFirst();
+    }
+    if (event.key === "ArrowDown") {
       event.preventDefault();
-      if (isShown) moveFocus(event.key === "ArrowDown" ? 1 : -1);
-      else setOpen(true);
+      if (isShown) moveFocus(1);
+      else openList();
+    }
+    if (event.key === "ArrowUp" && isShown) {
+      event.preventDefault();
+      moveFocus(-1);
     }
     if (event.key === "Escape") {
       // Some browsers would empty the box at once.
@@ -95,7 +121,9 @@ export function SearchBox() {
         // Only hears the keys and the focus of what is inside it.
         role="presentation"
         onKeyDown={onKeyDown}
-        onBlur={({ currentTarget, relatedTarget }) => {
+        onBlur={({ currentTarget, target, relatedTarget }) => {
+          // Only the window lost focus, and gives it back to the same place.
+          if (document.activeElement === target) return;
           if (!currentTarget.contains(relatedTarget)) setOpen(false);
         }}
       >
@@ -108,11 +136,16 @@ export function SearchBox() {
           {...SHORT_TEXT}
           value={text}
           onChange={(event) => change(event.target.value)}
-          onClick={() => setOpen(true)}
+          onClick={openList}
         />
         {isShown && (
           // Takes focus from a click between the results, which would close it.
-          <div ref={list} className="search-results" tabIndex={-1}>
+          <div
+            ref={list}
+            className="search-results"
+            tabIndex={-1}
+            aria-busy={isPlaceholderData}
+          >
             {error && <PageState error={error} missingText="" />}
             {!error && !data && <p>Loading…</p>}
             {data?.length === 0 && <p>Nothing found.</p>}
@@ -122,11 +155,15 @@ export function SearchBox() {
       </div>
       {/* Always here, so that a screen reader notices when it changes. */}
       <p role="status" className="for-screen-readers">
-        {data && countOf(data)}
+        {data && !isPlaceholderData && countOf(data)}
       </p>
     </div>
   );
 }
+
+/** As for a new tab or window, or a download. The page here stays. */
+const opensElsewhere = (click: MouseEvent) =>
+  click.metaKey || click.ctrlKey || click.shiftKey || click.altKey;
 
 const countOf = ({ length }: SearchResult[]) =>
   length === 1 ? "1 result" : `${length} results`;
@@ -147,7 +184,12 @@ function Results({
           <ul aria-label={label}>
             {group.map(({ id, name, detail }) => (
               <li key={id}>
-                <Link to={`${path}/${id}`} onClick={onChoose}>
+                <Link
+                  to={`${path}/${id}`}
+                  onClick={(event) => {
+                    if (!opensElsewhere(event)) onChoose();
+                  }}
+                >
                   <span>{name}</span>
                   {detail && <span className="soft">{detail}</span>}
                 </Link>

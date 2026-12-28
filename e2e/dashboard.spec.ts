@@ -360,3 +360,25 @@ test("ordinary follow-ups stay on one line when there is room", async ({
   for (const text of await texts.all())
     expect((await text.boundingBox())!.height).toBeLessThan(30);
 });
+
+test("the names of the stages stay whole and apart in a narrow window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await signIn(page);
+  const names = page.locator(".funnel h3");
+  await expect(names).toHaveCount(5);
+  const drawn = await names.evaluateAll((all) =>
+    all.map((name) => {
+      const text = document.createRange();
+      text.selectNodeContents(name);
+      const { left, right } = text.getBoundingClientRect();
+      return { left, right, lines: text.getClientRects().length };
+    }),
+  );
+  for (const [place, name] of drawn.entries()) {
+    expect(name.lines).toBe(1);
+    const next = drawn[place + 1];
+    if (next) expect(next.left - name.right).toBeGreaterThan(4);
+  }
+});

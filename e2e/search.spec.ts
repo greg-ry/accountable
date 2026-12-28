@@ -132,6 +132,43 @@ test("results follow a record that is added, renamed and deleted", async ({
   await expect(page.getByText("Nothing found.")).toBeVisible();
 });
 
+test("the list and the keyboard's place are still there after going to another tab", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await box(page).fill("harborline");
+  const first = search(page).getByRole("link").first();
+  await expect(first).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(first).toBeFocused();
+  // Playwright pretends that every page has focus.
+  const browser = await context.newCDPSession(page);
+  await browser.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+  const other = await context.newPage();
+  await other.goto("/favicon.svg");
+  await other.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(false);
+  await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true);
+  await expect(first).toBeFocused();
+});
+
+test("a result opened in a new tab leaves the search as it is", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await box(page).fill("harborline");
+  const first = search(page).getByRole("link").first();
+  const opened = context.waitForEvent("page");
+  await first.click({ modifiers: ["ControlOrMeta"] });
+  await expect(await opened).toHaveURL(/\/organizations\/\d+$/);
+  await expect(box(page)).toHaveValue("harborline");
+  await expect(first).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
+
 test("the next person finds the box empty and closed", async ({ page }) => {
   await signIn(page);
   await box(page).fill("harborline");
@@ -187,6 +224,10 @@ test.describe("over the board", () => {
 
     await box(page).fill("long");
     await expect(search(page).getByRole("link").first()).toBeVisible();
+    // Clicks go through the message, and then the check below doesn't see it.
+    await page.addStyleTag({
+      content: ".board-message { pointer-events: auto }",
+    });
     // Over the headings of the last columns, down to near the window's edge.
     const { x, y, width, height } = (await list(page).boundingBox())!;
     const onTopAt = (atX: number, atY: number) =>

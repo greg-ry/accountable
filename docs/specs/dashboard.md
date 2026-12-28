@@ -15,7 +15,7 @@ The landing page, at the home address: how sales are going at a glance. See the 
 
 The figures of the line and bar charts can also be read by a screen reader, as a table with months such as "Mar 2026". Pointing at a chart, or choosing it with Tab and using the left and right arrow keys, shows a month's exact figure, such as "Mar 2026 $45,900" or "Mar 2026 2 deals", in a box above the chart's highest point, so that it covers none of the line or the bars. The charts draw themselves in when the page opens, unless the device asks for reduced motion.
 
-A very large amount beside or under the funnel is shown smaller, and never breaks in two.
+A very large amount beside or under the funnel is shown smaller, and never breaks in two. In a narrow window the names of its stages are shown smaller too, and never break inside a word.
 
 The figures are as of when the page opened, and load again after a change. While they first load it says "Loading…". If they can't load, a message takes their place, or shows above them if there were some already, as `docs/specs/tables.md` describes. If the page itself can't be downloaded it says "This page can't be loaded. Check your connection, then refresh."
 

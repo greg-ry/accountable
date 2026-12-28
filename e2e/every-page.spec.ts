@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { BrowserContext, Page } from "@playwright/test";
 import { sections } from "../frontend/src/sections.ts";
-import { expect, signIn, test } from "./sign-in.ts";
+import { expect, openUserMenu, signIn, test } from "./sign-in.ts";
 import { expectPage } from "./theme.ts";
 
 type SignedInState = Awaited<ReturnType<BrowserContext["storageState"]>>;
@@ -84,6 +84,14 @@ const signedInScreens: Screen[] = [
       await page.getByRole("searchbox", { name: "Search" }).fill("ar");
       const results = page.getByRole("search").getByRole("link");
       await results.first().waitFor();
+    },
+  ],
+  [
+    "the user menu",
+    async (page) => {
+      await page.goto("/contacts");
+      await openUserMenu(page);
+      await page.getByRole("button", { name: "Sign out" }).waitFor();
     },
   ],
 ];
