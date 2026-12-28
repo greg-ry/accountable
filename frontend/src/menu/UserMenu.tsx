@@ -21,8 +21,9 @@ export function UserMenu({
   const menu = useRef<HTMLDivElement>(null);
 
   // A popover stays open when Tab leaves it, and would cover what gets focus.
-  function closeOnTabOut(event: KeyboardEvent) {
-    if (event.key === "Tab" && !event.shiftKey) menu.current?.hidePopover();
+  function closeOnTabOut(event: KeyboardEvent, backwards: boolean) {
+    if (event.key === "Tab" && event.shiftKey === backwards)
+      menu.current?.hidePopover();
   }
 
   return (
@@ -32,6 +33,7 @@ export function UserMenu({
         className="menu-button"
         aria-label={`User menu for ${name}`}
         popoverTarget="user-menu"
+        onKeyDown={(event) => closeOnTabOut(event, true)}
       >
         {initials(name)}
       </button>
@@ -43,7 +45,7 @@ export function UserMenu({
           type="button"
           className="outlined"
           onClick={onSignOut}
-          onKeyDown={closeOnTabOut}
+          onKeyDown={(event) => closeOnTabOut(event, false)}
         >
           Sign out
         </button>

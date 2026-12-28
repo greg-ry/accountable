@@ -14,6 +14,7 @@ import { DealsPage } from "./deals/DealsPage";
 import { UserMenu } from "./menu/UserMenu";
 import { OrganizationPage } from "./organizations/OrganizationPage";
 import { OrganizationsPage } from "./organizations/OrganizationsPage";
+import { SearchBox } from "./search/SearchBox";
 import { sections } from "./sections";
 import { watchSystemTheme } from "./theme/theme";
 import { NotFoundPage } from "./ui/NotFoundPage";
@@ -87,9 +88,11 @@ function SignedIn({ user }: { user: User }) {
               </NavLink>
             ))}
           </nav>
+          <SearchBox />
           <UserMenu user={user} onSignOut={signOut} />
         </header>
-        <main>
+        {/* Takes the keyboard after a search. */}
+        <main tabIndex={-1}>
           <Routes>
             <Route
               path="/"

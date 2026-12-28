@@ -6,11 +6,11 @@ The look follows `docs/BRAND.md`, which takes priority over any general design g
 
 The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`, `deals` (every table), `deal` (every record page) and `form` (every dialog), each in light and dark. `mockup.css` there has the colors and sizes.
 
-- The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu.
+- The top bar has the product's name, a link to each section with the current one filled in Sea Green, the search box and the user menu, all on one line in a window 1024 pixels wide or more. In a narrower one, the search box and the user menu move to a second line, where the box takes the width that is left.
 - Everything fits a window 1280 pixels wide without scrolling sideways.
 - A record's page stops growing at 88rem (1,408 pixels), so that an entry's time stays near its text on a large screen. Tables use the full width.
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
-- The user menu uses the page color, so that its edge shows over black panels.
+- The user menu and the search results use the page color, so that their edges show over black panels.
 
 ## Dates and times
 

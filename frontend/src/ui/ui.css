@@ -24,7 +24,8 @@ button.danger {
 }
 
 /* :where, so that .number can still set the font. */
-:where(.table-tools, .fields, .sign-in) :where(input, select, textarea) {
+:where(.table-tools, .fields, .sign-in, .search)
+  :where(input, select, textarea) {
   box-sizing: border-box;
   padding: 0.4375rem 0.75rem;
   border: 1px solid var(--control-line);
@@ -34,7 +35,7 @@ button.danger {
   font: inherit;
 }
 
-.table-tools ::placeholder {
+:is(.table-tools, .search) ::placeholder {
   color: var(--ink-soft);
   opacity: 1;
 }

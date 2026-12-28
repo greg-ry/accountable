@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 // The app loads it lazily. Loaded here first, so that no test waits for it.
@@ -104,6 +111,7 @@ it("says when an address isn't a page, and links home", () => {
   expect(screen.getByText("Page not found.")).toBeTruthy();
   const main = within(screen.getByRole("main"));
   expect(main.getByRole("link").getAttribute("href")).toBe("/");
+  expect(screen.getByRole("searchbox", { name: "Search" })).toBeTruthy();
   const nav = within(screen.getByRole("navigation"));
   for (const link of nav.getAllByRole("link"))
     expect(link.hasAttribute("aria-current")).toBe(false);
@@ -123,6 +131,18 @@ it("never shows the last person's lists to the next one", async () => {
   ).toBeTruthy();
   expect(screen.queryByText("Seen by Ada")).toBeNull();
   expect(screen.getByText("Loading…")).toBeTruthy();
+  expect(screen.getByRole("searchbox", { name: "Search" })).toBeTruthy();
+});
+
+it("never shows what the last person searched for to the next one", async () => {
+  open("/nothing-here");
+  const box = () =>
+    screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
+  fireEvent.change(box(), { target: { value: "acme" } });
+  await screen.findByText("Nothing found.");
+  act(() => state.changeSession(sessionOf("sam")));
+  expect(box().value).toBe("");
+  expect(screen.queryByText("Nothing found.")).toBeNull();
 });
 
 it("shows only the sign-in screen when signed out", () => {
@@ -131,6 +151,7 @@ it("shows only the sign-in screen when signed out", () => {
   expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
   expect(screen.getByText("Accountable")).toBeTruthy();
   expect(screen.queryByRole("banner")).toBeNull();
+  expect(screen.queryByRole("searchbox")).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
 });
 

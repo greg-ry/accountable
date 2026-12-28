@@ -85,7 +85,8 @@ it("filters by status, together with the search box", async () => {
 it("says nothing matches when no contact has the chosen status", async () => {
   await showContacts();
   type("Status", "qualified");
-  expect(screen.getByRole("status").textContent).toBe(
+  const main = within(screen.getByRole("main"));
+  expect(main.getByRole("status").textContent).toBe(
     "Nothing matches your search.",
   );
 });

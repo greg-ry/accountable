@@ -16,7 +16,7 @@ Added two subagents in `.claude/agents/`: `reviewer` (read-only review with `doc
 
 Added the Instrument Sans font, bundled through `@fontsource-variable/instrument-sans` so it works offline, and a favicon in `frontend/public/`. `e2e/brand.spec.ts` checks both.
 
-Added sign-in and the user menu (`docs/changes/multi-user/`). The tables show who added each record. The search box in the top bar is still to come.
+Added sign-in and the user menu (`docs/changes/multi-user/`). The tables show who added each record.
 
 - **Backend:** `backend/auth.py` checks the Supabase token on every `/api` route, including `/api/health`. New routes go on the `api` router in `backend/main.py`, which refuses anyone signed out. `backend/migrations/` holds the Alembic migrations, which run when the app starts. The tables are in `backend/tables.py`, and `npm run test:postgres` runs the backend tests on a throwaway Postgres (needs Docker). `uv run alembic revision -m "describe the change"` makes the next migration.
 - **Frontend:** `frontend/src/auth/` has the sign-in screen, the session, `apiFetch` (which sends the token) and `signOut`. `frontend/src/sections.ts` lists the sections in the top bar, and the pages are routes in `App.tsx`. `frontend/src/api/` has `api` (use it for every API call), the queries (`useRecord` to load, `useChange` to change something and reload what is on screen) and the types. `frontend/src/organizations/`, `contacts/` and `deals/` have the pages and dialogs of each section. `frontend/src/ui/` has the table, dialogs, and date and money formats that every section uses. `frontend/src/menu/` has the user menu, with the light, dark and system themes.
@@ -40,6 +40,11 @@ Added the pipeline board and the dashboard, which is the landing page at `/` (sl
 
 - **Frontend:** `frontend/src/pipeline/` has the board. `moveCard` in `board.ts` must give the same result as the move route, so change the two together. `useMoveDeal` shows a move before it is saved, sends moves one after the other, and reloads after the last one. `App.tsx` loads the page with `lazy`, as `@hello-pangea/dnd` is large. `frontend/src/dashboard/` has the dashboard, loaded the same way, as Recharts is large. `ChartFigure` gives a chart its heading, its table for screen readers, its tooltip and its months. The funnel is CSS, not Recharts. `FollowUps` keeps the keyboard's place when a follow-up leaves the list, and shares `useFollowUp` with the timeline.
 - **Tests:** `e2e/pipeline.spec.ts` drags cards by mouse and by keyboard, and makes moves fail. `e2e/dashboard.spec.ts` wins a deal and follows its value to the dashboard, and reads the charts by mouse and keyboard.
+
+Added the search box in the top bar (tasks 19 and 20 of `docs/changes/mvp/plan.md`). `GET /api/search?q=` in `backend/search.py` finds organizations, contacts and deals by name.
+
+- **Frontend:** `frontend/src/search/SearchBox.tsx` is in the top bar in `App.tsx`. It keeps no results once its list closes, so they are never out of date. Choosing a result gives focus to `<main>`.
+- **Tests:** `SearchBox.test.tsx` checks slow answers, the keys and input methods with a fake clock. `e2e/search.spec.ts` checks real focus, what lies over what, and the top bar at three widths.
 
 ## Running the app
 

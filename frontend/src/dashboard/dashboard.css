@@ -168,14 +168,6 @@
   display: none;
 }
 
-.for-screen-readers {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .follow-ups h3 {
   margin-top: 0.75rem;
   font-size: 0.9375rem;
