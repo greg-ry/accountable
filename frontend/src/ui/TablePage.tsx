@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { DataTable, type Column, type Filter } from "./DataTable";
 import { PageState } from "./PageState";
+import { PageTitle } from "./PageTitle";
 
 type TablePageProps<T> = {
   title: string;
@@ -32,6 +33,7 @@ export function TablePage<T extends { id: number; name: string }>({
 
   return (
     <>
+      <PageTitle page={title} />
       <h1>{title}</h1>
       <div className="panel">
         {/* Also above a table that couldn't be reloaded, which may be out of date. */}

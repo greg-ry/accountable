@@ -10,7 +10,13 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 - Everything fits a window 1280 pixels wide without scrolling sideways.
 - A record's page stops growing at 88rem (1,408 pixels), so that an entry's time stays near its text on a large screen. Tables use the full width.
 - Names and labels are in Instrument Sans. Numbers and money are in JetBrains Mono.
+- A box to tick has the panel's color and a border, in light and dark, so that it never looks turned off. Ticked, it is filled in Cerulean.
 - The user menu and the search results use the page color, so that their edges show over black panels.
+
+## Moving between pages
+
+- A page opens at the top, also one that was open before. Back and Forward bring back the place where the page was scrolled, also when it has to load again first, unless the person scrolls, clicks or types meanwhile.
+- The browser's tab has the page's name, such as "Contacts, Accountable", or the record's, such as "Priya Nair, Accountable". Until a record has loaded, or if it is gone, it has the section's. An address that isn't a page has "Page not found, Accountable", and the sign-in screen "Sign in, Accountable".
 
 ## Dates and times
 

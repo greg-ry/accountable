@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { statuses, statusLabels } from "../api/labels";
 import { useContacts } from "../api/queries";
@@ -6,6 +5,7 @@ import type { Contact, Status } from "../api/types";
 import { Address } from "../ui/Address";
 import type { Column } from "../ui/DataTable";
 import { TablePage } from "../ui/TablePage";
+import { useInAddress } from "../ui/useInAddress";
 import { ContactDialog } from "./ContactDialog";
 import { DeleteContact } from "./DeleteContact";
 
@@ -31,7 +31,9 @@ const COLUMNS: Column<Contact>[] = [
   {
     id: "status",
     header: "Status",
-    value: ({ status }) => statusLabels[status],
+    value: ({ status }) => statuses.indexOf(status),
+    cell: ({ status }) => statusLabels[status],
+    searchText: ({ status }) => statusLabels[status],
   },
   {
     id: "added_by",
@@ -42,7 +44,8 @@ const COLUMNS: Column<Contact>[] = [
 ];
 
 export function ContactsPage() {
-  const [status, setStatus] = useState<Status | "">("");
+  const [inAddress, setStatus] = useInAddress("status");
+  const status = statuses.find((each) => each === inAddress) ?? "";
 
   return (
     <TablePage

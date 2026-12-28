@@ -1,15 +1,20 @@
 import {
   cleanup,
   fireEvent,
-  render,
+  render as renderAlone,
   screen,
   within,
 } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { DataTable, type Column } from "./DataTable";
 import { formatMoney } from "./format";
 
 afterEach(cleanup);
+
+const render = (table: ReactElement) =>
+  renderAlone(table, { wrapper: MemoryRouter });
 
 type Row = { id: number; name: string; city: string | null; value: number };
 

@@ -9,7 +9,9 @@ Organizations, Contacts and Deals each have a table with:
 - A button to add a record, and edit and delete on each row.
 - The name as a link to the record's page.
 
-Long text wraps within its column, and a word only breaks when it is wider than the column can be. An email or web address is on one line when the window has room. When space is short it wraps after the @ or before a dot, here and on a record's page.
+Names, addresses and other text are on one line when the window has room. When space is short, or for very long text, they wrap within their column, and only text with a word of more than 20 letters can break inside a word. In the contacts table the organization and the job title wrap before the name and the email do. An email or web address wraps after the @ or before a dot, here and on a record's page. Even very long text never makes the page scroll sideways at 1280 pixels.
+
+The search, the filter and the sort are kept in the address, such as `/contacts?search=acme&status=lead&sort=-email`, where the minus sign means down. So they are still there after Back, after a refresh and for a teammate who gets the link. Changing them adds no steps for Back: one step leaves the table. A status or column in the address that doesn't exist is ignored. The link in the top bar opens the table without them.
 
 It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column.
 

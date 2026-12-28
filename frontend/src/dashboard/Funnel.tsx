@@ -34,7 +34,7 @@ export function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
                 <p className="soft">
                   {place === 0
                     ? "All deals"
-                    : `${percent(shares[place])} of New`}
+                    : `${percent(shares[place])} of\u00a0New`}
                 </p>
               </li>
             );

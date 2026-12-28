@@ -69,10 +69,10 @@ it("shows each stage's value and its share of New", async () => {
   const stages = inPart("Value reaching each stage").getAllByRole("listitem");
   expect(stages.map((stage) => stage.textContent)).toEqual([
     "New$918,000All deals",
-    "Qualified$742,00081% of New",
-    "Proposal$561,00061% of New",
-    "Negotiation$338,00037% of New",
-    "Won$1,000under 1% of New",
+    "Qualified$742,00081% of\u00a0New",
+    "Proposal$561,00061% of\u00a0New",
+    "Negotiation$338,00037% of\u00a0New",
+    "Won$1,000under 1% of\u00a0New",
   ]);
 });
 
@@ -80,7 +80,7 @@ it("shows a share of nothing as 0%, when every deal is worth $0", async () => {
   const funnel = sales.funnel.map((stage) => ({ ...stage, value: 0 }));
   await show({ ...sales, funnel });
   const stages = inPart("Value reaching each stage").getAllByRole("listitem");
-  expect(stages[1].textContent).toBe("Qualified$00% of New");
+  expect(stages[1].textContent).toBe("Qualified$00% of\u00a0New");
   expect(stages[4].outerHTML).not.toContain("NaN");
 });
 

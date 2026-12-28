@@ -86,6 +86,11 @@
   container-type: inline-size;
 }
 
+/* In a narrow window it breaks before "of New", clear of the next stage's share. */
+.funnel .soft {
+  padding-right: 0.5rem;
+}
+
 .funnel .amount {
   --size: 1.0625rem;
   --room: (100cqi - 0.5rem);

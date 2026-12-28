@@ -72,7 +72,7 @@ it("says in words that an open deal is late, and never a won one", async () => {
     [LIST]: [{ ...fleet, close_date: "2026-02-26" }, training],
   });
   const late = screen.getByText("Feb 26, 2026, late");
-  expect(late.className).toBe("late");
+  expect(late.classList).toContain("late");
   expect(screen.getByText("Feb 10, 2026")).toBeTruthy();
   search("late");
   expect(names()).toEqual(["Fleet tracking"]);

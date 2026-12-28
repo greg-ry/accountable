@@ -106,6 +106,31 @@ it.each(sections)("has a page for $label", ({ path }) => {
   expect(screen.queryByText("Page not found.")).toBeNull();
 });
 
+it.each([
+  ["/", "Dashboard, Accountable"],
+  ["/organizations", "Organizations, Accountable"],
+  ["/contacts", "Contacts, Accountable"],
+  ["/deals", "Deals, Accountable"],
+  ["/pipeline", "Pipeline, Accountable"],
+  ["/nothing-here", "Page not found, Accountable"],
+  ["/contacts/abc", "Page not found, Accountable"],
+])("titles the tab of %s %j", (path, title) => {
+  open(path);
+  expect(document.title).toBe(title);
+});
+
+it("titles a record's tab with its section, then its name", async () => {
+  fetchMock.mockImplementation(async (path) =>
+    Response.json(
+      path === "/api/contacts/5" ? { id: 5, name: "Priya Nair" } : [],
+    ),
+  );
+  open("/contacts/5");
+  expect(document.title).toBe("Contacts, Accountable");
+  await screen.findByRole("heading", { name: "Priya Nair" });
+  expect(document.title).toBe("Priya Nair, Accountable");
+});
+
 it("says when an address isn't a page, and links home", () => {
   open("/nothing-here");
   expect(screen.getByText("Page not found.")).toBeTruthy();
@@ -150,6 +175,7 @@ it("shows only the sign-in screen when signed out", () => {
   render(<App />);
   expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
   expect(screen.getByText("Accountable")).toBeTruthy();
+  expect(document.title).toBe("Sign in, Accountable");
   expect(screen.queryByRole("banner")).toBeNull();
   expect(screen.queryByRole("searchbox")).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();

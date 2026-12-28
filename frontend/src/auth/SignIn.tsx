@@ -3,6 +3,7 @@ import {
   isAuthRetryableFetchError,
 } from "@supabase/supabase-js";
 import { useState, type FormEvent } from "react";
+import { PageTitle } from "../ui/PageTitle";
 import { setRefused, wasRefused } from "./refusal";
 import { supabase } from "./supabase";
 
@@ -43,6 +44,7 @@ export function SignIn() {
 
   return (
     <main className="sign-in">
+      <PageTitle page="Sign in" />
       <form onSubmit={signIn}>
         <p className="product-name">Accountable</p>
         <h1>Sign in</h1>

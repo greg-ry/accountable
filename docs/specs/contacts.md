@@ -12,7 +12,7 @@ The form's organization is a list by name, with None. While the list loads, the 
 
 ## Table
 
-Name, organization, job title, email, status and who added it. It works as `docs/specs/tables.md` says. A choice of All, Lead, Qualified or Customer filters it, together with the search box. When the two leave no contact, it says "Nothing matches your search." With no contacts, it says "No contacts yet. Add the first one."
+Name, organization, job title, email, status and who added it. It works as `docs/specs/tables.md` says. Status sorts in the order Lead, Qualified, Customer. A choice of All, Lead, Qualified or Customer filters it, together with the search box. When the two leave no contact, it says "Nothing matches your search." With no contacts, it says "No contacts yet. Add the first one."
 
 ## Page
 

@@ -2,10 +2,12 @@ import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { useRecord } from "../api/queries";
 import type { Audit } from "../api/types";
+import { sections } from "../sections";
 import { AddedBy } from "./AddedBy";
 import { History } from "./History";
 import { NotFoundPage } from "./NotFoundPage";
 import { PageState } from "./PageState";
+import { PageTitle } from "./PageTitle";
 
 type RecordPageProps<T> = {
   section: "organizations" | "contacts" | "deals";
@@ -54,10 +56,19 @@ function RecordView<T extends { name: string } & Audit>({
       }
     />
   );
-  if (!record) return problem;
+  if (!record)
+    return (
+      <>
+        <PageTitle
+          page={sections.find(({ path }) => path === `/${section}`)!.label}
+        />
+        {problem}
+      </>
+    );
 
   return (
     <>
+      <PageTitle page={record.name} />
       <div className="page-head">
         <h1>{record.name}</h1>
         <div className="page-actions">

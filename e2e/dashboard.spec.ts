@@ -361,24 +361,41 @@ test("ordinary follow-ups stay on one line when there is room", async ({
     expect((await text.boundingBox())!.height).toBeLessThan(30);
 });
 
-test("the names of the stages stay whole and apart in a narrow window", async ({
+/** Where the text of each is drawn, and on how many lines. */
+const drawn = (texts: Locator) =>
+  texts.evaluateAll((all) =>
+    all.map((part) => {
+      const text = document.createRange();
+      text.selectNodeContents(part);
+      const { left, right } = text.getBoundingClientRect();
+      return { left, right, lines: text.getClientRects().length };
+    }),
+  );
+
+const gaps = (texts: { left: number; right: number }[]) =>
+  texts.slice(1).map(({ left }, place) => left - texts[place].right);
+
+test("the names and shares of the stages stay whole and apart in a narrow window", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await signIn(page);
   const names = page.locator(".funnel h3");
   await expect(names).toHaveCount(5);
-  const drawn = await names.evaluateAll((all) =>
-    all.map((name) => {
-      const text = document.createRange();
-      text.selectNodeContents(name);
-      const { left, right } = text.getBoundingClientRect();
-      return { left, right, lines: text.getClientRects().length };
-    }),
-  );
-  for (const [place, name] of drawn.entries()) {
-    expect(name.lines).toBe(1);
-    const next = drawn[place + 1];
-    if (next) expect(next.left - name.right).toBeGreaterThan(4);
+  const drawnNames = await drawn(names);
+  expect(drawnNames.map(({ lines }) => lines)).toEqual([1, 1, 1, 1, 1]);
+  expect(Math.min(...gaps(drawnNames))).toBeGreaterThan(4);
+
+  const shares = page.locator(".funnel p.soft");
+  await expect(shares.last()).toHaveText(/%/);
+  for (const share of ["81%", "100%", "under 1%"]) {
+    await shares.evaluateAll((all, text) => {
+      for (const part of all)
+        part.textContent = part.textContent!.replace(/^.*%/, text);
+    }, share);
+    const [, ...drawnShares] = await drawn(shares);
+    // The share, then "of New".
+    expect(drawnShares.map(({ lines }) => lines)).toEqual([2, 2, 2, 2]);
+    expect(Math.min(...gaps(drawnShares))).toBeGreaterThan(8);
   }
 });

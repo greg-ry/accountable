@@ -139,17 +139,20 @@ export function SearchBox() {
           onClick={openList}
         />
         {isShown && (
-          // Takes focus from a click between the results, which would close it.
-          <div
-            ref={list}
-            className="search-results"
-            tabIndex={-1}
-            aria-busy={isPlaceholderData}
-          >
-            {error && <PageState error={error} missingText="" />}
-            {!error && !data && <p>Loading…</p>}
-            {data?.length === 0 && <p>Nothing found.</p>}
-            {data && <Results results={data} onChoose={leaveForPage} />}
+          // Cuts the scrollbar of the list to its own rounded corners.
+          <div className="search-panel">
+            {/* Takes focus from a click between the results, which would close it. */}
+            <div
+              ref={list}
+              className="search-results"
+              tabIndex={-1}
+              aria-busy={isPlaceholderData}
+            >
+              {error && <PageState error={error} missingText="" />}
+              {!error && !data && <p>Loading…</p>}
+              {data?.length === 0 && <p>Nothing found.</p>}
+              {data && <Results results={data} onChoose={leaveForPage} />}
+            </div>
           </div>
         )}
       </div>

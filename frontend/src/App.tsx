@@ -19,6 +19,8 @@ import { sections } from "./sections";
 import { watchSystemTheme } from "./theme/theme";
 import { NotFoundPage } from "./ui/NotFoundPage";
 import { PageState } from "./ui/PageState";
+import { PageTitle } from "./ui/PageTitle";
+import { ScrollPlace } from "./ui/ScrollPlace";
 
 // By themselves, as their libraries for charts and for drag and drop are large.
 const DashboardPage = lazy(() =>
@@ -79,6 +81,7 @@ function SignedIn({ user }: { user: User }) {
     <QueryClientProvider client={queryClient}>
       {/* Without transitions, so that a delete can leave a page before it goes on. */}
       <BrowserRouter useTransitions={false}>
+        <ScrollPlace />
         <header className="top-bar">
           <span className="product-name">Accountable</span>
           <nav>
@@ -97,9 +100,13 @@ function SignedIn({ user }: { user: User }) {
             <Route
               path="/"
               element={
-                <Suspense key="dashboard" fallback={loading}>
-                  <DashboardPage />
-                </Suspense>
+                <>
+                  {/* Also while the page is downloaded. */}
+                  <PageTitle page="Dashboard" />
+                  <Suspense key="dashboard" fallback={loading}>
+                    <DashboardPage />
+                  </Suspense>
+                </>
               }
             />
             <Route path="/organizations" element={<OrganizationsPage />} />
@@ -111,9 +118,12 @@ function SignedIn({ user }: { user: User }) {
             <Route
               path="/pipeline"
               element={
-                <Suspense key="pipeline" fallback={loading}>
-                  <PipelinePage />
-                </Suspense>
+                <>
+                  <PageTitle page="Pipeline" />
+                  <Suspense key="pipeline" fallback={loading}>
+                    <PipelinePage />
+                  </Suspense>
+                </>
               }
             />
             <Route path="*" element={<NotFoundPage />} />

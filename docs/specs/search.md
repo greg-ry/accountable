@@ -35,5 +35,5 @@ A search box in the top bar of every page finds organizations, contacts and deal
 ## Look
 
 - The list lies over the page, also over the pipeline's headings and its message, which are back once it closes. Dialogs and the user menu close it when they open.
-- Long names wrap. A list taller than the window scrolls inside itself.
+- Long names wrap. A list taller than the window scrolls inside itself, with its scrollbar inside the rounded corners.
 - `docs/specs/look-and-feel.md` says how the top bar fits a narrower window.

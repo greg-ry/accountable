@@ -30,8 +30,11 @@ const inDialog = <E extends HTMLElement = HTMLInputElement>(name: string) =>
 const fill = (name: string, value: string) =>
   fireEvent.change(inDialog(name), { target: { value } });
 
-async function showContacts(answers: Record<string, unknown> = {}) {
-  renderPage("/contacts", {
+async function showContacts(
+  answers: Record<string, unknown> = {},
+  address = "",
+) {
+  renderPage(`/contacts${address}`, {
     [LIST]: [ana, ben],
     [ORGANIZATIONS]: organizations,
     ...answers,
@@ -80,6 +83,50 @@ it("filters by status, together with the search box", async () => {
   expect(names()).toEqual(["Ana Silva"]);
   type("Status", "");
   expect(names()).toHaveLength(3);
+});
+
+it("sorts Status as Lead, Qualified, Customer, and still finds it by name", async () => {
+  const cara = { ...ben, id: 8, name: "Cara Diaz", status: "qualified" };
+  await showContacts({ [LIST]: [ana, ben, cara] });
+  click("Status");
+  expect(names()).toEqual(["Ben Okoro", "Cara Diaz", "Ana Silva"]);
+  click("Status");
+  expect(names()).toEqual(["Ana Silva", "Cara Diaz", "Ben Okoro"]);
+  type("Search contacts", "quali");
+  expect(names()).toEqual(["Cara Diaz"]);
+});
+
+it("opens with the search, status and sort in its address", async () => {
+  await showContacts(
+    { [LIST]: [ana, { ...ana, id: 9, name: "Abe Silva" }, ben] },
+    "?search=silva&status=customer&sort=-name",
+  );
+  expect(field("Search contacts").value).toBe("silva");
+  expect(field("Status").value).toBe("customer");
+  expect(names()).toEqual(["Ana Silva", "Abe Silva"]);
+});
+
+it("ignores a status and a sort in the address that don't exist", async () => {
+  await showContacts({}, "?status=friend&sort=-shoe_size");
+  expect(field("Status").value).toBe("");
+  expect(names()).toEqual(["Ana Silva", "Ben Okoro"]);
+});
+
+it("puts only what was chosen in the address, without new steps for Back", async () => {
+  await showContacts();
+  const steps = window.history.length;
+  type("Search contacts", "a & b");
+  expect(window.location.search).toBe("?search=a+%26+b");
+  type("Status", "lead");
+  expect(window.location.search).toBe("?search=a+%26+b&status=lead");
+  type("Search contacts", "");
+  type("Status", "");
+  expect(window.location.search).toBe("");
+  click("Name");
+  expect(window.location.search).toBe("?sort=-name");
+  click("Name");
+  expect(window.location.search).toBe("?sort=name");
+  expect(window.history.length).toBe(steps);
 });
 
 it("says nothing matches when no contact has the chosen status", async () => {
