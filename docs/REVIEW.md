@@ -10,3 +10,4 @@
 - For anything saved in the background, check that a person who has scrolled away, or left the page and come back, still learns that it failed, and what it was.
 - When a control or an item in focus can move or go away, check where the keyboard goes, also when two go at once or the save is refused.
 - For a field that takes a number, a date or an amount, check what is saved for each way a person could type it, and in a browser set to a region with a decimal comma. The app refuses what it can't be sure of and never guesses.
+- For a page that edits a record, check what is saved when it was left open while a teammate changed the same record, and the person comes back and edits at once.

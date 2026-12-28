@@ -17,7 +17,7 @@ The figures of the line and bar charts can also be read by a screen reader, as a
 
 A very large amount beside or under the funnel is shown smaller, and never breaks in two. In a narrow window the names of its stages are shown smaller too, and never break inside a word.
 
-The figures are as of when the page opened, and load again after a change. While they first load it says "Loading…". If they can't load, a message takes their place, or shows above them if there were some already, as `docs/specs/tables.md` describes. If the page itself can't be downloaded it says "This page can't be loaded. Check your connection, then refresh."
+The figures are as of when the page opened, and load again after a change and when the person comes back to the window. While they first load it says "Loading…". If they can't load, a message takes their place, or shows above them if there were some already, as `docs/specs/tables.md` describes. If the page itself can't be downloaded it says "This page can't be loaded. Check your connection, then refresh."
 
 If the computer's date is more than a day from the date in UTC, the months can't be right. In place of the figures it says "Your computer's date looks wrong. Correct it, then try again."
 
