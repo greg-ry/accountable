@@ -1,11 +1,13 @@
 import logging
 
 import pytest
+import sqlalchemy as sa
 from conftest import empty_local_database
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect
+from sqlalchemy.exc import DBAPIError
 
-from backend.database import upgrade_database
+from backend.database import engine, upgrade_database
 from backend.main import app
 from backend.tables import metadata
 
@@ -39,3 +41,13 @@ def test_starting_the_app_migrates_and_keeps_logging(database_url):
 def test_tables_are_never_dropped_on_another_machine(url):
     with pytest.raises(RuntimeError, match="local"):
         empty_local_database(url)
+
+
+def test_an_error_does_not_show_the_values_of_its_statement(database_url):
+    missing = sa.table("missing", sa.column("name"))
+    with (
+        engine().connect() as connection,
+        pytest.raises(DBAPIError, match="INSERT INTO missing") as raised,
+    ):
+        connection.execute(missing.insert().values(name="Private Person"))
+    assert "Private Person" not in str(raised.value)

@@ -59,6 +59,13 @@ Walked through the whole app in a browser and fixed what that found (task 22 of 
 
 ## Running the app
 
+Once, after cloning:
+
+1. Install [Node.js](https://nodejs.org) 24 or later, and [uv](https://docs.astral.sh/uv/), which gets Python 3.12 and the Python packages by itself the first time the app starts.
+2. Run `npm install` in the repo's folder.
+
+`npm run dev:fake` then works. Only the checks need more: gitleaks for `npm run check` and for committing, Google Chrome for the end-to-end tests, and Docker for `npm run test:postgres`.
+
 | Command | What it does |
 |---|---|
 | `npm run dev:fake` | Runs at http://localhost:5173 with a fake Supabase and a local SQLite file. No `.env` or internet connection needed. The made-up sign-ins are in `e2e/people.ts` |

@@ -6,6 +6,8 @@ Everyone signs in with an email and password.
 
 - Signed out, every page shows the sign-in screen, with the product's name, and the API refuses every request.
 - After signing in you stay signed in, including after a refresh, until you sign out or the API refuses your sign-in.
+- An ordinary expiry, about every hour, renews itself without a sign, and an open form stays as it is.
+- If the sign-in ends while someone works, the sign-in screen takes the place of the page, and text that wasn't saved is lost, also in an open form. That happens at once after signing out in another tab of the same browser. If Supabase ended the sign-in, it happens when the API next refuses a request, or when the sign-in can't be renewed, up to an hour later. With no connection, nobody is signed out.
 - The sign-in screen says why a sign-in didn't work, above its button:
   - "Wrong email or password."
   - "Can't reach the sign-in service. Try again."

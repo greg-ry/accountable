@@ -17,9 +17,12 @@ def engine() -> sa.Engine:
 
 @cache
 def engine_for(url: str) -> sa.Engine:
+    # hide_parameters: an error ends up in the logs, which must not hold customer details.
     if sa.make_url(url).get_backend_name() == "postgresql":
-        return sa.create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5)
-    sqlite = sa.create_engine(url)
+        return sa.create_engine(
+            url, pool_pre_ping=True, pool_size=5, max_overflow=5, hide_parameters=True
+        )
+    sqlite = sa.create_engine(url, hide_parameters=True)
     event.listen(sqlite, "connect", make_sqlite_behave_like_postgres)
     return sqlite
 
