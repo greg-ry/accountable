@@ -9,7 +9,7 @@ A search box in the top bar of every page finds organizations, contacts and deal
 - When the text changes, the results of the text before it stay, in a softer color, until the new ones are there. A click on one still opens it.
 - It says "Loading…" while there is nothing to show yet: at the first search after the box was empty or the list was closed, and after an error or "Nothing found."
 - With no match it says "Nothing found."
-- If the search fails, it says why, with a message from `docs/specs/tables.md`, such as "Can't reach Accountable. Check your connection and try again." The message takes the place of the results before. Enter or a click in the box tries again. If results already there can't be loaded again after a change to a record, they stay below the message.
+- If the search fails, it says why, with a message from `docs/specs/tables.md`, such as "Can't reach Accountable. Check your connection and try again." The message takes the place of the results before. Enter or a click in the box tries again. If results already there can't be loaded again after a change to a record, they stay below the message. Then Enter opens the first one, and a click in the box tries again.
 - Each time the list opens it searches again, so it shows what has been added, renamed or deleted.
 - Accents matter: "éco" finds "ÉCOLE", but "eco" doesn't.
 - `%`, `_`, `/` and `\` are ordinary characters. Spaces before and after the text don't count, and only spaces find nothing and open nothing.

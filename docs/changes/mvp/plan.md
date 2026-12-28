@@ -24,7 +24,7 @@ Every task includes this section.
 - Every test runs in under a second, and passes on any date and in any time zone. Pass `today` or `now` in. Don't read the clock in a function that calculates.
 - `npm run check` must pass at the end of every task: at least 80% coverage, complexity at most 15. Don't weaken a check.
 - Colors live only in `frontend/src/theme/tokens.css`, in light and dark. Text meets WCAG AA (4.5:1, or 3:1 for large text, icons and chart marks). Add each new color pair to `tokens.test.ts`.
-- Use the exact words in `docs/specs/`. On screen, probability is called "Chance of closing". Numbers and money use JetBrains Mono. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
+- Use the exact words in `docs/specs/`. On screen, probability is called "Chance of closing". Numbers and money use JetBrains Mono, except amounts within a sentence of the History. Money always shows its currency, such as `$12,500`. Plain business English, no exclamation marks.
 - Don't use a native `alert` or `confirm`. Every control works by keyboard.
 - Add only the dependencies listed under "New dependencies". Look up current docs with Context7 before using React Router 8, TanStack Table 9, TanStack Query 5, Recharts 3 or @hello-pangea/dnd 18. Table 9 differs a lot from version 8.
 - Write the tests first and watch them fail. Name a test for exactly what it checks.
@@ -819,7 +819,7 @@ Read "Rules for deals" under "API".
 **Interfaces:**
 
 - Consumes: the dashboard route, `TimelineEntry` with `showRecord`, `FollowUp`, `isOverdue`.
-- Produces: `useDashboard()`; `ChartFigure(props: { title: string; columns: string[]; rows: string[][]; children: ReactNode })`, a heading and a chart, with the same figures as a table for screen readers.
+- Produces: `useDashboard()`; `ChartFigure(props: { title: string; unit: string; months: Month[]; figureOf(month: Month): string; children: ReactElement })`, a heading and a chart, with the same figures as a table for screen readers.
 
 The approved mockup decides the layout and which chart shows what. There must be a line chart, a bar chart and a visual of the pipeline. By default, revenue by month is the line, deals won by month the bars, and the funnel the pipeline visual. If the mockup differs, change the components, not the API.
 

@@ -13,7 +13,7 @@ Names, addresses and other text are on one line when the window has room. When s
 
 The search, the filter and the sort are kept in the address, such as `/contacts?search=acme&status=lead&sort=-email`, where the minus sign means down. So they are still there after Back, after a refresh and for a teammate who gets the link. Changing them adds no steps for Back: one step leaves the table. A status or column in the address that doesn't exist is ignored. The link in the top bar opens the table without them.
 
-It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column.
+It starts sorted by name. With no records at all, a message takes the place of the table. Numbers and money are on the right of their column. An empty value is a blank cell.
 
 ## Forms
 
