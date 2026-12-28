@@ -31,7 +31,8 @@ test("a link opened signed out leads to its page after signing in", async ({
   await fillSignIn(page, ada.email, ada.password);
   await expect(page.getByText("Page not found.")).toBeVisible();
   await page.getByRole("link", { name: "Go to the home page" }).click();
-  await expect(page).toHaveURL("/organizations");
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 });
 
 for (const person of [ada, sam]) {
@@ -40,7 +41,9 @@ for (const person of [ada, sam]) {
   }) => {
     await signIn(page, person);
     await page.reload();
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Open pipeline" }),
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeHidden();
   });
 }

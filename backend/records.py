@@ -12,7 +12,12 @@ from sqlalchemy.dialects import postgresql, sqlite
 
 from backend.auth import User
 from backend.database import engine
-from backend.history import changes_between, record_changes, record_history
+from backend.history import (
+    changes_between,
+    id_or_value,
+    record_changes,
+    record_history,
+)
 from backend.tables import activities, contacts, deals, organizations, people
 
 INSERT = {"postgresql": postgresql.insert, "sqlite": sqlite.insert}
@@ -162,23 +167,36 @@ def add_record(
     return get_record(write.connection, section, new_id)
 
 
+def is_change(section: Section, old: dict[str, Any], values: dict[str, Any]) -> bool:
+    """Whether a field that history follows gets another value."""
+    by_field = {column.removesuffix("_id"): value for column, value in values.items()}
+    return any(
+        id_or_value(old[field]) != by_field[field]
+        for field in section.fields
+        if field in by_field
+    )
+
+
 def save_record(
     write: Write, section: Section, record_id: int, values: dict[str, Any]
 ) -> dict[str, Any]:
     lock_record(write, section.table, record_id)
     update = section.table.update().where(section.table.c.id == record_id)
     old = get_record(write.connection, section, record_id)
+    if is_change(section, old, values):
+        values = values | changed_now(write)
+    # Once only: on a second update Postgres locks every record this one links to,
+    # which is out of order and could end this save or a delete.
     write.connection.execute(update.values(values))
     new = get_record(write.connection, section, record_id)
     changes = changes_between(old, new, section.fields)
     if not changes:
         return new
-    write.connection.execute(update.values(changed_now(write)))
     stages = {}
     if old.get("stage") != new.get("stage"):
         stages = {"from_stage": old["stage"], "to_stage": new["stage"]}
     record_history(write, section.kind, record_id, "changed", changes=changes, **stages)
-    return get_record(write.connection, section, record_id)
+    return new
 
 
 def unlink(write: Write, section: Section, field: str, linked_id: int) -> None:

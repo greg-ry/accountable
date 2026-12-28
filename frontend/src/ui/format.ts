@@ -43,6 +43,15 @@ export function formatShortDate(date: string, today: string): string {
   });
 }
 
+/** A month such as "2026-03", as "Mar 2026". */
+export function formatMonth(month: string): string {
+  return new Date(month).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** The day a time falls on, where the reader is. */
 export function formatDay(at: string): string {
   return new Date(at).toLocaleDateString("en-US", { dateStyle: "medium" });
@@ -75,6 +84,19 @@ export function formatMoney(dollars: number): string {
     currency: "USD",
     maximumFractionDigits: 0,
   });
+}
+
+/** For the axis of a chart, such as "$75k" or "$1.2M". */
+export function formatShortMoney(dollars: number): string {
+  return dollars
+    .toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      notation: "compact",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    })
+    .replace("K", "k");
 }
 
 /** For the value of a datetime-local input, which has no time zone of its own. */

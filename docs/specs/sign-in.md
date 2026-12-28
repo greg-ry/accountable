@@ -25,4 +25,4 @@ A person shows by the display name set in Supabase, or by their email if there i
 
 ## After signing in
 
-A link opened signed out leads to its page after signing in. Until the dashboard is built, the home address leads to Organizations.
+A link opened signed out leads to its page after signing in. The home address is the dashboard.

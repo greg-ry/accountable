@@ -286,6 +286,7 @@ type SearchResult = {
 - Usual probability: New 10, Qualified 25, Proposal 50, Negotiation 75, Won 100, Lost 0.
 - `probability: null` means the stage's usual one. A won deal is always 100 and a lost deal always 0, whatever is sent.
 - A move to another stage sets the usual probability. A move to Won or Lost also sets `close_date` to `today`. A move back to an open stage leaves the date alone.
+- `today`, in a move and for the dashboard, is refused with a `422` when it is more than a day from the date in UTC, as it then isn't today anywhere.
 - A new deal, or one whose stage changes in the form, goes to the top of its column (`min(position) - 1`).
 - Expected revenue is `value * probability / 100`. Add up `value * probability` first, then divide by 100 and round half up, once.
 
@@ -755,7 +756,7 @@ Read "Rules for deals" under "API".
   - `test_winning_sets_the_close_date`: `close_date == today` as sent, for Won and for Lost, and it is in the same history entry. Moving back to Proposal keeps that date and sets 50.
   - `test_a_card_it_was_dropped_on_has_gone`: `before_id` was deleted or is now in another column; the card goes to the end, with a 200. `before_id` equal to the card itself leaves the order alone.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Call `lock_record` on the deal before reading its stage. With `p` the position of the card below: add 2 to the position of every card in the column after it or equal to it in (`position`, `id`) order, in one `UPDATE`, then give the moved card `p + 1`. This holds even when positions tie. At the end of a column, use `max(position) + 1`, or 0 if it is empty.
+- [ ] **Step 3: Implement.** Lock every deal in id order before reading the stage: locking the moved one first could deadlock with another move, or with deleting an organization or contact, and locking only the column would misplace a card that arrives during the wait. Update the moved deal once only, as a second update makes Postgres lock its organization and contact. With `p` the position of the card below: add 2 to the position of every other card in the column after it or equal to it in (`position`, `id`) order, in one `UPDATE`, then give the moved card `p + 1`. This holds even when positions tie. At the end of a column, use `max(position) + 1`, or 0 if it is empty.
 - [ ] **Step 4: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: moving deals`.
 
 ### Task 16: The pipeline board
@@ -805,7 +806,7 @@ Read "Rules for deals" under "API".
   - `test_an_empty_database_gives_zeros_and_empty_lists`. `test_today_is_required`: 422.
   - `test_the_dashboard_runs_at_most_six_queries`.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Load every deal's few columns once, and calculate in Python. For lost deals, `lost_from` is the `from_stage` of the latest history row with `to_stage == "lost"`.
+- [ ] **Step 3: Implement.** Load every deal's few columns once, and calculate in Python. For `recent`, read only the newest 10 activities and the newest 10 changes of stage, each in the order of `newest_first`, then merge them and keep 10. For lost deals, `lost_from` is the `from_stage` of the latest history row with `to_stage == "lost"`.
 - [ ] **Step 4: Run** `npm run check` and `npm run test:postgres`. Expected: PASS. **Commit** `Build: Dashboard API`.
 
 ### Task 18: The dashboard

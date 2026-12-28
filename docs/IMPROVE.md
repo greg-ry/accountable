@@ -32,3 +32,8 @@ One line per mistake: the change, then what went wrong.
 - mvp, activities: `npm run build` by hand reads `.env`, so a browser check sent one made-up sign-in to the live Supabase (now in `AGENTS.md`).
 - mvp, activities: the edit form sent a value it had loaded earlier and nobody had touched, which undid a change saved a moment before. Its test waited for the reload, so it passed with the bug in place (now in `docs/REVIEW.md`).
 - mvp, activities: date fields had no limits, so a mistyped year was saved or failed with a message that didn't help.
+- mvp, pipeline and dashboard: a message for a failed save was lost when the person left the page, and out of view when they had scrolled (now in `docs/REVIEW.md`).
+- mvp, pipeline and dashboard: the keyboard lost its place when an item moved or left a list, in both parts of the slice (now in `docs/REVIEW.md`).
+- mvp, pipeline and dashboard: tests checked the color tokens, not the colors the charts and headings use, so a wrong color would have passed.
+- mvp, pipeline and dashboard: a review reported a bug that a setting in our own code already prevented. The builder tried to see it fail first, and found out.
+- mvp, pipeline and dashboard: two moves at once locked the same rows in different orders, as the plan had asked. Tests on Postgres with two people at once caught it.

@@ -16,7 +16,7 @@ The potential sales.
 - Each stage has a usual chance: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - A deal takes its new stage's usual chance when it moves. A chance set by hand is kept until the stage changes.
 - A won deal is always 100% and a lost deal always 0%.
-- Moving a deal to Won or Lost sets its close date to today. In the form the date can then be changed to an earlier one. Moving it back to an open stage leaves the date as it is.
+- Moving a deal to Won or Lost sets its close date to today, by the person's own date. In the form the date can then be changed to an earlier one. Moving it back to an open stage leaves the date as it is.
 - Expected revenue is the value times the chance of closing.
 
 ## Late deals
@@ -35,7 +35,7 @@ Details (every field, with the organization and contact as links, who added it a
 
 The dialog is titled "Add deal", or "Edit Fleet tracking" with the record's name. Its fields are Name, Organization, Contact, Stage, "Value in US dollars", "Chance of closing, %" and Close date.
 
-A new deal starts at New, $0, 10%, closing 30 days from today, by the person's own date. Choosing a stage fills in its usual chance. For Won and Lost the chance is grayed out and can't be changed, and the date starts as today and can't be in the future. A deal that was already won or lost keeps its date, even one that is tomorrow here because a teammate further east closed it. Going back to a stage chosen earlier in the form brings back the chance it had, and for Won or Lost its date. The open stages share one date, which comes back after Won or Lost.
+A new deal starts at New, $0, 10%, closing 30 days from today, by the person's own date. Choosing a stage fills in its usual chance. For Won and Lost the chance is grayed out and can't be changed, and the date starts as today and can't be in the future. A deal that was already won or lost keeps its date, even one that is tomorrow here because a teammate further east closed it. Going back to a stage chosen earlier in the form brings back the chance it had, and for Won or Lost its date. The open stages share one date, which comes back after Won or Lost. For a new deal that was started in the pipeline's Won or Lost column, that is 30 days from today.
 
 Organization and contact are lists by name, with None. Every contact is offered, whatever the organization, and choosing one doesn't change the other. While a list loads, the form says "Loading organizations…" or "Loading contacts…" in its place, and if it can't be loaded, "Organizations can't be loaded, so this deal's organization stays as it is.", or the same for contacts. Saving then keeps what the deal had.
 

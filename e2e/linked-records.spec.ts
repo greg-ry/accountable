@@ -16,6 +16,7 @@ test("a deleted organization leaves its contact and deal, and their histories sa
   page,
 }) => {
   await signIn(page);
+  await page.getByRole("link", { name: "Organizations" }).click();
   await addNamed(page, "Add organization", "Linked Test Works");
   await page.getByRole("link", { name: "Linked Test Works" }).click();
   await addNamed(page, "Add contact", "Lin Linked Test");

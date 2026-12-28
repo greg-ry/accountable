@@ -12,11 +12,13 @@ import { FollowUp } from "./FollowUp";
 export function TimelineEntry({
   item,
   showRecord = false,
+  showFollowUp = true,
   children,
 }: {
   item: TimelineItem;
   /** Links to the contact or deal it happened with. */
   showRecord?: boolean;
+  showFollowUp?: boolean;
   /** Buttons to change it with. */
   children?: ReactNode;
 }) {
@@ -44,8 +46,12 @@ export function TimelineEntry({
             , for <ItemRecord item={item} />
           </>
         )}
-        {activity?.follow_up_on && ". "}
-        {activity && <FollowUp activity={activity} />}
+        {showFollowUp && activity?.follow_up_on && (
+          <>
+            {". "}
+            <FollowUp activity={activity} />
+          </>
+        )}
       </div>
       {children}
     </li>

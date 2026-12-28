@@ -24,6 +24,9 @@ it("adds up expected revenue and rounds once, half up", () => {
     pairs.map(([value, probability]) => ({ ...fleet, value, probability }));
   // 33.3 and 83.25, which rounded one by one would give 116.
   expect(expectedRevenue(deals([333, 10], [333, 25]))).toBe(117);
+  // Exactly a half, as in test_dashboard.py, so that both round the same way.
   expect(expectedRevenue(deals([1, 50]))).toBe(1);
+  expect(expectedRevenue(deals([3, 50]))).toBe(2);
+  expect(expectedRevenue(deals([5, 50]))).toBe(3);
   expect(expectedRevenue([])).toBe(0);
 });

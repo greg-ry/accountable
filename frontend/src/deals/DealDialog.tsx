@@ -134,7 +134,10 @@ function useClosing(deal: Deal | undefined, firstStage: Stage) {
   const [left, setLeft] = useState<
     Partial<Record<Stage, { chance: string; date: string }>>
   >({});
-  const [openDate, setOpenDate] = useState<string>();
+  // For a new deal that starts at Won or Lost, the date it would have if it were open.
+  const [openDate, setOpenDate] = useState(() =>
+    deal ? undefined : addDays(today(), 30),
+  );
 
   function chooseStage(next: Stage) {
     // Won or Lost only sets the date for as long as it is chosen.

@@ -22,9 +22,9 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 
 ## Stage colors
 
-The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color. Raspberry is only for what is late or wrong, and for the button that confirms a delete.
+The same everywhere: New is Sea Green, Qualified is Marigold, Proposal is Coral, Negotiation is Cerulean, Won is the ink color and Lost is gray. A stage's name is always written beside its color, or on it, as in the headings of the pipeline. There Negotiation is a darker Cerulean, so that its text is easy to read. Raspberry is only for what is late or wrong, and for the button that confirms a delete.
 
-These fills are too light for the 3:1 rule in light mode, so nothing depends on seeing them: every one has its stage and figures in text beside or on it. The line and bar charts do meet 3:1.
+These fills are too light for the 3:1 rule in light mode, so nothing depends on seeing them: every one has its stage and figures in text beside or on it. The line and bar charts do meet 3:1. They use the ink color, with a softer shade for the bars of earlier months.
 
 ## Theme
 

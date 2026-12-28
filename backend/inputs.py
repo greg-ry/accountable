@@ -1,7 +1,9 @@
 """The kinds of value a request may hold."""
 
+from datetime import date, datetime, timedelta
 from typing import Annotated
 
+from fastapi import HTTPException
 from pydantic import AfterValidator, Field, StringConstraints
 
 
@@ -14,6 +16,16 @@ def without_nul(text: str) -> str:
 
 def none_if_empty(text: str | None) -> str | None:
     return text or None
+
+
+def check_today(today: date, now: datetime) -> None:
+    """Refuses a person's own date that is more than a day from the one in UTC.
+
+    Nowhere on Earth is further from it, so their computer's date is wrong.
+    """
+    if abs(today - now.date()) > timedelta(days=1):
+        message = "Your computer's date looks wrong. Correct it, then try again."
+        raise HTTPException(422, message)
 
 
 Text = Annotated[

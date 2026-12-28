@@ -131,6 +131,19 @@ it("starts at the stage it is opened with", async () => {
   expect(closeDate().value).toBe("2026-03-01");
 });
 
+it.each(["won", "lost"] as const)(
+  "closes a new deal 30 days from today when it goes from %s to an open stage",
+  async (stage) => {
+    await openLoaded({ stage });
+    fill("Stage", "new");
+    expect(closing()).toEqual(["10", "2026-03-31"]);
+    fill("Stage", stage);
+    expect(closeDate().value).toBe("2026-03-01");
+    fill("Stage", "proposal");
+    expect(closing()).toEqual(["50", "2026-03-31"]);
+  },
+);
+
 it("keeps the date when a won deal goes back to an open stage", async () => {
   await openLoaded({ deal: training });
   fill("Stage", "negotiation");
