@@ -21,22 +21,6 @@ for (const [person, name, initials] of [
   });
 }
 
-test("signing in and using the menu logs no console errors", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-
-  await signIn(page);
-  await openUserMenu(page);
-  await chooseTheme(page, "Dark");
-  await signOut(page);
-  expect(errors).toEqual([]);
-});
-
 test("system follows the device, live and after a reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await signIn(page);
@@ -63,12 +47,15 @@ test("system follows the device, live and after a reload", async ({ page }) => {
 test("the menu works by keyboard alone", async ({ page }) => {
   await signIn(page);
   await page.reload();
-  await page.getByText("Connected").waitFor();
   const button = page.getByRole("button", { name: /^User menu for/ });
+  await button.waitFor();
   const signOutButton = page.getByRole("button", { name: "Sign out" });
 
-  await page.keyboard.press("Tab");
-  await expect(button).toBeFocused();
+  // The links in the top bar come first.
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused({ timeout: 100 });
+  }).toPass();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("radio", { name: "Light" })).toBeFocused();
@@ -92,11 +79,11 @@ test("tabbing out of the menu closes it", async ({ page }) => {
   await signIn(page);
   await openUserMenu(page);
   const signOutButton = page.getByRole("button", { name: "Sign out" });
-  // Something after the menu to land on, as the home page has nothing yet.
+  // A place to land that doesn't depend on the page.
   await page.evaluate(() => {
     const next = document.createElement("button");
     next.textContent = "Next";
-    document.querySelector("main")!.append(next);
+    document.querySelector("main")!.prepend(next);
   });
 
   await signOutButton.focus();
@@ -113,26 +100,34 @@ test("signing out stays signed out after a reload", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("signing out works when Supabase can't be reached", async ({ page }) => {
-  await signIn(page);
-  let blocked = 0;
-  await page.route("**/auth/v1/logout*", (route) => {
-    blocked += 1;
-    return route.abort();
+test.describe(() => {
+  test.use({ expectedErrors: [/net::ERR_FAILED/] });
+
+  test("signing out works when Supabase can't be reached", async ({ page }) => {
+    await signIn(page);
+    let blocked = 0;
+    await page.route("**/auth/v1/logout*", (route) => {
+      blocked += 1;
+      return route.abort();
+    });
+    await openUserMenu(page);
+    await signOut(page);
+    expect(blocked).toBeGreaterThan(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   });
-  await openUserMenu(page);
-  await signOut(page);
-  expect(blocked).toBeGreaterThan(0);
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
-test("a 401 from the API returns to the sign-in screen", async ({ page }) => {
-  await signIn(page);
-  await page.route("**/api/health", (route) => route.fulfill({ status: 401 }));
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveText(
-    "Your sign-in was not accepted. Sign in again.",
-  );
+test.describe(() => {
+  test.use({ expectedErrors: [/status of 401/] });
+
+  test("a 401 from the API returns to the sign-in screen", async ({ page }) => {
+    await signIn(page);
+    await page.route("**/api/**", (route) => route.fulfill({ status: 401 }));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveText(
+      "Your sign-in was not accepted. Sign in again.",
+    );
+  });
 });

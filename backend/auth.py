@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 from functools import cache
-from typing import Annotated
+from typing import Annotated, Any
 
 import jwt
 from fastapi import Depends, HTTPException
@@ -17,6 +17,7 @@ bearer = HTTPBearer(auto_error=False)
 class User:
     id: str
     email: str
+    name: str
 
 
 def current_user(
@@ -42,7 +43,19 @@ def current_user(
     # Supabase gives its anonymous users a valid token too, if they are turned on.
     if claims.get("is_anonymous"):
         raise unauthorized()
-    return User(id=claims["sub"], email=claims.get("email") or "")
+    email = claims.get("email") or ""
+    name = display_name(claims) or email or "Unknown"
+    return User(id=claims["sub"], email=email, name=name)
+
+
+def display_name(claims: dict[str, Any]) -> str:
+    # People can edit their own metadata, so it can hold anything.
+    metadata = claims.get("user_metadata")
+    name = metadata.get("display_name") if isinstance(metadata, dict) else None
+    return name.strip() if isinstance(name, str) else ""
+
+
+CurrentUser = Annotated[User, Depends(current_user)]
 
 
 @cache

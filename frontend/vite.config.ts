@@ -27,11 +27,12 @@ export default defineConfig(({ mode }) => {
     server: { proxy: { "/api": backendUrl } },
     test: {
       environment: "jsdom",
+      setupFiles: ["src/testing/setup.ts"],
       css: { include: [/tokens\.css/] },
       coverage: {
         provider: "v8",
         include: ["src/**"],
-        exclude: ["src/main.tsx", "src/**/*.test.{ts,tsx}"],
+        exclude: ["src/main.tsx", "src/testing/**", "src/**/*.test.{ts,tsx}"],
         thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
       },
     },

@@ -32,6 +32,9 @@ jobs:
       # Uses the Google Chrome that comes with the runner
       - run: npm run check
 
+      # The backend tests again, on a throwaway Postgres in Docker
+      - run: npm run test:postgres
+
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

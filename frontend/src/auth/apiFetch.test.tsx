@@ -22,10 +22,25 @@ afterEach(() => vi.unstubAllGlobals());
 it("sends the access token", async () => {
   fetchMock.mockResolvedValue(new Response(null));
   await apiFetch("/api/health");
-  expect(fetchMock).toHaveBeenCalledWith("/api/health", {
-    headers: { Authorization: "Bearer abc" },
-  });
+  const [path, init] = fetchMock.mock.calls[0];
+  expect(path).toBe("/api/health");
+  expect(init.headers.get("Authorization")).toBe("Bearer abc");
   expect(auth.signOut).not.toHaveBeenCalled();
+});
+
+it("sends the method, body and headers it is given, with the token", async () => {
+  fetchMock.mockResolvedValue(new Response(null));
+  await apiFetch("/api/x", {
+    method: "POST",
+    body: "{}",
+    headers: { "Content-Type": "application/json" },
+  });
+  const init = fetchMock.mock.calls[0][1];
+  expect(init).toMatchObject({ method: "POST", body: "{}" });
+  expect(Object.fromEntries(init.headers)).toEqual({
+    authorization: "Bearer abc",
+    "content-type": "application/json",
+  });
 });
 
 it("signs out this browser on a 401", async () => {
