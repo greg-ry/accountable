@@ -80,7 +80,7 @@ it("sends the typed values of a new one, then shows it", async () => {
     industry: "Tools",
     notes: "Met\nin May",
   });
-  expect(screen.queryByRole("dialog")).toBeNull();
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it("edits the saved values", async () => {

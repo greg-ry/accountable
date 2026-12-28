@@ -155,7 +155,7 @@ it("edits in the dialog, then shows the saved values", async () => {
   expect(screen.getByRole("dialog", { name: "Edit Acme" })).toBeTruthy();
   await act(async () => click("Save"));
   expect(await screen.findByRole("heading", { name: "Acme Ltd" })).toBeTruthy();
-  expect(screen.queryByRole("dialog")).toBeNull();
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it("deletes, goes to the list and never asks for the record again", async () => {
