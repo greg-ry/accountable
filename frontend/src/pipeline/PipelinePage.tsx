@@ -46,10 +46,14 @@ export function PipelinePage() {
   // The message lies over the page, so a card in focus may have to move out from
   // under it. Not during a drag, which has a scroll of its own.
   useEffect(() => {
-    if (error && !heldDeals)
-      document
-        .querySelector(".board :focus")
-        ?.scrollIntoView({ block: "nearest" });
+    if (!error || heldDeals) return;
+    const focused = document.querySelector(".board :focus");
+    const message = document.querySelector(".board-message");
+    if (!focused || !message) return;
+    const box = focused.getBoundingClientRect();
+    const over = message.getBoundingClientRect();
+    if (box.top < over.bottom && box.bottom > over.top)
+      focused.scrollIntoView({ block: "nearest" });
   }, [error, heldDeals]);
 
   const nameOf = (id: string) =>
@@ -94,7 +98,10 @@ export function PipelinePage() {
       <div className="page-head pipeline-head">
         <h1>Pipeline</h1>
         {shown && <Totals deals={shown.filter(({ stage }) => isOpen(stage))} />}
-        {!shown && <PageState error={error} missingText="Page not found." />}
+        {/* Not a refused move's error, which says nothing about this load. */}
+        {!shown && (
+          <PageState error={loaded.error} missingText="Page not found." />
+        )}
       </div>
       {shown && (
         <DragDropContext

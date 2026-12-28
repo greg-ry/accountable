@@ -331,6 +331,15 @@ for (const width of [1024, 1280, 1920]) {
       expect(lines).toBe(1);
       expect(isCut).toBe(false);
     }
+    // The two figures leave the funnel its room, and the open pipeline is the larger.
+    const figures = (await page.locator(".figures").boundingBox())!;
+    expect(figures.width).toBeLessThanOrEqual(width * 0.3);
+    const [open, expected] = await page
+      .locator(".figures .number")
+      .evaluateAll((all) =>
+        all.map((figure) => parseFloat(getComputedStyle(figure).fontSize)),
+      );
+    expect(open).toBeGreaterThan(expected);
     const revenue = part(page, "Revenue won by month");
     const panel = (await revenue.boundingBox())!;
     const figure = (await revenue

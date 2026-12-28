@@ -457,7 +457,17 @@ test.describe("when a move fails", () => {
     const answered = page.waitForResponse("**/move");
     refuse();
     await answered;
-    await openBoard(page);
+    // The board loads again. That it does is all there is to say until it has.
+    let send = () => {};
+    const maySend = new Promise<void>((resolve) => (send = resolve));
+    await page.route("**/api/deals", async (route) => {
+      await maySend;
+      await route.continue();
+    });
+    await page.getByRole("link", { name: "Pipeline" }).click();
+    await expect(page.getByText("Loading…")).toBeVisible();
+    await expect(page.getByRole("alert")).toBeHidden();
+    send();
     await expect(page.getByRole("alert")).toHaveText(
       "Board Away Test wasn't moved. Try again.",
     );
@@ -468,6 +478,55 @@ test.describe("when a move fails", () => {
     await fillSignIn(page, sam.email, sam.password);
     await expect(card(page, "Board Away Test")).toBeVisible();
     await expect(page.getByRole("alert")).toBeHidden();
+  });
+
+  test("a board that can't load after a refused move gives its own reason", async ({
+    page,
+  }) => {
+    const refuse = await moveThatWaits(page, "Board Reload Test");
+    await page.getByRole("link", { name: "Contacts" }).click();
+    await expect(page.getByLabel("Search contacts")).toBeVisible();
+    const answered = page.waitForResponse("**/move");
+    refuse();
+    await answered;
+    await page.route("**/api/deals", (route) =>
+      route.fulfill({ status: 409, json: { detail: "No deals today." } }),
+    );
+    await page.getByRole("link", { name: "Pipeline" }).click();
+    await expect(page.getByRole("alert")).toHaveText("No deals today.");
+  });
+
+  test("a refused move doesn't scroll to a control the message is clear of", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await openBoard(page);
+    await page.route("**/api/deals/*/move", (route) =>
+      route.fulfill({ status: 409, json: { detail: "Try again." } }),
+    );
+    const add = column(page, "New").getByRole("button", { name: "Add deal" });
+    await add.focus();
+    const cards = column(page, "Won").getByRole("group");
+    const dragged = (await cards.nth(7).getAttribute("aria-label"))!;
+    await card(page, dragged).evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
+    const place = await page.evaluate(() => scrollY);
+    expect(place).toBeGreaterThan(400);
+    await pickUp(page, dragged);
+    // Sideways, as the page scrolls by itself during a drag near the window's edge.
+    const box = (await card(page, dragged).boundingBox())!;
+    const lost = (await column(page, "Lost").boundingBox())!;
+    const middle = box.y + box.height / 2;
+    await page.mouse.move(lost.x + 100, middle, { steps: 12 });
+    await page.mouse.up();
+    await expect(page.getByRole("alert")).toHaveText(
+      `${dragged} wasn't moved. Try again.`,
+    );
+    await expect(add).toBeFocused();
+    // Long enough for a scroll to have happened.
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => scrollY)).toBe(place);
   });
 
   test("the card of a deal that a teammate deleted goes away", async ({

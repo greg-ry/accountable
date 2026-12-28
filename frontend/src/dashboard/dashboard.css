@@ -62,8 +62,10 @@
   --size: 4rem;
 }
 
-.figures .expected-value {
+/* Its share of the room is as its size, so that it is never the larger one. */
+.dashboard .figures .expected-value {
   --size: 2.5rem;
+  --room: 16.25vw;
 }
 
 .funnel {
