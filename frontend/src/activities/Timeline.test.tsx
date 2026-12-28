@@ -5,7 +5,7 @@ import type { Activity, TimelineItem } from "../api/types";
 import { call, itemOf, move, note } from "../testing/activities";
 import { ana } from "../testing/contacts";
 import { fleet } from "../testing/deals";
-import { renderPage, renderPiece } from "../testing/renderPage";
+import { comeBack, renderPage, renderPiece } from "../testing/renderPage";
 import { TimelineEntry } from "./TimelineEntry";
 
 const TIMELINE = "GET /api/deals/3/timeline";
@@ -257,6 +257,27 @@ it("edits the activity it is asked to", async () => {
   expect(description.value).toBe("Prefers email");
   fireEvent.click(button("Save"));
   await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+});
+
+it("waits with the form for a reload that has begun, so that it edits the latest", async () => {
+  let reload = false;
+  let finishReload: (items: object[]) => void;
+  await showDeal(() =>
+    reload
+      ? new Promise((resolve) => (finishReload = resolve))
+      : [itemOf(note)],
+  );
+  await timeline().findAllByRole("listitem");
+  reload = true;
+  await comeBack();
+  fireEvent.click(button(/^Edit note/));
+  expect(screen.queryByLabelText("Description")).toBeNull();
+  await act(async () =>
+    finishReload([itemOf({ ...note, description: "New" })]),
+  );
+  const description =
+    await screen.findByLabelText<HTMLInputElement>("Description");
+  expect(description.value).toBe("New");
 });
 
 /** A deal with a call whose tick is being saved, and its edit form open. */

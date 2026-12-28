@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expect, it } from "vitest";
-import { renderPiece } from "../testing/renderPage";
+import { comeBack, renderPiece } from "../testing/renderPage";
 import { LinkField, linkIn } from "./LinkField";
 
 const acme = { id: 7, name: "Acme" };
@@ -60,7 +60,7 @@ async function open(
   kind: "organization" | "contact",
   chosen: number | undefined,
   first: object[],
-  second = first,
+  second: object[] | Promise<object[]> = first,
 ) {
   saved = undefined;
   let loads = 0;
@@ -130,4 +130,15 @@ it("keeps the choice when the list loads again with it", async () => {
   expect(shown("Organization")).toBe("Zenith");
   await click("Save");
   expect(saved).toBe(9);
+});
+
+it("keeps the keyboard on a deleted choice while the list loads again", async () => {
+  const neverLoads = new Promise<object[]>(() => {});
+  await open("organization", 7, [zenith], neverLoads);
+  select("Organization").focus();
+  await comeBack();
+  // TanStack tells the form a moment later that the list is loading.
+  await act(() => new Promise((drawn) => setTimeout(drawn, 10)));
+  expect(document.activeElement).toBe(select("Organization"));
+  expect(shown("Organization")).toBe("Deleted organization");
 });

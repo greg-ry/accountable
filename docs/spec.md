@@ -43,7 +43,7 @@ The detail of each area is in its own file in `docs/specs/`.
 - Roles and permissions.
 - A sign-up page, signing in with Google or a magic link, or a password reset.
 - Undoing a change from the history.
-- Live updates while a teammate is working. A refresh shows their changes.
+- Live updates while a teammate is working. Their changes show when the person comes back to the window, or after a refresh.
 - Moving data from a local database file to Supabase.
 - A layout for phones.
 - AI features.

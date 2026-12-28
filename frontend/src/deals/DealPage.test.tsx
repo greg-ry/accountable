@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { fleet, training } from "../testing/deals";
-import { renderPage } from "../testing/renderPage";
+import { comeBack, renderPage } from "../testing/renderPage";
 
 afterEach(() => vi.useRealTimers());
 
@@ -49,6 +49,24 @@ it("opens the form to edit it", async () => {
   expect(
     screen.getByRole("dialog", { name: "Edit Fleet tracking" }),
   ).toBeTruthy();
+});
+
+it("waits with the form for a reload that has begun, so that it edits the latest", async () => {
+  let reload = false;
+  let finishReload: (deal: object) => void;
+  await show(fleet, {
+    "GET /api/deals/3": () =>
+      reload ? new Promise((resolve) => (finishReload = resolve)) : fleet,
+    "GET /api/organizations": [],
+    "GET /api/contacts": [],
+  });
+  reload = true;
+  await comeBack();
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  expect(screen.queryByLabelText("Stage")).toBeNull();
+  await act(async () => finishReload({ ...fleet, stage: "won" }));
+  const stage = await screen.findByLabelText<HTMLSelectElement>("Stage");
+  expect(stage.value).toBe("won");
 });
 
 it("deletes and goes to the list", async () => {

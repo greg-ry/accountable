@@ -25,9 +25,15 @@ Deleting always asks first, in a dialog that names the record and says what will
 
 When a dialog closes, the keyboard goes back to the button that opened it. After a delete that button is gone, so the keyboard goes to the first control on the page. On a page with a table, that is its search box. The same happens if the button is gone after a save, such as when an edited row no longer matches the search. Deleting from a record's own page goes to the list. After deleting an activity, the keyboard goes to the timeline's "Log activity" button.
 
+## Reloading
+
+What is on screen loads again when its page opens, after the person's own change, and when they come back to the window: from another tab or program, or with a click into it when it was in view all along. What a teammate changed meanwhile then shows, also on the dashboard, the pipeline and in the search results. Nothing says that it is loading, and the scroll position, the keyboard's place and texts opened with "Show more" stay. A card being dragged stays in hand, and the rest of the board changes once it is dropped. If the reload fails, the page stays as it was, with the message above it.
+
+Edit, chosen while a reload is running, first says "Loading…" in the dialog, with Cancel, so that the form starts with the record as it is now. If that reload fails, the form opens with what the page has. A form that is already open keeps what it has, with what was typed and chosen; only a box that was empty can fill with what a teammate entered.
+
 ## Messages
 
-A page that can't load tries once more by itself before it says so. If a table, a record's page, or a list of linked records or a timeline on it can't be loaded again after a change, it stays as it was, with the message above it.
+A page that can't load tries once more by itself before it says so. If a table, a record's page, or a list of linked records or a timeline on it can't be loaded again, it stays as it was, with the message above it.
 
 - While loading: "Loading…"
 - No connection: "Can't reach Accountable. Check your connection and try again."
@@ -42,4 +48,4 @@ A page that can't load tries once more by itself before it says so. If a table, 
 
 ## Two people at once
 
-Everyone works on the same records. A teammate's change shows after a refresh. If two people edit the same record at the same time, the last save wins, and the history shows both.
+Everyone works on the same records. A teammate's change shows at the next reload, as above, not while the person is looking at the page. If two people edit the same record at the same time, the last save wins, and the history shows both. A form saves every field, so one left open for hours and then saved also puts back what a teammate has changed since it was opened.

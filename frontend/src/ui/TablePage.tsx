@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { AfterReload } from "./AfterReload";
 import { DataTable, type Column, type Filter } from "./DataTable";
 import { PageState } from "./PageState";
 import { PageTitle } from "./PageTitle";
@@ -56,7 +57,16 @@ export function TablePage<T extends { id: number; name: string }>({
         )}
       </div>
       {adding && dialog(undefined, () => setAdding(false))}
-      {editing && dialog(editing, () => setEditing(undefined))}
+      {editing && (
+        <AfterReload
+          title={`Edit ${editing.name}`}
+          onClose={() => setEditing(undefined)}
+        >
+          {dialog(data?.find(({ id }) => id === editing.id) ?? editing, () =>
+            setEditing(undefined),
+          )}
+        </AfterReload>
+      )}
       {deleting && deleteDialog(deleting, () => setDeleting(undefined))}
     </>
   );

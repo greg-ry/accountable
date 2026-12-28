@@ -1,6 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, vi } from "vitest";
 import { App } from "../App";
@@ -42,6 +42,10 @@ export function renderPiece(
     </QueryClientProvider>,
   );
 }
+
+/** The person comes back to the window, and what is on screen begins to reload. */
+export const comeBack = () =>
+  act(async () => window.dispatchEvent(new Event("focus")));
 
 function fakeServer(answers: Record<string, unknown>) {
   fakeDevice();

@@ -162,3 +162,111 @@ test("a form asks for another organization when a teammate has deleted its own",
   await adas.leave();
   await sams.leave();
 });
+
+/**
+ * Leaves the window for another one, and gives back the way to return. The page
+ * stays in view beside it, so the browser only says that it has the keyboard again.
+ */
+async function lookAway(page: Page): Promise<() => Promise<void>> {
+  // Playwright otherwise has every page believe that it is always in use.
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+  const other = await page.context().newPage();
+  await other.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(false);
+  return async () => {
+    await other.close();
+    await page.bringToFront();
+  };
+}
+
+async function chooseStage(page: Page, deal: string, stage: string) {
+  await page.getByRole("button", { name: `Edit ${deal}` }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Stage").selectOption(stage);
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+const rowOf = (page: Page, name: string) =>
+  page.getByRole("row").filter({ hasText: name });
+
+test("a list left open shows a teammate's change on return, and an edit there keeps it", async ({
+  browser,
+}) => {
+  const adas = await atOwnComputer(browser, ada);
+  const sams = await atOwnComputer(browser, sam);
+  const { page } = adas;
+  await openSection(page, "Deals");
+  await addNamed(page, "Add deal", "Left Open Deal");
+  await chooseStage(page, "Left Open Deal", "Proposal");
+  const comeBack = await lookAway(page);
+
+  await openSection(sams.page, "Deals");
+  await chooseStage(sams.page, "Left Open Deal", "Won");
+  await expect(rowOf(page, "Left Open Deal")).toContainText("Proposal");
+
+  // Slow, so that Edit is clicked before the list has loaded again.
+  await page.route("**/api/deals", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await comeBack();
+  await page.getByRole("button", { name: "Edit Left Open Deal" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Loading…", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Name").fill("Left Open Deal, corrected");
+  await expect(rowOf(page, "Left Open Deal")).toContainText("Won");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+
+  await sams.page.reload();
+  for (const each of [page, sams.page])
+    await expect(rowOf(each, "Left Open Deal, corrected")).toContainText("Won");
+  await adas.leave();
+  await sams.leave();
+});
+
+test("coming back keeps what was typed, what was opened and the scroll place", async ({
+  browser,
+}) => {
+  const adas = await atOwnComputer(browser, ada);
+  const sams = await atOwnComputer(browser, sam);
+  const { page } = adas;
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await openSection(page, "Deals");
+  await addNamed(page, "Add deal", "Long Story Deal");
+  await page.getByRole("link", { name: "Long Story Deal" }).click();
+  await page.getByRole("button", { name: "Log activity" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Description").fill("A line of it\n".repeat(40));
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await openSection(sams.page, "Deals");
+
+  await page.getByRole("button", { name: "Show more" }).click();
+  await page.evaluate(() => scrollTo(0, 300));
+  let comeBack = await lookAway(page);
+  await chooseStage(sams.page, "Long Story Deal", "Qualified");
+  await comeBack();
+  const details = page.getByRole("region", { name: "Details" });
+  await expect(details).toContainText("Qualified");
+  await expect(page.getByRole("button", { name: "Show less" })).toBeVisible();
+  // The new entry above pushes the text down, and the browser keeps it in place.
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(300);
+
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await dialog.getByLabel("Name").fill("Typed so far");
+  await dialog.getByLabel("Organization").selectOption("Harborline Freight");
+  comeBack = await lookAway(page);
+  await chooseStage(sams.page, "Long Story Deal", "Won");
+  await comeBack();
+  await expect(details).toContainText("Won");
+  await expect(dialog.getByLabel("Name")).toHaveValue("Typed so far");
+  await expect(
+    dialog.getByLabel("Organization").locator("option:checked"),
+  ).toHaveText("Harborline Freight");
+  await expect(dialog.getByLabel("Stage")).toHaveValue("qualified");
+  await adas.leave();
+  await sams.leave();
+});

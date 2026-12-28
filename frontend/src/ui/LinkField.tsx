@@ -22,13 +22,13 @@ export function LinkField({
   const {
     data: records,
     error,
-    isFetching,
+    isFetchedAfterMount,
   } = useRecord<Ref[]>(`/api/${kind}s`);
-  // Deleted, or added after the list was loaded.
+  // Deleted, or added after a list from before this form was loaded.
   const isMissing =
     chosen !== undefined && !records?.some(({ id }) => id === chosen);
 
-  if (!records || (isMissing && (isFetching || error)))
+  if (!records || (isMissing && (!isFetchedAfterMount || error)))
     return (
       <div className={className}>
         {/* Saved as it is, as there is no list to choose from. */}

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useRecord } from "../api/queries";
 import type { Audit } from "../api/types";
 import { sections } from "../sections";
+import { AfterReload } from "./AfterReload";
 import { AddedBy } from "./AddedBy";
 import { History } from "./History";
 import { NotFoundPage } from "./NotFoundPage";
@@ -103,7 +104,15 @@ function RecordView<T extends { name: string } & Audit>({
           <History path={path} />
         </div>
       </div>
-      {editing && dialog(record, () => setEditing(false))}
+      {editing && (
+        <AfterReload
+          title={`Edit ${record.name}`}
+          path={path}
+          onClose={() => setEditing(false)}
+        >
+          {dialog(record, () => setEditing(false))}
+        </AfterReload>
+      )}
       {deleting &&
         deleteDialog(record, `/${section}`, () => setDeleting(false))}
     </>

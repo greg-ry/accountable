@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { useChange } from "../api/queries";
 import type { SearchResult } from "../api/types";
-import { renderPage, renderPiece } from "../testing/renderPage";
+import { comeBack, renderPage, renderPiece } from "../testing/renderPage";
 import { SearchBox } from "./SearchBox";
 
 const acme: SearchResult = {
@@ -514,6 +514,17 @@ it("gives the keyboard back to the box when the result it is on goes away", asyn
   await pass(0);
   expect(results()).toEqual(["/contacts/5"]);
   expect(document.activeElement).toBe(box());
+});
+
+it("keeps the list open and renews it when the person comes back to the window", async () => {
+  await searchFor("acme");
+  press("ArrowDown");
+  press("ArrowDown");
+  answer("acme", [ana, renewal]);
+  await comeBack();
+  await pass(0);
+  expect(results()).toEqual(["/contacts/5", "/deals/9"]);
+  expect(document.activeElement!.getAttribute("href")).toBe("/contacts/5");
 });
 
 it("takes no more than a name can hold", () => {
