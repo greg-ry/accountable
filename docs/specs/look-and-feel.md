@@ -15,8 +15,8 @@ The mockups in `docs/changes/mvp/mockups/` set the look: `dashboard`, `pipeline`
 
 ## Moving between pages
 
-- A page opens at the top, also one that was open before. Back and Forward bring back the place where the page was scrolled, also when it has to load again first, unless the person scrolls, clicks or types meanwhile.
-- The browser's tab has the page's name, such as "Contacts, Accountable", or the record's, such as "Priya Nair, Accountable". Until a record has loaded, or if it is gone, it has the section's. An address that isn't a page has "Page not found, Accountable", and the sign-in screen "Sign in, Accountable".
+- A page opens at the top, also one that was open before. Back and Forward bring back the place where the page was scrolled, also when it has to load again first, unless the person scrolls, clicks or types meanwhile. A refresh forgets the places.
+- The browser's tab has the page's name, such as "Contacts, Accountable", or the record's, such as "Priya Nair, Accountable". Until a record has loaded, or if it was gone when its page opened, it has the section's. An address that isn't a page has "Page not found, Accountable", and the sign-in screen "Sign in, Accountable".
 
 ## Dates and times
 

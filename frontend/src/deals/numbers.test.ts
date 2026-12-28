@@ -46,6 +46,9 @@ it.each([
   "0x10",
   "€45,000",
   "45,000 $",
+  // Two neighboring cells of a spreadsheet.
+  "45\t500",
+  "45\n500",
   "Infinity",
 ])("refuses %j rather than guess", (text) => {
   expect(readDollars(text)).toBeNull();

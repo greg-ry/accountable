@@ -6,8 +6,10 @@ const MOST_DOLLARS = 1_000_000_000;
 export function readDollars(text: string): number | null {
   // Digits alone, or in groups of three, with the same separator between them all.
   const [, digits] =
-    /^\s*\$?\s*(\d+|[1-9]\d{0,2}([,\s])\d{3}(?:\2\d{3})*)\s*$/.exec(text) ?? [];
-  return digits ? Number(digits.replace(/[,\s]/g, "")) : null;
+    /^\s*\$?\s*(\d+|[1-9]\d{0,2}([, \u00a0\u202f])\d{3}(?:\2\d{3})*)\s*$/.exec(
+      text,
+    ) ?? [];
+  return digits ? Number(digits.replace(/\D/g, "")) : null;
 }
 
 /** What is wrong with a deal's value, or nothing. */

@@ -163,9 +163,7 @@ test("a table keeps its search, filter and sort after Back, a refresh and in a s
   ).toHaveAttribute("aria-sort", "ascending");
 });
 
-test("sorting and filtering leave the page where it is scrolled", async ({
-  page,
-}) => {
+test("sorting leaves the page where it is scrolled", async ({ page }) => {
   await scrollPage(page, 90);
   // By keyboard, as a click would scroll by itself.
   await page
