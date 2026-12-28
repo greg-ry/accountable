@@ -181,15 +181,6 @@
   accent-color: var(--stage-negotiation);
 }
 
-/* On one line, below the names when it doesn't fit beside them. */
-.dashboard .follow-up {
-  display: inline-block;
-}
-
-.dashboard .follow-up input {
-  margin-left: 0;
-}
-
 .show-all {
   margin-left: -0.875rem;
 }

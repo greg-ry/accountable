@@ -36,8 +36,9 @@ export function PipelinePage() {
   useLayoutEffect(() => {
     const id = cardWithKeyboard.current;
     if (!id) return;
-    // Not if the person has moved on to something else.
-    if (document.activeElement === document.body) handleOf(id)?.focus();
+    // Not if the person has moved on to something else, such as the next drag.
+    if (!heldDeals && document.activeElement === document.body)
+      handleOf(id)?.focus();
     if (!isSaving && !heldDeals) cardWithKeyboard.current = undefined;
   });
 

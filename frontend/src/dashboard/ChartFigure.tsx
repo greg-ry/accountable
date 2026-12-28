@@ -1,4 +1,11 @@
-import { useId, type ReactElement } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ReactElement,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   ResponsiveContainer,
   type TooltipContentProps,
@@ -8,6 +15,9 @@ import type { Dashboard } from "../api/types";
 import { formatMonth } from "../ui/format";
 
 export type Month = Dashboard["months"][number];
+
+/** Where a chart's tooltip puts its text for screen readers. */
+const StatusElement = createContext<HTMLElement | null>(null);
 
 /** A chart of the last 12 months, with the same figures as a table for screen readers. */
 export function ChartFigure({
@@ -25,6 +35,7 @@ export function ChartFigure({
   children: ReactElement;
 }) {
   const headingId = useId();
+  const [status, setStatus] = useState<HTMLElement | null>(null);
   const isEmpty = months.every(({ deals_won }) => deals_won === 0);
   return (
     <section className="panel" aria-labelledby={headingId}>
@@ -36,9 +47,11 @@ export function ChartFigure({
           <div className="chart">
             {/* The size only matters until it is measured, and in tests, where it can't be. */}
             <ResponsiveContainer initialDimension={{ width: 640, height: 208 }}>
-              {children}
+              <StatusElement value={status}>{children}</StatusElement>
             </ResponsiveContainer>
           </div>
+          {/* There before the first figure, as a screen reader only reads out changes. */}
+          <p role="status" className="for-screen-readers" ref={setStatus} />
           <div className="for-screen-readers">
             <table aria-labelledby={headingId}>
               <thead>
@@ -72,16 +85,20 @@ export function MonthTooltip({
   figureOf(month: Month): string;
 }) {
   const month: Month | undefined = active ? payload[0]?.payload : undefined;
-  // Always there, as a screen reader only reads out what changes in it.
+  const status = useContext(StatusElement);
+  const text = month && (
+    <>
+      <span className="soft">{formatMonth(month.month)}</span>{" "}
+      <strong className="number">{figureOf(month)}</strong>
+    </>
+  );
   return (
-    <p role="status" className="chart-tooltip">
-      {month && (
-        <>
-          <span className="soft">{formatMonth(month.month)}</span>{" "}
-          <strong className="number">{figureOf(month)}</strong>
-        </>
-      )}
-    </p>
+    <>
+      <p aria-hidden="true" className="chart-tooltip">
+        {text}
+      </p>
+      {status && createPortal(text, status)}
+    </>
   );
 }
 

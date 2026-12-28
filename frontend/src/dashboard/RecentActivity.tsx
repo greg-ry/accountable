@@ -12,6 +12,8 @@ export function RecentActivity({ items }: { items: TimelineItem[] }) {
             key={`${item.kind} ${item.kind === "stage" ? item.id : item.activity.id}`}
             item={item}
             showRecord
+            // They have a list of their own beside this one.
+            showFollowUp={false}
           />
         ))}
       </ol>

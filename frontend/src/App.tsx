@@ -38,6 +38,8 @@ function notLoaded() {
   return { default: PageNotLoaded };
 }
 
+const loading = <PageState error={null} missingText="" />;
+
 function PageNotLoaded() {
   return (
     <p role="alert" className="page-error">
@@ -88,19 +90,31 @@ function SignedIn({ user }: { user: User }) {
           <UserMenu user={user} onSignOut={signOut} />
         </header>
         <main>
-          <Suspense fallback={<PageState error={null} missingText="" />}>
-            <Routes>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/organizations" element={<OrganizationsPage />} />
-              <Route path="/organizations/:id" element={<OrganizationPage />} />
-              <Route path="/contacts" element={<ContactsPage />} />
-              <Route path="/contacts/:id" element={<ContactPage />} />
-              <Route path="/deals" element={<DealsPage />} />
-              <Route path="/deals/:id" element={<DealPage />} />
-              <Route path="/pipeline" element={<PipelinePage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Suspense key="dashboard" fallback={loading}>
+                  <DashboardPage />
+                </Suspense>
+              }
+            />
+            <Route path="/organizations" element={<OrganizationsPage />} />
+            <Route path="/organizations/:id" element={<OrganizationPage />} />
+            <Route path="/contacts" element={<ContactsPage />} />
+            <Route path="/contacts/:id" element={<ContactPage />} />
+            <Route path="/deals" element={<DealsPage />} />
+            <Route path="/deals/:id" element={<DealPage />} />
+            <Route
+              path="/pipeline"
+              element={
+                <Suspense key="pipeline" fallback={loading}>
+                  <PipelinePage />
+                </Suspense>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
         </main>
       </BrowserRouter>
     </QueryClientProvider>

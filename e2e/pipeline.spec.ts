@@ -337,6 +337,23 @@ test.describe("when a move fails", () => {
     ).toBeFocused();
   });
 
+  test("the keyboard doesn't go back to the card during the next drag", async ({
+    page,
+  }) => {
+    const refuse = await moveThatWaits(page, "Board Mid Drag Test");
+    const moved = card(page, "Board Mid Drag Test");
+    await page.getByRole("heading", { name: "Pipeline" }).click();
+    await expect(moved).not.toBeFocused();
+    const dragged = await firstCard(page, "Lost").getAttribute("aria-label");
+    await pickUp(page, dragged!);
+    await expect(moved).not.toBeFocused();
+    refuse();
+    await expect(page.getByRole("alert")).toHaveText("Try again.");
+    await expect(moved).not.toBeFocused();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+  });
+
   test("the keyboard stays where the person has gone since", async ({
     page,
   }) => {

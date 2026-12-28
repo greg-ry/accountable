@@ -113,6 +113,27 @@ it("marks this month in both charts, with its figure", async () => {
   expect(markedIn("Deals won by month").sort()).toEqual(["1", "Mar"]);
 });
 
+it.each([
+  [0, ["$0", "$1", "$2", "$3"]],
+  [1, ["$0", "$1", "$2", "$3"]],
+  [400, ["$0", "$200", "$400", "$600"]],
+  [72_000, ["$0", "$25k", "$50k", "$75k"]],
+  [128_000, ["$0", "$50k", "$100k", "$150k"]],
+  [999_999, ["$0", "$500k", "$1M", "$1.5M"]],
+  [1_000_000_000, ["$0", "$500M", "$1B", "$1.5B"]],
+])("has round amounts beside a highest month of %d", async (highest, shown) => {
+  const months = sales.months.map((month, place) => ({
+    ...month,
+    revenue_won: place === 5 ? highest : 0,
+  }));
+  await show({ ...sales, months });
+  const texts = screen
+    .getByRole("region", { name: "Revenue won by month" })
+    .querySelectorAll(".chart text:not(.this-month *)");
+  const amounts = [...texts].map((text) => text.textContent);
+  expect(amounts.filter((text) => text.startsWith("$"))).toEqual(shown);
+});
+
 it("splits follow-ups into overdue and upcoming, with today's in upcoming", async () => {
   await show(
     withFollowUps([
@@ -211,6 +232,20 @@ it("removes a follow-up marked done, and moves the keyboard to the next one", as
   expect(document.activeElement).toBe(boxes()[1]);
 });
 
+it("doesn't skip a follow-up when an earlier one leaves at the same time", async () => {
+  let left = [1, 2, 3, 4].map((id) => toDo(id));
+  await show(() => withFollowUps(left), {
+    "PUT /api/activities/2/done": () => {
+      // A teammate has finished the first meanwhile.
+      left = left.slice(2);
+      return toDo(2, { done: true });
+    },
+  });
+  await tick(1);
+  expect(names()).toEqual(["Done: Task 3", "Done: Task 4"]);
+  expect(document.activeElement).toBe(boxes()[0]);
+});
+
 it("moves the keyboard to the one before when the last is marked done", async () => {
   await showToDo([1, 2]);
   await tick(1);
@@ -281,6 +316,9 @@ it("lists what happened recently, in the order given, each linked to its record"
     "/deals/3",
     "/contacts/5",
   ]);
+  // It stands in Follow-ups.
+  expect(recent.queryByRole("checkbox")).toBeNull();
+  expect(entries[1].textContent).toMatch(/By Bo Example, for Fleet tracking$/);
 });
 
 it("says in words that every part is empty", async () => {

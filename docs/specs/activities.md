@@ -31,6 +31,6 @@ Every contact and deal page has a timeline, newest first by when things happened
 
 - Only an activity with a follow-up date can be done. Removing the date also clears done.
 - It has a box to tick, with "Follow up Mar 12" beside it, "Follow up today" on the day itself, or "Follow-up Mar 12, done" once it's ticked. The year shows only if it isn't the current one.
-- A follow-up can be marked done, or not done, in the timeline and on the dashboard. If that can't be saved, the box goes back and a message under it says why. The page also loads again, so a change that was saved after all, with only the answer lost, shows without a message. While it saves, another click does nothing. If a teammate has removed the date meanwhile, the follow-up goes away. If they have deleted the activity, its entry goes away.
+- A follow-up can be marked done, or not done, in the timeline, and marked done in the dashboard's Follow-ups. If that can't be saved, the box goes back and a message under it says why. The page also loads again, so a change that was saved after all, with only the answer lost, shows without a message. While it saves, another click does nothing. If a teammate has removed the date meanwhile, the follow-up goes away. If they have deleted the activity, its entry goes away.
 - It is overdue from the day after its date, by the person's own date. It then says how late it is, in red, such as "Follow up Mar 6, 4 days late", or "1 day late".
 - The dashboard shows it until it's marked done.

@@ -1,5 +1,13 @@
-import type { Page } from "@playwright/test";
-import { chooseTheme, expect, openUserMenu, signIn, test } from "./sign-in.ts";
+import type { Locator, Page } from "@playwright/test";
+import { ada } from "./people.ts";
+import {
+  chooseTheme,
+  expect,
+  fillSignIn,
+  openUserMenu,
+  signIn,
+  test,
+} from "./sign-in.ts";
 
 // Every test shares one database, so each uses names of its own.
 const part = (page: Page, name: string) => page.getByRole("region", { name });
@@ -111,16 +119,27 @@ test("a chart shows a month's figures by pointing and with the arrow keys", asyn
   await signIn(page);
   const revenue = part(page, "Revenue won by month");
   const chart = revenue.getByRole("application");
-  const tip = revenue.getByRole("status");
+  // Read out by a screen reader, so there before the first figure is.
+  const heard = revenue.getByRole("status");
+  const tip = revenue.locator(".chart-tooltip");
   await expect(chart).toBeVisible();
   const rows = await revenue.getByRole("row").allTextContents();
-  const textOf = async () => (await tip.textContent())!.replace(" $", "$");
+  await expect(heard).toHaveCount(1);
+  await expect(heard).toBeEmpty();
+  await expect(tip).toHaveAttribute("aria-hidden", "true");
+  const firstStatus = (await heard.elementHandle())!;
+  const textOf = async () => {
+    const shown = await tip.textContent();
+    expect(await firstStatus.textContent()).toBe(shown);
+    return shown!.replace(" $", "$");
+  };
 
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width - 60, box.y + box.height / 2);
   await expect.poll(textOf).toBe(rows[12]);
   await page.mouse.move(0, 0);
   await expect(tip).toBeHidden();
+  await expect(heard).toBeEmpty();
 
   await chart.focus();
   await page.keyboard.press("ArrowRight");
@@ -138,12 +157,16 @@ for (const [motion, moves] of [
   }) => {
     await page.emulateMedia({ reducedMotion: motion });
     await page.addInitScript(() => {
-      const seen = new Set<string>();
-      Object.assign(window, { heightsSeen: seen });
+      const seen = { bar: new Set<string>(), line: new Set<string>() };
+      Object.assign(window, { seen });
       const look = () => {
         // The last bar, this month's.
         const bar = document.querySelector(".chart g.this-month rect");
-        if (bar) seen.add(bar.getAttribute("height")!);
+        if (bar) seen.bar.add(bar.getAttribute("height")!);
+        // How much of the line shows, while it is being drawn.
+        const line = document.querySelector(".chart .recharts-area");
+        const drawn = line?.querySelector("clipPath rect");
+        if (line) seen.line.add(drawn?.getAttribute("width") ?? "all of it");
         requestAnimationFrame(look);
       };
       look();
@@ -152,26 +175,75 @@ for (const [motion, moves] of [
     await signIn(page);
     await expect(part(page, "Deals won by month")).toBeVisible();
     await page.waitForTimeout(600);
-    const count = await page.evaluate(
-      () =>
-        (window as unknown as { heightsSeen: Set<string> }).heightsSeen.size,
-    );
-    if (moves) expect(count).toBeGreaterThan(1);
-    else expect(count).toBe(1);
+    const counts = await page.evaluate(() => {
+      const { seen } = window as unknown as {
+        seen: { bar: Set<string>; line: Set<string> };
+      };
+      return [seen.bar.size, seen.line.size];
+    });
+    for (const count of counts) {
+      if (moves) expect(count).toBeGreaterThan(1);
+      else expect(count).toBe(1);
+    }
   });
 }
 
 test("the charts follow the theme at once", async ({ page }) => {
   await signIn(page);
-  const line = part(page, "Revenue won by month").locator(
-    ".recharts-area-curve",
-  );
-  const color = () => line.evaluate((path) => getComputedStyle(path).stroke);
-  await expect.poll(color).toBe("rgb(7, 59, 76)");
+  const styleOf = (mark: Locator, property: "fill" | "stroke") =>
+    mark.evaluate((element, name) => getComputedStyle(element)[name], property);
+  const revenue = part(page, "Revenue won by month");
+  const line = revenue.locator(".recharts-area-curve");
+  const amount = revenue.locator(".chart tspan", { hasText: "$0" }).first();
+  const bars = part(page, "Deals won by month").locator(".chart rect[rx]");
+  const colors = async () => ({
+    line: await styleOf(line, "stroke"),
+    amount: await styleOf(amount, "fill"),
+    earlierBar: await styleOf(bars.first(), "fill"),
+  });
+  await expect.poll(colors).toEqual({
+    line: "rgb(7, 59, 76)",
+    amount: "rgb(69, 102, 116)",
+    earlierBar: "rgb(111, 139, 150)",
+  });
   await openUserMenu(page);
   await chooseTheme(page, "Dark");
-  await expect.poll(color).toBe("rgb(205, 216, 219)");
+  await expect.poll(colors).toEqual({
+    line: "rgb(205, 216, 219)",
+    amount: "rgb(146, 168, 176)",
+    earlierBar: "rgb(104, 130, 140)",
+  });
 });
+
+for (const [name, from] of [
+  ["Pipeline", "/contacts"],
+  ["Pipeline", "/"],
+  ["Dashboard", "/contacts"],
+  ["Dashboard", "/pipeline"],
+]) {
+  test(`${name} says it is loading as soon as it is chosen from ${from}`, async ({
+    page,
+  }) => {
+    let send = () => {};
+    const maySend = new Promise<void>((resolve) => (send = resolve));
+    await page.route(`**/assets/${name}Page-*.js`, async (route) => {
+      await maySend;
+      await route.continue();
+    });
+    await page.goto(from);
+    await fillSignIn(page, ada.email, ada.password);
+    const main = page.getByRole("main");
+    const heading = main.getByRole("heading", { level: 1 });
+    await expect(heading).toBeVisible();
+    const link = page.getByRole("link", { name, exact: true });
+    await link.click();
+    await expect(main.getByText("Loading…")).toBeVisible();
+    await expect(heading).toBeHidden();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    send();
+    await expect(main.getByRole("heading", { name, level: 1 })).toBeVisible();
+  });
+}
 
 for (const width of [1280, 1920]) {
   test(`very long text and amounts fit a window ${width} pixels wide`, async ({

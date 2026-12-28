@@ -35,7 +35,7 @@ export function FollowUps({ activities }: { activities: Activity[] }) {
  */
 function useKeepFocus(activities: Activity[]) {
   const panel = useRef<HTMLElement>(null);
-  const last = useRef<{ control: Element; place: number }>(undefined);
+  const last = useRef<{ control: Element; above: Element[] }>(undefined);
   const rows = () => [...panel.current!.querySelectorAll("li")];
 
   useLayoutEffect(() => {
@@ -43,7 +43,9 @@ function useKeepFocus(activities: Activity[]) {
     // Not if the person has already moved on.
     if (document.activeElement === document.body) {
       const left = rows();
-      const row = left[Math.min(last.current.place, left.length - 1)];
+      // Others can have left the list at the same time.
+      const place = last.current.above.filter((row) => row.isConnected).length;
+      const row = left[Math.min(place, left.length - 1)];
       (row ?? panel.current!).querySelector<HTMLElement>("input, h2")!.focus();
     }
     last.current = undefined;
@@ -51,7 +53,8 @@ function useKeepFocus(activities: Activity[]) {
 
   const noteFocus = ({ target }: { target: Element }) => {
     const place = rows().indexOf(target.closest("li")!);
-    last.current = { control: target, place };
+    const above = rows().slice(0, Math.max(place, 0));
+    last.current = { control: target, above };
   };
   return { panel, noteFocus };
 }

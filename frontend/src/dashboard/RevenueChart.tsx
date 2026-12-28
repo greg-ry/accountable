@@ -44,9 +44,12 @@ export function RevenueChart({ months }: { months: Month[] }) {
         <YAxis
           width="auto"
           tickCount={4}
+          // Steps of 1, 2, 2.5 or 5, times a power of ten.
+          niceTicks="snap125"
           allowDecimals={false}
           axisLine={false}
           tickLine={false}
+          // Recharts writes its own gray inline, out of reach of dashboard.css.
           tick={{ fill: "var(--ink-soft)" }}
           tickFormatter={formatShortMoney}
         />
@@ -83,7 +86,8 @@ function ThisMonth({
   const revenue = months[index].revenue_won;
   const highest = Math.max(...months.map(({ revenue_won }) => revenue_won));
   const isRising = revenue > months[index - 1].revenue_won;
-  const isNearAxis = revenue <= highest * 0.3;
+  // The axis can reach to twice the highest month.
+  const isNearAxis = revenue <= highest * 0.4;
   const x = Number(cx);
   const y = Number(cy);
   return (
